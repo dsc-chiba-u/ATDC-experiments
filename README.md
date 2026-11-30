@@ -106,6 +106,7 @@ by nearest vertex.
 | File | Content |
 |---|---|
 | [`docs/phaseA_report.md`](docs/phaseA_report.md) | Phase A: measurements, judgement, decisions needed |
+| [`docs/phaseA_memo_ja.md`](docs/phaseA_memo_ja.md) | Phase A in Japanese: a self-contained summary of the report |
 | [`docs/phaseA_spec_draft.md`](docs/phaseA_spec_draft.md) | common specification for both languages, draft 0.1 |
 | [`docs/phaseA_api.md`](docs/phaseA_api.md) | architecture, R and Python APIs, conformance plan (proposal) |
 | [`docs/phaseA_software_survey.md`](docs/phaseA_software_survey.md) | existing software, literature, SoftwareX requirements |
