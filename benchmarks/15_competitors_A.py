@@ -11,8 +11,10 @@ What is compared, and for what purpose
                   densitycut (R package; random-walk density, valley/peak
                   ratio), adp (DADApy; Z-test of peak against saddle),
                   leiden (modularity on a kNN graph; not density based),
-                  automato (parameter-free ToMATo; only with --automato, it
-                  needs minutes per run)
+                  automato (AuToMATo: ToMATo on all points with GUDHI's
+                  defaults, threshold from a bottleneck bootstrap of the
+                  persistence diagram; only with --automato, 1.5-15 minutes
+                  per fit at n = 20 000)
 All competitors are called through their own packages.  The reference
 partition is the basin partition of the TRUE density pruned at tau = 0.5; it
 is the target of the first group by construction, so for the other groups the
@@ -26,7 +28,13 @@ Label-based columns (all methods): n_est, k_correct, ari, nmi, ari_nonnoise,
 frac_noise.  Tree columns (first group): metrics.evaluate.
 Wall times are taken under parallel load here; cost is measured in 16_cost.py.
 
+AuToMATo was added after ``main`` (tag ``automato``, same data and seeds, only
+that method: --only_automato).  Its confidence level alpha (default 0.35) can
+be changed after the fit without refitting; 0.05, 0.65 and 0.95 are recorded
+as its grid.
+
 usage: 15_competitors_A.py [--seed0 500] [--seeds 10] [--tag main] [--jobs 12] [--automato]
+       15_competitors_A.py --tag automato --only_automato --jobs 16
 """
 import argparse
 import json
@@ -62,6 +70,7 @@ ap.add_argument("--datasets", nargs="*", default=DATASETS)
 ap.add_argument("--jobs", type=int, default=12)
 ap.add_argument("--tag", default="main")
 ap.add_argument("--automato", action="store_true")
+ap.add_argument("--only_automato", action="store_true", help="run AuToMATo only (the other methods are in main)")
 ap.add_argument("--no_r", action="store_true")
 args = ap.parse_args()
 n, K, tau = args.n, args.K, args.tau
@@ -138,6 +147,19 @@ def task(job):
         except Exception as ex:                           # recorded, never dropped silently
             rows.append(dict(base, method=method, group=group, error=repr(ex)[:300], **kw))
 
+    def auto():
+        from automato import Automato
+        t0 = time.perf_counter()
+        a = Automato(random_state=int(seed), parallelize=1).fit(X)
+        wall = time.perf_counter() - t0
+        for alpha in (0.35, 0.05, 0.65, 0.95):            # 0.35 first: the fit; the others only move the band
+            a.alpha = alpha
+            add("automato", "near target", np.asarray(a.labels_), wall, param=f"alpha={alpha}",
+                default=float(alpha == 0.35), band=float(a.width_conf_band_), n_clusters_attr=int(a.n_clusters_))
+    if args.only_automato:
+        guarded("automato", "near target", auto)
+        return rows
+
     for m in args.ms:
         t0 = time.perf_counter()
         e = SubsampleTree(X, m=m, K=K, seed=seed).estimate(tau)
@@ -190,11 +212,6 @@ def task(job):
         for Z in (1.65, 3.0):
             guarded("adp", "other target", lambda: adp(Z), param=f"Z={Z}")
     if args.automato:
-        def auto():
-            from automato import Automato
-            t0 = time.perf_counter()
-            a = Automato(random_state=int(seed), parallelize=1).fit(X)
-            add("automato", "near target", np.asarray(a.labels_), time.perf_counter() - t0, param="defaults", default=1.0)
         guarded("automato", "near target", auto)
     return rows
 

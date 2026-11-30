@@ -22,7 +22,8 @@ and Python APIs, conformance plan), [`phaseA_software_survey.md`](phaseA_softwar
 | Question | Answer | Where |
 |---|---|---|
 | Does subsampling lose accuracy? | No, from about 4 000 vertices: exact recovery of the true modes 0.86 against 0.84 with all 20 000 points; ARI 0.960 against 0.959. | §1 |
-| What does it lose? | Clusters into which 10 vertices or fewer fall. A 0.5 % cluster needs m ≥ 4 000, a 1 % cluster m ≥ 2 000. The loss is silent and perfectly stable under resampling. | §1 |
+| What does it lose? | Small clusters: in 2-D those into which 10 vertices or fewer fall (a 0.5 % cluster needs m ≥ 4 000, a 1 % cluster m ≥ 2 000); in ten dimensions 20–30 vertices are needed, and the default m = 4 000 finds a 0.5 % cluster in 82 % of the runs. The loss is silent and perfectly stable under resampling. | §1, §1.2 |
+| What is not a loss of the subsample? | Many clusters of a few hundred rows: 57.7 of 64 are found with all points, 56.3 with 4 000 vertices. The bandwidth K limits this, for ToMATo on all points too. | §1.1 |
 | Up to which dimension? | Reliable to d ≈ 5, usable at d ≈ 10, unusable from d ≈ 20 when the extra coordinates carry noise — with all points as well as with a subsample. | §2 |
 | Against existing tools, same reference? | Same partition quality as ToMATo (GUDHI) by construction; far above HDBSCAN defaults; level with densityCut, each ahead on different data (ARI 0.91 vs 0.93 over 18 sets; 0.96 vs 0.93 without the one set built to be undecidable). | §3 |
 | Cost? | A million rows in 2-D: 0.9 s and 0.2 GB, against 16 s and 3.3 GB for ToMATo on all points. Real data (18 000–69 000 rows, 50–768 dimensions): 3–5 s against 2–7 minutes for ToMATo, HDBSCAN, densityCut. The merge tree itself takes 0.01 s. Approximate neighbour search does not pay and is dropped. | §4 |
@@ -30,7 +31,9 @@ and Python APIs, conformance plan), [`phaseA_software_survey.md`](phaseA_softwar
 | Does it serve "check a k-means result"? | Rarely. It needs about 400–1 600 rows for four clear clusters in 3–5 dimensions, more in 10; below that it reports one cluster where k-means is right. On 16 public tables the comparison confirmed the k-means partition on 2, contradicted it on 1 and could say nothing on 13 — the same after reduction to 10 or 5 principal components. | §5 |
 | On public tables? | n ≥ 2 000 (9 sets): ARI with the class label 0.31, k-means given the true k 0.31, HDBSCAN defaults 0.15. n < 2 000 (7 sets): 0.33, 0.50, 0.26. | §5 |
 | On embeddings and expression data? | As given (50–384 dimensions): unstable, ARI 0.11–0.15 against 0.31–0.38 for k-means. After reduction to 5–10 dimensions: stable, level with or above HDBSCAN, still at or below k-means. | §5 |
-| Is there such a package already? | No package found that offers this tree with prominence and stability diagnostics, a comparison with an existing partition, and the same analysis in R and Python. Every ingredient exists separately. `atdc` is free on PyPI and CRAN. | §6 |
+| Are the three diagnostics new? | No. Run on the same data: GUDHI's `Tomato` gives the prominence path in two lines and the merge arrays; hdbscan (Python and R) and TDA plot trees; fpc gives resampling stability in R; AuToMATo gives a bootstrap rule for the threshold. Missing elsewhere: a prominence-pruned density tree in R, stability as a function of the threshold, a statement of resolution, and the same analysis in both languages. | §6.1 |
+| Is there such a package already? | No package found that offers this tree with these diagnostics, a comparison with an existing partition, and the same analysis in R and Python. For a Python user alone the addition is small; in R the method itself is missing. `atdc` is free on PyPI and CRAN. | §6.2 |
+| Does the name fit? | "Adaptive" describes nothing that would be shipped. Proposed: `atdc` without that expansion. | §6.3 |
 
 **Judgement: the software is sound; the purpose stated for it is not
 supported. GO only if the purpose is restated** (§10).
@@ -75,8 +78,12 @@ validator of k-means analyses*.
   and their times are not reported.
 * Competitors run through their own packages: GUDHI 3.13 (`Tomato`), hdbscan,
   DADApy 0.3.4 (separate numpy < 2 environment), densitycut 0.0.1 (R, from its
-  Bitbucket repository), leidenalg. AuToMATo was not rerun in this phase (its
-  Phase-1 run at n = 5 000 stands; it needs minutes per fit).
+  Bitbucket repository), leidenalg. AuToMATo 0.1.1: run on one data set in
+  §6.1; its comparison on the data and seeds of §3 was started on 2026-11-30
+  and is not in the tables yet (minutes to more than an hour per fit).
+* Added on 2026-11-30, after the first version of this report: §1.1, §1.2
+  (`23_rare_dimension.py`, seeds 820–829), §6.1–6.3
+  (`22_existing_features.py`), §10.1.
 * Every table below is produced by `benchmarks/18_report_A.py` from
   `results/raw/1[2-9]_*.csv`, `20_*.csv`, `21_*.csv` into `results/summary/A_*.csv`.
 
@@ -128,6 +135,65 @@ true density with log-prominence ≥ 0.5 and their basins.
   points): the merge level is a maximum over paths and its upward bias grows
   with the number of vertices. Heights of saddles should be reported as
   graph quantities (specification §7.3).
+
+### 1.1 The limits in numbers: small clusters and many clusters
+
+From the same runs (`A_12_limits.csv`; n = 20 000, K = 100, 2-D).
+
+| Case | m = 250 | 500 | 1 000 | 2 000 | 4 000 | 8 000 | all points |
+|---|---|---|---|---|---|---|---|
+| a cluster of 0.5 % (100 rows): found in | 0 % | 0 % | 0 % | 49 % | 100 % | 100 % | 100 % |
+| a cluster of 1 % | 0 % | 5 % | 75 % | 100 % | 100 % | 100 % | 100 % |
+| a cluster of 2 % | 15 % | 88 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| a cluster of 5 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| 16 clusters (1 250 rows each): clusters found | 12.0 | 14.8 | 15.4 | 15.6 | 15.8 | 15.8 | 15.8 |
+| 64 clusters (312 rows each): clusters found | 8.2 | 19.3 | 42.2 | 53.8 | 56.3 | 57.1 | 57.7 |
+
+Two different limits appear. A **small cluster next to large ones** is lost
+by the subsample and recovered by more vertices: this is the limit of
+subsampling, and its remedy costs little (§4). **Many clusters of a few
+hundred rows each** are not all found even with every point (57.7 of 64):
+with K = 100 neighbours and 312 rows per cluster the density estimate itself
+is too smooth. That is a limit of the estimator at this bandwidth, shared with
+ToMATo on all points, and more vertices do not remove it.
+
+### 1.2 The resolution rule in 5 and 10 dimensions (`23_rare_dimension.py`)
+
+The rule "12 vertices" above was measured in two dimensions. The same four
+data sets with 3 or 8 added noise coordinates (d = 5, 10), Phase A defaults
+(`dim = "auto"`, threshold at the noise floor), seeds 820–829, 4 vertex draws
+per m (`A_23_found_by_vertices.csv`, `A_23_rare_by_dimension.csv`):
+
+| Vertices that fell into the small cluster | d = 2 | d = 5 | d = 10 |
+|---|---|---|---|
+| 5 or fewer | 0 % | 0 % | 0 % |
+| 6–8 | 20 % | 0 % | 0 % |
+| 9–11 | 62 % | 28 % | 14 % |
+| 12–15 | 100 % | 95 % | 73 % |
+| 16–20 | 100 % | 98 % | 91 % |
+| 21–30 | 100 % | 98 % | 95 % |
+| 31–50 | 100 % | 100 % | 98 % |
+| more than 50 | 100 % | 100 % | 99.6 % |
+
+| The 0.5 % cluster found with | d = 2 | d = 5 | d = 10 |
+|---|---|---|---|
+| m = 2 000 (11 vertices in the cluster on average) | 60 % | 50 % | 28 % |
+| m = 4 000 (22) | 100 % | 95 % | 82 % |
+| m = 8 000 (43) | 100 % | 100 % | 90 % |
+| all 20 000 points | 100 % | 100 % | 100 % |
+
+* **The number of vertices a cluster needs grows with the dimension**: about
+  12 in two dimensions, 15–20 in five, 20–30 in ten for a detection rate of
+  95 %. The rule of the specification draft (a share of about 22/m) holds up
+  to five dimensions and is optimistic in ten. A statement of 30/m (0.75 % of
+  the rows at m = 4 000) covers all three; the specification is changed
+  accordingly.
+* With all points the small cluster is found in every run in all three
+  dimensions: up to d = 10 this loss is a loss of the subsample, not of the
+  estimator, and the default m = 4 000 does not fully remove it in ten
+  dimensions (82 % for a cluster of 0.5 %).
+* In ten dimensions the tree also reports slightly too many clusters (4.1–4.3
+  for 4 true ones), the beginning of the failure described in §2.
 
 ## 2. Dimension (`13_dimension.py`)
 
@@ -274,6 +340,13 @@ generating the 400 MB of data; the fit adds nothing to it.)
   data sets against 2–7 minutes for ToMATo, HDBSCAN and densityCut. Time and
   memory grow linearly in n; memory beyond the data stays within a few
   hundred MB.
+* **Cost at equal accuracy.** At n = 20 000 the subsample tree with 4 000
+  vertices has the accuracy of the full-data tree and of ToMATo (§1: exact
+  recovery 0.86 against 0.84; §3: ARI 0.909 against 0.910 and 0.908). At that
+  accuracy it takes 0.09 s against 0.26 s for ToMATo and 0.34 s for the same
+  tree on all points. For larger n the accuracy of the two was not compared
+  in this phase; the times are 0.24 s against 2.7 s at n = 200 000 and 0.91 s
+  against 16.4 s at n = 10⁶ — a factor of 3, 11 and 18 against ToMATo.
 * **Where the time goes** (n = 200 000, m = 4 000): the neighbours of the
   vertices and the labelling of all rows — 0.05 s and 0.10 s in 2-D, 2.3 s and
   2.0 s at d = 10, 8.2 s and 3.6 s at d = 50. The merge tree takes 0.01 s and
@@ -523,26 +596,119 @@ On the 16 public tables (reference: k-means with k = number of classes):
 
 ## 6. What distinguishes the software
 
-Not accuracy against other density-tree estimators: ToMATo gives the same
-tree, densityCut a slightly better partition on our reference. The
-differences that the evidence supports:
+### 6.1 The three diagnostics: what existing packages already return (`22_existing_features.py`)
 
-1. **One analysis in R and in Python from one specification**, reproducible
+The plan names a prominence path, a merge tree and a stability path as main
+functions. Each was looked for in the existing packages by running them on
+one data set (five clusters on a hierarchy, n = 20 000, 2-D) and recording
+what they return (`A_22_existing_features.csv`). "Run" marks what was
+executed here; the other entries come from the package documentation (survey
+§2).
+
+| | Prominence path: clusters against the prominence threshold, labels at any threshold | Merge tree: data and plot | Stability |
+|---|---|---|---|
+| **GUDHI `Tomato`** (Python) | **Yes, in two lines** from `diagram_`; labels at a new threshold by assigning `merge_threshold_`, without refitting (run: same counts as the reference tree at 8 of 9 thresholds, 5 clusters from 0.2 to 0.7). A plot of the diagram, none of the count against the threshold. | Merge order of the peaks as an array (`children_`) with birth and death levels (`diagram_`). No plot of the tree. (run) | None. The gap in the diagram is judged by eye. |
+| **AuToMATo** (Python) | One threshold, chosen by a bootstrap of the diagram; the confidence level can be changed without refitting; diagram plot with the band (run: 2 clusters chosen on these data at all four levels tried). The path is available as in GUDHI. | As GUDHI (run). | **A confidence band for the diagram** (bottleneck bootstrap): a statistical rule for which peaks are noise. Not a stability of the partition. |
+| **hdbscan** (Python) | The analogue in its own parametrisation: the single-linkage tree can be cut at any distance without refitting (run). No prominence. | **Tree as a table and as a plot** (`condensed_tree_`, `single_linkage_tree_`) (run). | One score per selected cluster (`cluster_persistence_`), membership probabilities. No resampling. |
+| **persistable** (Python) | Prominence diagrams and vineyards in an interactive interface (documentation; not run). | Not checked. | No resampling (documentation). |
+| **TDA `clusterTree`** (R) | **No.** The tree is not pruned and there is no threshold argument: 21 leaves on these data with five clusters (run). | **Yes**: branches with parents and levels on four scales, `plot` (run). | None for the tree. |
+| **dbscan `hdbscan`** (R) | The analogue: the `hclust` object can be cut at any distance without refitting (run). No prominence. | **Yes**: `hc` is an `hclust`, `plot` draws the simplified tree (run). | One score per cluster (`cluster_scores`). No resampling. |
+| **fpc `clusterboot`** (R) | — | — | **Resampling stability of any clustering** (bootstrap, subsets; Jaccard per cluster) once the user writes an interface function — six lines for a density clustering (run). |
+| densitycut (R, unmaintained) | Cluster number over the range of its saliency index (documentation). | Cluster tree plot (documentation). | Longest range of the saliency index. |
+
+Times of this run (wall / CPU seconds, n = 20 000; the machine was shared,
+load 54, so they are upper bounds and only their order of magnitude is
+meant): reference tree with 4 000 vertices 0.5 / 0.3; GUDHI `Tomato` 1.3 / 0.7;
+hdbscan (Python) 1.6 / 0.8; dbscan `hdbscan` (R) 19 / 13; TDA `clusterTree`
+148 / 83; AuToMATo 361 / 207; fpc `clusterboot`, 20 subsets of 5 000 rows,
+28 / 19. Assigning labels at a new threshold in GUDHI takes 2 ms.
+
+Reading, by diagnostic:
+
+* **Prominence path.** In Python it exists: a GUDHI user has the cluster count
+  at every threshold and the labels at any threshold today. What an ATDC
+  package adds there is a ready-made plot and table, nothing of substance. In
+  R it does not exist: no package returns a density cluster tree pruned by
+  prominence.
+* **Merge tree.** Exists as data in GUDHI and as data and plot in hdbscan (both
+  languages) and TDA. An ATDC package adds a plot of the *prominence-pruned*
+  tree of peaks; this is a convenience in Python and new in R.
+* **Stability path.** The parts exist, the path does not. Resampling stability
+  of a partition is in R (fpc) for any method, and nowhere in the Python
+  packages surveyed; a statistical rule for the threshold is in AuToMATo;
+  none of the packages reports stability *as a function of the threshold*, or
+  says which clusters the fit could not have seen (the resolution of §1).
+  This is where an ATDC package adds a diagnostic that cannot be had
+  elsewhere in a few lines — and §1 and §2 measured what that diagnostic can
+  and cannot certify (reproducible, not complete).
+* Nothing else in the plan's list is new either: comparing two partitions is
+  one line in both languages (scikit-learn, mclust, `table`), and `clustree`
+  draws trees of partitions the user supplies. A report with the methods text
+  and the software versions was found in none of the packages surveyed.
+
+### 6.2 What an ATDC package would add
+
+Not accuracy against other density-tree estimators (§3), and not the three
+diagnostics as objects (§6.1). What the evidence supports:
+
+1. **In R, the method itself.** There is no maintained R package for
+   prominence-pruned density cluster trees: TDA returns the unpruned tree,
+   dbscan offers HDBSCAN, densitycut has not changed since 2016. This is the
+   clearest gap.
+2. **One analysis in R and in Python from one specification**, reproducible
    across the two to the last digit when the vertices are shared. No such pair
    exists for density cluster trees (survey §3); `genieclust` is the precedent
    for the format in SoftwareX.
-2. **A complete workflow on a laptop**: tree, prominence path, stability path,
-   comparison with an existing partition, report, in seconds for 10⁴–10⁶ rows
-   (§4), where the full-data tools need minutes or gigabytes.
-3. **Every row labelled, no tuning of a cluster-size parameter**, and a
-   default that is right on unimodal and uniform data (HDBSCAN's defaults are
-   not, §3).
-4. **Stated limits**: resolution (§1), dimension (§2), sample size (§5.2), and
-   a check that keeps an uninformative result from being read as a negative
-   one (§5.4). Existing tools do not report when they cannot see.
-5. In R there is no maintained package for prominence-pruned density trees
-   (TDA has level-set trees without prominence pruning or subsampling; dbscan
-   has HDBSCAN; densitycut is unmaintained).
+3. **Cost.** Seconds for 10⁴–10⁶ rows and for data with hundreds of columns
+   (§4), where the full-data tools need minutes or gigabytes. For a Python
+   user with up to about 10⁵ rows in low dimension this is no argument:
+   GUDHI answers in seconds there too.
+4. **Stability as a function of the threshold, and stated limits**:
+   resolution (§1), dimension (§2), sample size (§5.2), and a check that keeps
+   an uninformative comparison from being read as a negative one (§5.4, with
+   the limitation described there). Existing tools do not report when they
+   cannot see.
+5. **Every row labelled, no cluster-size parameter**, and a default that is
+   right on unimodal and uniform data (HDBSCAN's defaults are not, §3).
+
+For a Python user alone the addition is therefore small: an integrated
+interface, the stability path, and speed at large n. The case for the Python
+package is the pair — the same result, vocabulary and report as in R — and
+the paper should say so rather than present the Python diagnostics as new.
+
+### 6.3 The name
+
+"Adaptive Topological Density Clustering", word by word, against what the
+software would contain after the pivot:
+
+| Word | Does it describe the software? |
+|---|---|
+| Adaptive | **No.** The adaptive element was the selective refinement of Phases 1–2, which is closed and not shipped. What remains could be called adaptive only in senses that every kNN-density method shares (a kNN density has a locally varying bandwidth; ToMATo and HDBSCAN have it too) or that are plain defaults (K from n, `dim = "auto"`). In this literature the word already has meanings — variable-bandwidth density estimates, adaptive cut-offs in density-peak clustering — and a reader of the title will look for such a contribution; the paper states that there is none. |
+| Topological | Yes, in a narrow sense: the merge tree is 0-dimensional persistent homology of the superlevel sets and prominence is persistence, as in ToMATo ("Topological Mode Analysis Tool"). It is accurate and it distinguishes nothing. |
+| Density | Yes. |
+| Clustering | Partly. The object returned is a cluster tree with diagnostics, from which partitions are read; "density cluster tree" says more than "clustering". |
+
+Consequences:
+
+* The expansion should not be used in a title, a package description or the
+  documentation. Keeping it would put the one claim the evidence refuted
+  (Phases 1–2) into the name.
+* The short name `atdc` can stay: it is free on PyPI and CRAN (survey §1,
+  checked 2026-11-19), it is what the plan and this repository use, and a
+  package name needs no expansion. If one is wanted, "A Toolkit for Density
+  Clusters" fits the letters and the content.
+* Of the two titles in the plan, "ATDC: A Cross-Language Toolkit for Density
+  Cluster Trees and Clustering Diagnostics" is close to what the evidence
+  supports, with one reservation: "clustering diagnostics" reads as
+  diagnostics for any clustering, which §5 does not support; "…for Density
+  Cluster Trees in R and Python" promises only what is there. "Efficient and
+  Interpretable Hierarchical Density Clustering" invites confusion with
+  HDBSCAN (hierarchical DBSCAN) and claims an interpretability that nothing
+  here measures.
+
+A new name would need its own availability check and would break the link to
+the plan and to this repository; nothing in the evidence requires it. The
+choice is the maintainers' (§10).
 
 ## 7. Specification, architecture, APIs, conformance
 
@@ -569,17 +735,21 @@ In the companion documents. Decisions proposed:
    tests.
 2. A subsample estimator whose resolution is characterised (§1) and stated
    with every result, making the tree available at 10⁶ rows on a laptop.
-3. An integrated diagnostic workflow — prominence path, merge tree of peaks,
-   stability path, comparison with an existing partition (with a guard
-   against over-reading a null result, §5.4), report with Methods text.
+3. A diagnostic workflow on one fitted object: the prominence path and the
+   tree of peaks (each available separately today, §6.1), stability under
+   resampling as a function of the threshold and a statement of resolution
+   (not available in the packages surveyed), comparison with an existing
+   partition (with a guard against over-reading a null result, §5.4), report
+   with Methods text.
 4. An evaluation that reports where the method stops working (dimension,
    sample size, small clusters) on exact-density benchmarks, public tables and
    two real data sets, against GUDHI, HDBSCAN, densityCut, DADApy.
 
 Not claimed: the tree, prominence, peak detection, merging at saddles,
-subsampling, the stability indices; superiority over densityCut or ToMATo in
-accuracy; suitability for high-dimensional data as given; that the tool
-validates or refutes a k-means analysis in general.
+subsampling, the stability indices; the prominence path or the merge tree as
+new diagnostics (GUDHI and hdbscan return them); superiority over densityCut
+or ToMATo in accuracy; suitability for high-dimensional data as given; that
+the tool validates or refutes a k-means analysis in general.
 
 ## 9. Risks and responses
 
@@ -597,7 +767,9 @@ validates or refutes a k-means analysis in general.
 | Memory of the matrix search | §4.1: 7 GB before blocking | blocked search (done in the reference); a memory test in both test suites |
 | Specification and prototypes differ in a constant (log n against log(n − 1)) | spec §4.2 | fix one before conformance data are generated; no tree or label depends on it |
 | Ties and duplicates differ between neighbour libraries | spec §6 | low-level entry point on given graphs is exact; documented |
-| The name promises adaptivity | Phases 1–2 | either keep ATDC as a name without expansion, or expand as "A Toolkit for Density Clusters"; no adaptive feature is shipped |
+| The name promises adaptivity | Phases 1–2, §6.3 | keep `atdc` as a name without the expansion, or expand as "A Toolkit for Density Clusters"; no adaptive feature is shipped |
+| The diagnostics are presented as new | §6.1 | cite GUDHI, hdbscan, fpc and AuToMATo for each; claim the combination, the stability path and the R side only |
+| The printed resolution is too optimistic in ten dimensions | §1.2 | statement of 3·k_graph/m instead of 2(k_graph + 1)/m; documentation gives the measured table |
 
 ## 10. Judgement and decisions needed
 
@@ -607,14 +779,67 @@ Against the criteria of the plan:
 |---|---|
 | Subsample tree has reasonable accuracy | **met** for n ≳ 10³ and intrinsic dimension ≲ 10 (§1–3) |
 | Usable at practical sizes and dimensions | **met** for size (§4); **met only after reduction** for dimension (§2, §5.3) |
-| Real difference from existing libraries | **met** (§6), not in estimator accuracy |
+| Real difference from existing libraries | **met in R** (no prominence-pruned density tree exists there); **small in Python** (GUDHI already returns the tree and the prominence path; added are the stability path, the cost at large n and the pair with R) (§6); none in estimator accuracy |
 | Prominence path, merge tree, stability path usable | to be built; prototypes of the computations exist |
 | R and Python agree | **met** in prototype (§4) |
 | Useful real-data examples | **partly**: tables with thousands of rows and documents after UMAP yes; small tables and raw high-dimensional data no (§5); as a check of a k-means partition, 3 informative cases in 16 (§5.4) |
 | Explainable software contribution | **met** (§8) |
-| "Small clusters or many peaks missed without remedy" | not triggered: predictable and remedied by m; many peaks limited by n and K, documented |
+| "Small clusters or many peaks missed without remedy" | not triggered: small clusters are lost predictably and recovered by m (more vertices are needed in ten dimensions than in two, §1.2); many peaks are limited by n and K with all points too (§1.1), documented |
 | "High-dimensional density estimation unusable for the intended use" | **triggered for data as given**; avoided by reduction, which the user must do |
 | "No practical advantage over existing libraries" | not triggered |
+
+### 10.1 For and against a SoftwareX submission
+
+For:
+
+1. **The estimator is sound and cheap.** From 4 000 vertices it equals the
+   full-data tree and ToMATo in accuracy (§1, §3) at a fraction of the cost:
+   0.9 s for a million rows, seconds on data with hundreds of columns (§4).
+2. **The gap in R is real.** No maintained R package returns a
+   prominence-pruned density cluster tree (§6.1); the team's own environment
+   is R.
+3. **The pair is feasible and does not exist.** An R prototype written from
+   the description reproduced the Python reference exactly in 15 of 15
+   configurations, without compiled code of our own (§4.3). SoftwareX has
+   published software of this kind (genieclust).
+4. **The limits are measured**, so the paper can state where the software
+   works instead of implying that it works everywhere: resolution (§1),
+   dimension (§2), rows per cluster (§5.2).
+5. **The maintenance burden is small** for two packages: one specification,
+   shared conformance data, neighbour search from existing libraries (the R
+   prototype of the whole estimator is 165 lines).
+
+Against:
+
+1. **Nothing in it is new**, and after §6.1 that includes the diagnostics the
+   plan lists: a Python user gets the prominence path from GUDHI in two lines
+   and a tree plot from hdbscan. A reviewer can call the Python package a
+   wrapper, and for a Python user with up to about 10⁵ rows in low dimension
+   that is close to the truth.
+2. **The use case the plan puts first is not supported.** As a check of a
+   k-means analysis the comparison was informative on 3 of 16 public tables
+   (§5.4). The motivating paragraph of the paper cannot be the reviewer's
+   question about the number of clusters.
+3. **The working regime is narrow**: about a thousand rows or more and ten
+   dimensions or fewer. The two application fields the plan names — text
+   embeddings and single-cell expression — need a reduction first, after
+   which the tree agrees with the annotation no better than k-means or Leiden
+   (§5.3). A convincing "illustrative examples" section is hard to write
+   without choosing the examples for it.
+4. **It does not beat the closest tools on quality**: level with densityCut,
+   equal to ToMATo (§3).
+5. **Two packages have to be kept alive**, one of them under CRAN's rules;
+   the R side is two to three times slower from ten dimensions unless a
+   compiled routine is added (§4.3).
+
+Weighing: points 1–3 against are about the *framing* of the plan, not about
+the software. Framed as a validator of k-means analyses, the submission would
+rest on a claim the evidence contradicts. Framed as a density cluster tree
+toolkit for large low-dimensional data in R and Python, every "for" point
+holds and the "against" points become stated limitations — a modest software
+paper, not a strong one. Whether a modest paper is worth two packages and
+their upkeep is a judgement about the team's priorities that this report
+cannot make.
 
 **Recommendation.**
 
@@ -642,5 +867,6 @@ Decisions that are the maintainers' to make before Phase B:
    researchers is the purpose that matters, stopping is the recommendation.
 2. One repository (`atdc`: specification, both packages, conformance, paper)
    or three as in the sibling projects; its name, organisation and visibility.
-3. The expansion of the name (see §9).
+3. The name: `atdc` without the expansion "Adaptive Topological Density
+   Clustering", or with another expansion (§6.3).
 4. Licence (MIT as in the sibling packages?).

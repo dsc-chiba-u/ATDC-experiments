@@ -42,8 +42,11 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   vertices, kNN log-density against all rows, merge tree on the vertex kNN
   graph, prominence threshold, nearest-vertex labels. Nothing in it is new.
 - It is as accurate as the full-data tree from m = 4 000; it finds a cluster
-  only when about 12 or more vertices fall into it; stability under resampling
-  does not reveal a missed cluster ("stable" is not "complete").
+  only when about 12 or more vertices fall into it in 2-D, 15–20 in 5-D and
+  20–30 in 10-D (printed resolution: 3·k_graph/m); stability under resampling
+  does not reveal a missed cluster ("stable" is not "complete"). Many clusters
+  of a few hundred rows are missed with all points too (bandwidth, not
+  subsample).
 - Density trees (this one, ToMATo, HDBSCAN) stop working above an intrinsic
   dimension of about 10–20 and need 100–400 rows per cluster. Small tables and
   embeddings as given are outside the working regime; never present them as
@@ -61,6 +64,15 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   different data; never claim to beat either). The candidate software
   contribution is the R + Python pair from one specification, the diagnostic
   workflow and the stated limits — not the estimator.
+- None of the three diagnostics of the plan is new as an object
+  (`22_existing_features.py`, report §6.1): GUDHI's `Tomato` gives the
+  prominence path in two lines and the merge arrays, hdbscan and TDA plot
+  trees, fpc gives resampling stability in R, AuToMATo a bootstrap rule for
+  the threshold. Missing elsewhere: a prominence-pruned density tree in R,
+  stability as a function of the threshold, the resolution statement, the
+  same analysis in both languages. Never present the diagnostics as new.
+- The name: "Adaptive" describes nothing that would be shipped (report §6.3).
+  Proposed: `atdc` without that expansion; the choice is the user's.
 - Defaults chosen in Phase A: K = min(100, max(10, n // 20)), m = min(n, 4000),
   k_graph = 10, `dim="auto"`, threshold = noise floor 3.5·sqrt(2·trigamma(K)).
   The stability rule never replaces the default partition; it lists thresholds
@@ -97,7 +109,8 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
 - Design choices are made on development seeds, reported comparisons on seeds
   not seen before: Phase 1 dev 100–104 / final 0–9; Phase 2 dev 200–214 / final
   300–309; Phase A dev 400–404 / final 500–519, cost 700–702, public tables
-  800 and 810, detectability controls 811–815, real-data vertex draws 900. A new design needs new final seeds.
+  800 and 810, detectability controls 811–815, small clusters by dimension
+  820–829, real-data vertex draws 900. A new design needs new final seeds.
   The 16 public tables were looked at while the stability rule was changed:
   they are development data for that rule.
 - Never seed a method with the plain integer that generated the data
@@ -124,7 +137,11 @@ DADApy needs numpy < 2 and lives in `./.conda-env-dadapy` (see README). R
 `./.conda-env-r/bin` on `PATH`. Data preparation (scanpy, sentence-transformers)
 lives in `./.conda-env-data`; `data/` is not in git. Recipes are in
 `environment.yml`. All benchmarks run single-threaded; never run anything else
-while a timing benchmark (`14`, `16`) runs.
+while a timing benchmark (`14`, `16`) runs. The machine is shared with other
+sessions of the user: check `uptime` before a timing run and do not touch
+jobs that are not ours. `16_cost.py` stores the load before each run and the
+CPU seconds; rows measured under load (the `automato` tag) are upper bounds
+and are reported as such.
 
 ## Layout
 

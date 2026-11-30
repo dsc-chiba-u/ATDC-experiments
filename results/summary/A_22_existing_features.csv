@@ -1,0 +1,56 @@
+tool,language,item,value
+data,-,thresholds of the paths below,0.1 0.2 0.3 0.5 0.7 1.0 1.5 2.0 3.0
+machine,-,1-minute load at start (0 = idle),53.55
+"reference, all points",Python,wall / CPU [s],1.84 / 1.29
+"reference, all points",Python,clusters at each threshold,12 5 5 5 5 3 2 2 2
+"reference, m = 4000",Python,wall / CPU [s],0.51 / 0.26
+"reference, m = 4000",Python,clusters at each threshold,10 5 5 5 5 3 2 2 2
+"GUDHI Tomato, same density",Python,wall / CPU [s] (density supplied),0.22 / 0.19
+"GUDHI Tomato, same density",Python,clusters at each threshold (from diagram_),13 5 5 5 5 3 2 2 2
+"GUDHI Tomato, same density",Python,"labels at a new threshold, time [ms]",1.638
+"GUDHI Tomato, same density",Python,labels agree with the path,True
+"GUDHI Tomato, same density",Python,"merge tree: children_ (rows), leaves","501, 502"
+"GUDHI Tomato, same density",Python,plot_diagram() runs,True
+"GUDHI Tomato, same density",Python,methods,fit fit_predict plot_diagram
+"GUDHI Tomato, same density",Python,thresholds with the same count as the reference on all points,8 of 9
+"GUDHI Tomato, default density",Python,wall / CPU [s],1.26 / 0.72
+"GUDHI Tomato, default density",Python,clusters at each threshold (from diagram_),14 7 5 5 5 4 2 2 2
+"GUDHI Tomato, default density",Python,"labels at a new threshold, time [ms]",1.507
+"GUDHI Tomato, default density",Python,labels agree with the path,True
+"GUDHI Tomato, default density",Python,"merge tree: children_ (rows), leaves","123, 124"
+"GUDHI Tomato, default density",Python,plot_diagram() runs,True
+"GUDHI Tomato, default density",Python,methods,fit fit_predict plot_diagram
+hdbscan,Python,wall / CPU [s],1.60 / 0.80
+hdbscan,Python,"clusters, share unlabelled","2, 0.01"
+hdbscan,Python,condensed_tree_ rows (tree as a table),20010
+hdbscan,Python,condensed_tree_.plot() runs,True
+hdbscan,Python,cluster_persistence_ (one score per cluster),0.382 0.412
+hdbscan,Python,clusters at five distance cuts (no refit),5 2 2 2 2
+hdbscan,Python,"one cut, time [ms]",100.0
+hdbscan,Python,resampling stability,none in the package
+AuToMATo,Python,wall / CPU [s] (1000 bootstrap fits),360.88 / 207.02
+AuToMATo,Python,"clusters chosen, width of the confidence band","2, 3.466"
+AuToMATo,Python,clusters at each threshold (from diagram_),840 659 499 309 169 52 5 5 2
+AuToMATo,Python,clusters by confidence level alpha (no refit),0.05:2 0.35:2 0.65:2 0.95:2
+AuToMATo,Python,plot_diagram() runs,True
+AuToMATo,Python,merge tree: children_ (rows),1063
+dbscan::hdbscan 1.3.0,R,"wall / CPU [s], n = 5000",1.65 / 1.15
+dbscan::hdbscan 1.3.0,R,"wall / CPU [s], n = 20000",19.27 / 13.40
+dbscan::hdbscan 1.3.0,R,fields,cluster minPts coredist cluster_scores membership_prob outlier_scores hc
+dbscan::hdbscan 1.3.0,R,"clusters, share unlabelled","2, 0.02"
+dbscan::hdbscan 1.3.0,R,plot(h) runs (simplified tree),TRUE
+dbscan::hdbscan 1.3.0,R,h$hc is an hclust,TRUE
+dbscan::hdbscan 1.3.0,R,groups of at least minPts rows at five cuts of h$hc,5 2 2 2 1
+dbscan::hdbscan 1.3.0,R,cluster_scores (one score per cluster),9314.031 13758.063
+dbscan::hdbscan 1.3.0,R,resampling stability,none in the function
+TDA::clusterTree 1.9.4,R,"wall / CPU [s], n = 2000",4.39 / 2.18
+TDA::clusterTree 1.9.4,R,"wall / CPU [s], n = 5000",12.92 / 7.10
+TDA::clusterTree 1.9.4,R,"wall / CPU [s], n = 20000",148.00 / 82.57
+TDA::clusterTree 1.9.4,R,fields,density DataPoints n id children parent silo Xbase lambdaBottom lambdaTop rBottom rTop alphaBottom alphaTop kappaBottom kappaTop
+TDA::clusterTree 1.9.4,R,branches in the tree,47
+TDA::clusterTree 1.9.4,R,leaves (branches without children),21
+TDA::clusterTree 1.9.4,R,plot(type = 'lambda') runs,TRUE
+TDA::clusterTree 1.9.4,R,arguments,X k h density dist d Nlambda printProgress
+fpc::clusterboot 2.2.15,R,"wall / CPU [s], n = 5000, 20 subsets of 80 %",28.25 / 19.06
+fpc::clusterboot 2.2.15,R,mean Jaccard per cluster (subsetmean),1.00 1.00 0.84
+fpc::clusterboot 2.2.15,R,lines of user code for the interface function,6

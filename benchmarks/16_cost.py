@@ -8,8 +8,8 @@ What is varied
   backend   kdtree (exact), brute (exact, no index), hnsw, nndescent
             (approximate; index on all data)
 Reference methods on the same data: the full-data tree of the same estimator
-(``full``; exact neighbours), GUDHI ToMATo, HDBSCAN, densityCut (R) and
-DADApy's ADP, each through its own package with the settings of
+(``full``; exact neighbours), GUDHI ToMATo, AuToMATo, HDBSCAN, densityCut (R)
+and DADApy's ADP, each through its own package with the settings of
 15_competitors_A.py.
 
 For the approximate back-ends the worker also reports, outside the timed part,
@@ -24,11 +24,19 @@ arrays grew with m*K*d (7 GB for 4000 vertices in 768 dimensions).  The search
 now works in blocks of fixed size; ``brute2`` repeats the affected rows
 (``--only sub:brute``).  Neighbours, densities and trees are unchanged.
 
-usage: 16_cost.py [--tag main] [--seeds 3] [--only TEXT]     # driver, run alone
+``automato`` holds AuToMATo (defaults, one process), added after ``main``:
+n = 20 000 in 2 and 10 dimensions and n = 200 000 in 2, each stopped after
+--timeout seconds (50 dimensions were left out: ten already take tens of
+minutes).  That run could not be made on an idle machine: every row carries
+``load_before`` (1-minute load average) and ``cpu`` (CPU seconds of the
+process), and the rows are to be read as upper bounds.
+
+usage: 16_cost.py [--tag main] [--seeds 3] [--only TEXT] [--data NAME] [--max_n N]     # driver, run alone
        16_cost.py --worker method data n seed
 """
 import argparse
 import json
+import os
 import resource
 import subprocess
 import sys
@@ -56,6 +64,7 @@ def worker(method, data, n, seed):
     rss0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     out = {"method": method, "data": data, "n": n, "d": d, "seed": seed}
     t0 = time.perf_counter()
+    c0 = time.process_time()                      # CPU time of this process: less sensitive to other jobs than wall time
     if method.startswith("sub:"):
         _, backend, m = method.split(":")
         t = SubsampleTree(X, m=int(m), K=K, seed=seed, backend=backend)
@@ -87,6 +96,11 @@ def worker(method, data, n, seed):
         tm.fit(X)
         wall = time.perf_counter() - t0
         out.update(m=n, n_est=int(tm.n_clusters_))
+    elif method == "automato":
+        from automato import Automato
+        au = Automato(random_state=seed, parallelize=1).fit(X)     # defaults: 1000 bootstrap fits of ToMATo
+        wall = time.perf_counter() - t0
+        out.update(m=n, n_est=int(au.n_clusters_))
     elif method.startswith("hdbscan"):
         import hdbscan
         cl = hdbscan.HDBSCAN(min_cluster_size=max(n // 100, 10), min_samples=10, core_dist_n_jobs=1).fit(X)
@@ -122,7 +136,7 @@ def worker(method, data, n, seed):
     else:
         raise KeyError(method)
     rss1 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    out.update(wall=wall, rss_added_mb=(rss1 - rss0) / 1024, rss_peak_mb=rss1 / 1024)
+    out.update(wall=wall, cpu=time.process_time() - c0, rss_added_mb=(rss1 - rss0) / 1024, rss_peak_mb=rss1 / 1024)
     if method.startswith("sub:") and backend in ("hnsw", "nndescent"):
         ex = SubsampleTree(X, m=int(m), K=K, seed=seed, backend="kdtree" if d <= 15 else "brute")
         out["recall"] = float(np.mean([len(np.intersect1d(a, b)) / K for a, b in zip(ex.nb_ind, t.nb_ind)]))
@@ -143,6 +157,8 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="main")
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--only", default="", help="run only the methods whose name contains this text")
+    ap.add_argument("--data", default="", help="run only the data sets whose name is exactly this")
+    ap.add_argument("--max_n", type=int, default=0, help="run only configurations with n up to this (0: all)")
     args = ap.parse_args()
     if args.worker:
         m, ds, n, seed = args.worker
@@ -169,10 +185,14 @@ if __name__ == "__main__":
             grid += [(f"sub:{be}:{m}", data, 0) for be in ("brute", "hnsw", "nndescent")]
         grid += [("full", data, 0), ("tomato_gudhi", data, 0)]
         grid.append(("densitycut", data, 0) if data == "pbmc68k" else ("hdbscan", data, 0))
+    # added after ``main`` (run as: --tag automato --only automato)
+    grid += [("automato", "hier", 20_000), ("automato", "hier_noise8", 20_000), ("automato", "hier", 200_000)]
     grid = [g for g in grid if args.only in g[0]]
+    grid = [g for g in grid if (not args.data or g[1] == args.data) and (not args.max_n or g[2] <= args.max_n)]
     rows = []
     for method, data, n in grid:
         for seed in range(700, 700 + args.seeds):
+            load = os.getloadavg()[0]                  # 1-minute load before the run: 0 on an idle machine
             try:
                 p = subprocess.run([sys.executable, __file__, "--worker", method, data, str(n), str(seed)],
                                    capture_output=True, text=True, timeout=args.timeout)
@@ -181,6 +201,7 @@ if __name__ == "__main__":
                                                           "error": p.stderr[-300:]}
             except subprocess.TimeoutExpired:
                 r = {"method": method, "data": data, "n": n, "seed": seed, "error": f"timeout {args.timeout}s"}
+            r["load_before"] = round(load, 2)
             rows.append(r)
             print(method, data, n, seed, round(r.get("wall", float("nan")), 3), r.get("error", ""), flush=True)
             if "error" in r or r.get("wall", 0) > 60:

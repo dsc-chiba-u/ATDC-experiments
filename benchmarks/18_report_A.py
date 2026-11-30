@@ -1,4 +1,4 @@
-"""Phase A tables and figures from results/raw/12*-17*.
+"""Phase A tables and figures from results/raw/12*-23*.
 
 Writes results/summary/A_* and results/figures/A_*.  Earlier outputs are not
 touched.  Each block is skipped when its raw file is missing.
@@ -75,6 +75,14 @@ if df is not None:
         "p_same_count": x.same_count.mean(),
         "missed_given_same_count": 1 - x.small_found[x.same_count].mean() if x.same_count.any() else np.nan})) \
         .round(3).to_csv(SUMMARY / "A_12_stable_but_missed.csv")
+
+    # the limits in one table: small clusters and many clusters, by number of vertices
+    lim = df[df.dataset.str.startswith(("rare", "many"))]
+    lt = lim.groupby(["dataset", "m"], sort=False).agg(share_of_smallest=("small_share", "mean"), true_clusters=("n_true", "mean"),
+                                                        clusters_found=("n_est", "mean"), smallest_found=("small_found", "mean"),
+                                                        exact=("exact", "mean"), ari=("ari", "mean"))
+    lt["rows_per_cluster"] = (lim.n.iloc[0] / lt.true_clusters).round(0)
+    lt.round(3).to_csv(SUMMARY / "A_12_limits.csv")
 
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
     full = df[df.variant == "full"]
@@ -153,7 +161,13 @@ if df is not None:
 
 # ------------------------------------------------------------------ 15: competitors
 df = read("15_competitors_A_main")
+au = read("15_competitors_A_automato")       # same data and seeds, run later (AuToMATo only)
 if df is not None:
+    if au is not None:
+        df = pd.concat([df, au], ignore_index=True)
+        ok = au[au.error.isna()] if "error" in au else au
+        ok.groupby(["dataset", "param"], sort=False)[["n_est", "n_true", "k_correct", "ari", "wall", "band"]].mean().round(3) \
+            .to_csv(SUMMARY / "A_15_automato_by_dataset.csv")
     if "error" in df:
         df[df.error.notna()].to_csv(SUMMARY / "A_15_errors.csv", index=False)
         df = df[df.error.isna()]
@@ -179,8 +193,8 @@ if df is not None:
         .sort_values("ari_all", ascending=False).to_csv(SUMMARY / "A_15_with_without_border.csv")
     dflt.pivot_table(index="dataset", columns="method", values="k_correct", sort=False).round(3) \
         .to_csv(SUMMARY / "A_15_kcorrect_by_dataset.csv")
-    order = [m for m in ("sub1000", "sub4000", "sub8000", "full", "tomato_w", "tomato_logdtm", "densitycut", "adp",
-                         "hdbscan", "leiden") if m in set(dflt.method)]
+    order = [m for m in ("sub1000", "sub4000", "sub8000", "full", "tomato_w", "tomato_logdtm", "automato", "densitycut",
+                         "adp", "hdbscan", "leiden") if m in set(dflt.method)]
     mat = dflt.pivot_table(index="dataset", columns="method", values="ari", sort=False)[order]
     fig, ax = plt.subplots(figsize=(9.5, 0.36 * len(mat) + 1.8))
     im = ax.imshow(mat.values, cmap="Blues", vmin=0, vmax=1, aspect="auto")
@@ -206,6 +220,11 @@ if df is not None:
                                   .groupby(["data", "n", "d", "method"])[["wall", "rss_peak_mb", "n_est"]].mean().round(3),
                                   rsuffix="_first_version").to_csv(SUMMARY / "A_16_brute_blocked.csv")
         df = pd.concat([df[~df.method.str.startswith("sub:brute")], b2], ignore_index=True)
+    ac = read("16_cost_automato")        # AuToMATo, run later; time-outs are kept as rows of this table
+    if ac is not None:
+        ac["version"] = "main"
+        ac.to_csv(SUMMARY / "A_16_automato.csv", index=False)
+        df = pd.concat([df, ac], ignore_index=True)
     if "error" in df:
         df[df.error.notna()].to_csv(SUMMARY / "A_16_errors.csv", index=False)
         df = df[df.error.isna()]
@@ -363,4 +382,22 @@ if cm is not None:
         .to_csv(SUMMARY / "A_14_matrix_time.csv")
     cm.groupby(["dataset", "n", "m"], sort=False)[["max_abs_df", "same_edges", "same_peaks", "labels_identical",
                                                    "ari_py_r"]].first().to_csv(SUMMARY / "A_14_matrix_agreement.csv")
+# ------------------------------------------------------------------ 22: what existing packages return
+ef = read("22_existing_features_main")
+if ef is not None:
+    ef.to_csv(SUMMARY / "A_22_existing_features.csv", index=False)
+
+# ------------------------------------------------------------------ 23: small clusters in 2, 5 and 10 dimensions
+rd = read("23_rare_dimension_main")
+if rd is not None:
+    sub = rd[rd.m < rd.n].copy()
+    sub["vertices_in_cluster"] = pd.cut(sub.small_vertices, [-1, 2, 5, 8, 11, 15, 20, 30, 50, 1e4])
+    sub.pivot_table(index="vertices_in_cluster", columns="d", values="small_found", aggfunc=["mean", "size"], observed=True) \
+        .round(3).to_csv(SUMMARY / "A_23_found_by_vertices.csv")
+    rd["share"] = rd.dataset.str.extract(r"rare(\d+)")[0].map({"05": 0.005, "1": 0.01, "2": 0.02, "5": 0.05})
+    g = rd.groupby(["d", "share", "m"])
+    t = g[["small_found", "n_est", "ari", "small_vertices", "d_hat"]].mean().round(3); t["runs"] = g.size()
+    t.to_csv(SUMMARY / "A_23_rare_by_dimension.csv")
+    rd.groupby(["d", "m"])[["small_found", "n_est", "ari"]].mean().round(3).to_csv(SUMMARY / "A_23_by_d_m.csv")
+
 print("report A written")

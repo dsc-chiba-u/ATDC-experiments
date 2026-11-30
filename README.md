@@ -61,9 +61,11 @@ by nearest vertex.
 
 * **Subsample size.** From 4 000 vertices the subsample tree is as accurate as
   the tree on all 20 000 points (exact recovery of the true modes 0.86 against
-  0.84). What it loses is predictable: a cluster is found when about 12 or
-  more vertices fall into it, so a 0.5 % cluster needs m ≥ 4 000. The loss is
-  invisible to a stability diagnostic.
+  0.84). What it loses is predictable: in 2-D a cluster is found when about 12
+  or more vertices fall into it, so a 0.5 % cluster needs m ≥ 4 000; in ten
+  dimensions 20–30 vertices are needed. The loss is invisible to a stability
+  diagnostic. Sixty-four clusters of 312 rows each are not all found even with
+  every point (57.7): that is a limit of the bandwidth, not of the subsample.
 * **Dimension.** Right up to d ≈ 5, usable at 10, wrong from 20 when the extra
   coordinates are noise — with all points as well. On 50-d expression data and
   384-d text embeddings as given the tree is unstable; after reduction to 5–10
@@ -83,6 +85,15 @@ by nearest vertex.
 * **Cost.** A million rows in 2-D: 0.9 s and 0.2 GB against 16 s and 3.3 GB
   for ToMATo on all points. Approximate neighbour search does not pay (the
   index costs more than the m exact queries) and is dropped.
+* **What exists already.** Each of the three diagnostics of the plan is
+  available somewhere: the prominence path from GUDHI's `Tomato` in two lines,
+  tree plots from hdbscan (both languages) and TDA, resampling stability from
+  fpc in R, a bootstrap rule for the threshold from AuToMATo. Missing are a
+  prominence-pruned density tree in R, stability as a function of the
+  threshold, a statement of resolution, and the same analysis in both
+  languages.
+* **The name.** "Adaptive" no longer describes anything that would be
+  shipped; the report proposes `atdc` without that expansion.
 * **R and Python.** An R prototype written from the description reproduces the
   Python reference exactly on shared vertices (densities to 9e-14, identical
   graph, peaks and labels) at 1.0–1.3 times the Python time in 2-D and two to
@@ -170,12 +181,16 @@ $PY benchmarks/19_small_n.py --tag main
 $PY benchmarks/20_real_data.py --tag main
 $PY benchmarks/21_detectability.py --tag main        # also --tag pca10 --pca 10, --tag pca5 --pca 5
 $PY benchmarks/21_detectability.py --synthetic       # the same check where the answer is known
+$PY benchmarks/23_rare_dimension.py --tag main       # small clusters in 2, 5, 10 dimensions (seeds 820-829)
+$PY benchmarks/15_competitors_A.py --tag automato --only_automato --jobs 20   # AuToMATo, same data and seeds
+$PY benchmarks/22_existing_features.py --tag main    # what GUDHI, hdbscan, AuToMATo, TDA, dbscan, fpc return
 $PY benchmarks/14_cross_language.py --tag main --repeat 3   # R against Python (run alone)
 $PY benchmarks/14_cross_language.py --tag matrix --nn matrix dbscan --backend auto \
      --configs hier_noise8:20000:1000 hier_noise8:200000:1000 blobs5_d20:20000:1000 \
                blobs5_d20:20000:4000 hier_noise48:20000:4000      # R matrix search (run alone)
 $PY benchmarks/16_cost.py --tag main                # time by stage, memory (run alone; hours)
 $PY benchmarks/16_cost.py --tag brute2 --only sub:brute
+$PY benchmarks/16_cost.py --tag automato --only automato --timeout 1800
 $PY benchmarks/18_report_A.py                       # results/summary/A_*, results/figures/A_*
 ```
 
@@ -183,7 +198,8 @@ All methods run single-threaded. Seeds: Phase 1 reported on 0–9 with Stage B
 parameters chosen on 100–104; Phase 2 developed on 200–214 and reported on
 300–309; Phase A developed on 400–404 and reported on 500–519, with 700–702
 for cost, 800 and 810 for the public tables, 811–815 for the controlled cases
-of the detectability check and 900 for the real data. `results/raw/01_ablation_v1.csv` is the first Phase-1 run, made before
+of the detectability check, 820–829 for small clusters by dimension and 900
+for the real data. `results/raw/01_ablation_v1.csv` is the first Phase-1 run, made before
 its parameter choice. The development rounds 07 and 07b were run as four
 processes and concatenated.
 
@@ -194,7 +210,7 @@ src/atdc/      mergetree.py  core.py (v1)  v2.py  density.py  datasets.py  truth
                subsample.py  truth_gmm.py  diagnostics.py                      (Phase A)
 tests/         correctness of the tree, the estimators and the ground truth
 benchmarks/    numbered scripts; each writes results/raw/NN_*.csv
-benchmarks/r/  R prototype, Rcpp loop used for timing only, densityCut runner
+benchmarks/r/  R prototype, Rcpp loop used for timing only, densityCut runner, checks of existing R packages
 data/          real data prepared by data_prep.py (not in git; provenance in data/*.json)
 results/raw/       one row per run
 results/summary/   tables built by 06_report.py, 11_report_v2.py, 18_report_A.py

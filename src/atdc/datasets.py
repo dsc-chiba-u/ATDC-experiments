@@ -167,6 +167,9 @@ def make(name: str):
         return GMM(means, rng.uniform(0.6, 1.2, 64), rng.uniform(0.5, 1.5, 64), name=name)
     # ---- Phase A additions (small populations, many peaks, structure in d dims)
     if name.startswith("rare"):   # rare05, rare1, rare2, rare5: a small tight cluster of 0.5-5 %
+        if "_noise" in name:      # rare1_noise8: the same in 2 + 8 dims (independent N(0,1) coordinates)
+            base, extra = name.split("_noise")
+            return add_noise_dims(make(base), int(extra), 1.0)
         frac = {"rare05": 0.005, "rare1": 0.01, "rare2": 0.02, "rare5": 0.05}[name]
         return GMM([[0, 0], [5, 0], [2.5, 4.5], [9.0, 7.0]], np.array([1.0, 1.0, 1.0, 0.16]),
                    [(1 - frac) / 3] * 3 + [frac], name=name)

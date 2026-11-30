@@ -125,9 +125,12 @@ indices, so any fit can be reproduced exactly in the other language.
 
 Resolution statement to be printed by `summary`: a cluster can only be found
 if more than `k_graph` vertices fall into it; with m vertices this needs a
-share of the data of about `2 (k_graph + 1) / m` for a detection probability
-above 0.95 **[A]**. Smaller groups are absorbed by a neighbour, silently and
-reproducibly (see `phaseA_report.md`, section 1).
+share of the data of about `3 k_graph / m` (0.75 % at the defaults) for a
+detection probability of 0.95. Measured with `k_graph = 10`
+(`phaseA_report.md`, sections 1 and 1.2): 12 vertices suffice in two
+dimensions, 15–20 are needed in five and 20–30 in ten; the earlier draft value
+`2 (k_graph + 1) / m` was optimistic in ten dimensions. Smaller groups are
+absorbed by a neighbour, silently and reproducibly.
 
 ## 6. Graph
 

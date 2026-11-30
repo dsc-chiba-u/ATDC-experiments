@@ -31,7 +31,7 @@ use the acronym.
 | hdbscan (Python) | PyPI 0.8.44, 2026-06 | condensed tree, single-linkage tree, MST plots | no; `approximate_predict` | `cluster_persistence_`, probabilities | no |
 | scikit-learn `HDBSCAN` | 1.9.1 | none; no tree attribute, no predict | no | `probabilities_` | no |
 | GUDHI `Tomato` (Python) | PyPI 3.13.0, 2026-07 | `plot_diagram()`; merge tree as arrays, no dendrogram | no | diagram gap by eye | no |
-| automato (Python) | PyPI 0.1.1, 2025-08; AGPL-3.0; scikit-learn API | not checked | no | bottleneck bootstrap sets the threshold | no |
+| automato (Python) | PyPI 0.1.1, 2025-08; AGPL-3.0; scikit-learn API | `plot_diagram()` with the confidence band; diagram and merge arrays of GUDHI | no | bottleneck bootstrap sets the threshold; confidence level adjustable after the fit | no |
 | DeBaCl (Python) | PyPI 1.1, 2016; Python 2.7 only | level set tree plot | no | no | no |
 | DADApy (Python) | PyPI 0.3.4, 2026-05 | decision graph, ADP dendrogram | no | Z-test of peak against saddle | `return_label_overlap` |
 | fast_hdbscan (Python) | PyPI 0.3.4, 2026-10 | condensed and single-linkage tree objects | no | not checked | no |
@@ -48,6 +48,13 @@ tree on a subsample with full-data densities, (ii) shows the cluster count
 against the prominence threshold together with a resampling stability
 diagnostic, (iii) compares the result with a partition the user already has,
 and (iv) does so in R and in Python from one specification.
+
+On 2026-11-30 the entries for GUDHI, hdbscan, automato, TDA, dbscan and fpc
+were checked by running the packages (`benchmarks/22_existing_features.py`;
+`phaseA_report.md`, section 6.1). The run sharpened the reading above in two
+ways: in Python the prominence path is already available from GUDHI's
+`diagram_` in two lines, and in R `TDA::clusterTree` has no pruning, so that
+no R package returns a prominence-pruned density cluster tree.
 
 ## 3. The same analysis in R and in Python
 
@@ -101,7 +108,8 @@ prominence of log f" and "relative prominence of f" are the same number.
 SoftwareX's list of accepted licences; the Word template; the JACM wording of
 L1 (the 2011 conference version was read); the definitions in the dip-test and
 excess-mass papers; the wording of L5 (formula from the hdbscan documentation);
-automato's plots; fast_hdbscan's stability attributes.
+fast_hdbscan's stability attributes; persistable (not installed, entries from
+its documentation).
 
 ## References
 
