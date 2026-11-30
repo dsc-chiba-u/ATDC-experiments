@@ -1,0 +1,19 @@
+{
+ "partial": true,
+ "reason": "stopped by hand after two of three configurations; n = 200 000 was not run. Machine shared: see load_before",
+ "command": "16_cost.py --tag automato --only automato --timeout 3600",
+ "rows": 2,
+ "closed": "2026-11-30",
+ "env": {
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "machine": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "threads": "1"
+ },
+ "rows_per_data": {
+  "hier": 1,
+  "hier_noise8": 1
+ }
+}

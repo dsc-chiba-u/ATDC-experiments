@@ -1,0 +1,2 @@
+method,data,n,d,seed,m,backend,n_est,t_index_full,t_query,t_graph,t_tree,t_label,wall,rss_added_mb,rss_peak_mb,frac_noise,rss_child,recall,max_abs_df,mean_df,same_peaks,n_est_exact,ari_vs_exact,version,cpu,load_before,error
+automato,hier_noise8,20000,,700,,,,,,,,,,,,,,,,,,,,main,,54.31,timeout 3600s

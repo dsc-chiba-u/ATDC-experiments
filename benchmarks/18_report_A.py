@@ -182,6 +182,17 @@ if df is not None:
     orc = df.merge(best[["method", "dataset", "cfg"]], on=["method", "dataset", "cfg"])
     orc.groupby(["group", "method"])[cols].mean().round(3).sort_values("ari", ascending=False).to_csv(SUMMARY / "A_15_oracle.csv")
     dflt.pivot_table(index="dataset", columns="method", values="ari", sort=False).round(3).to_csv(SUMMARY / "A_15_ari_by_dataset.csv")
+    if au is not None:
+        # AuToMATo was completed on 16 of the 18 data sets (see 15_competitors_A_automato.json):
+        # every method on those 16, so that its row is compared like for like
+        common = set(dflt[dflt.method == "automato"].dataset)
+        gc = dflt[dflt.dataset.isin(common)].groupby(["group", "method"])[cols]
+        tc_ = gc.mean().round(3); tc_["runs"] = gc.size(); tc_["datasets"] = len(common)
+        tc_.sort_values("ari", ascending=False).to_csv(SUMMARY / "A_15_default_common16.csv")
+        orc[orc.dataset.isin(common)].groupby(["group", "method"])[cols].mean().round(3).sort_values("ari", ascending=False) \
+            .to_csv(SUMMARY / "A_15_oracle_common16.csv")
+        oc = orc[orc.method == "automato"].groupby(["dataset", "param"], sort=False).ari.mean().round(3)
+        oc.to_csv(SUMMARY / "A_15_automato_best_alpha.csv")
     # gauss3_border was built in Phase 1 to be undecidable at tau = 0.5 (true
     # prominence 0.40-0.45): one data set of 18 that moves the mean by 0.05.
     # Both means are reported; the split was looked at after the results.
@@ -189,7 +200,8 @@ if df is not None:
     pk = dflt.pivot_table(index="dataset", columns="method", values="k_correct", sort=False)
     nb = [x for x in pa.index if x != "gauss3_border"]
     pd.DataFrame({"ari_all": pa.mean(), "ari_without_border": pa.loc[nb].mean(), "ari_border": pa.loc["gauss3_border"],
-                  "k_correct_all": pk.mean(), "k_correct_without_border": pk.loc[nb].mean()}).round(3) \
+                  "k_correct_all": pk.mean(), "k_correct_without_border": pk.loc[nb].mean(),
+                  "datasets": pa.notna().sum()}).round(3) \
         .sort_values("ari_all", ascending=False).to_csv(SUMMARY / "A_15_with_without_border.csv")
     dflt.pivot_table(index="dataset", columns="method", values="k_correct", sort=False).round(3) \
         .to_csv(SUMMARY / "A_15_kcorrect_by_dataset.csv")
@@ -204,6 +216,8 @@ if df is not None:
             v = mat.values[i, j]
             if np.isfinite(v):
                 ax.text(j, i, f"{v:.2f}", ha="center", va="center", color="white" if v > 0.6 else INK, fontsize=7.5)
+            else:
+                ax.text(j, i, "not\nfinished", ha="center", va="center", color=INK2, fontsize=6.5)
     ax.grid(False); ax.set_title("ARI with the basins of the true density (default settings, 10 seeds)", loc="left")
     fig.colorbar(im, ax=ax, fraction=0.03); fig.tight_layout()
     fig.savefig(FIG / "A_15_competitors.png", dpi=150); plt.close(fig)
@@ -382,6 +396,14 @@ if cm is not None:
         .to_csv(SUMMARY / "A_14_matrix_time.csv")
     cm.groupby(["dataset", "n", "m"], sort=False)[["max_abs_df", "same_edges", "same_peaks", "labels_identical",
                                                    "ari_py_r"]].first().to_csv(SUMMARY / "A_14_matrix_agreement.csv")
+# ------------------------------------------------------------------ 24: one bootstrap fit of AuToMATo by dimension
+ab = read("24_automato_bootstrap_main")
+if ab is not None:
+    g = ab.groupby(["dataset", "d"], sort=False)
+    t = g[["wall", "cpu", "load_before"]].mean().round(3); t["fits"] = g.size()
+    t["hours_for_1000_fits_cpu"] = (t.cpu * 1000 / 3600).round(2)
+    t.to_csv(SUMMARY / "A_24_automato_bootstrap.csv")
+
 # ------------------------------------------------------------------ 22: what existing packages return
 ef = read("22_existing_features_main")
 if ef is not None:

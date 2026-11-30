@@ -73,7 +73,9 @@ by nearest vertex.
 * **Existing tools.** Same partition as GUDHI's ToMATo (ARI 0.909 against
   0.908 on the true basins), level with densityCut (0.931 over 18 sets; 0.927
   against 0.957 for the tree without the one set built to be undecidable), far
-  above HDBSCAN at its defaults (0.464).
+  above HDBSCAN at its defaults (0.464). AuToMATo at its defaults keeps only
+  very prominent clusters (0.619 against 0.904 on the 16 sets it completed)
+  and needs minutes to hours per fit; the reference is the tree's own target.
 * **Sample size.** The tree needs 100–400 rows per cluster where k-means needs
   a few dozen in total; on small tables it reports one cluster where k-means is
   right.
@@ -128,7 +130,7 @@ by nearest vertex.
 | R prototype of the estimator (`benchmarks/r/atdc_proto.R`) | done (Phase A); used only to measure agreement and speed |
 | densityCut | run in Phase A through its R package (Bitbucket, 0.0.1); not run in Phases 1–2 |
 | Leiden | run in Phase A (`leidenalg`) |
-| AuToMATo | Phase 1 only (n = 5 000); **not rerun in Phase A** — minutes per fit |
+| AuToMATo | Phase 1 (n = 5 000) and Phase A (n = 20 000): 16 of 18 data sets; the two ten-dimensional ones were stopped (about three hours per fit) |
 | Nested multi-level refinement, adaptive bandwidth, stratified vertex selection | **not implemented** (see design documents) |
 | Real data | Phase A: 16 public tables, 68 579 cells (PCA-50), 18 221 documents (384-d and 768-d embeddings) |
 | R and Python packages, manuscript | **not started** — waits for the decision on the Phase A report |
@@ -190,7 +192,9 @@ $PY benchmarks/14_cross_language.py --tag matrix --nn matrix dbscan --backend au
                blobs5_d20:20000:4000 hier_noise48:20000:4000      # R matrix search (run alone)
 $PY benchmarks/16_cost.py --tag main                # time by stage, memory (run alone; hours)
 $PY benchmarks/16_cost.py --tag brute2 --only sub:brute
-$PY benchmarks/16_cost.py --tag automato --only automato --timeout 1800
+$PY benchmarks/16_cost.py --tag automato --only automato --timeout 3600
+$PY benchmarks/24_automato_bootstrap.py              # one bootstrap fit of AuToMATo in 2, 5, 10 dimensions
+$PY benchmarks/finish_partial.py NAME --reason TEXT  # metadata for a run stopped by hand
 $PY benchmarks/18_report_A.py                       # results/summary/A_*, results/figures/A_*
 ```
 

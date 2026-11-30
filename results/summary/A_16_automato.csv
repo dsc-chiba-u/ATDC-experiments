@@ -1,0 +1,3 @@
+method,data,n,d,seed,m,n_est,wall,cpu,rss_added_mb,rss_peak_mb,load_before,error,version
+automato,hier,20000,2.0,700,20000.0,2.0,347.88886709092185,218.354098604,503.32421875,648.80078125,52.54,,main
+automato,hier_noise8,20000,,700,,,,,,,54.31,timeout 3600s,main

@@ -1,0 +1,17 @@
+dataset,param,ari
+gauss3,alpha=0.95,0.986
+gauss3_close,alpha=0.95,0.209
+hetero,alpha=0.95,0.99
+gauss3_border,alpha=0.05,1.0
+moons,alpha=0.95,0.996
+circles,alpha=0.65,1.0
+hier,alpha=0.95,0.675
+unimodal,alpha=0.05,1.0
+uniform,alpha=0.05,1.0
+banana,alpha=0.95,1.0
+gauss3_noise3,alpha=0.95,0.986
+hier_noise3,alpha=0.95,0.405
+many64,alpha=0.95,0.617
+rare1,alpha=0.95,0.986
+rare5,alpha=0.65,0.988
+many16,alpha=0.95,0.634

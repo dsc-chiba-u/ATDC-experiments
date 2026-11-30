@@ -25,7 +25,7 @@ and Python APIs, conformance plan), [`phaseA_software_survey.md`](phaseA_softwar
 | What does it lose? | Small clusters: in 2-D those into which 10 vertices or fewer fall (a 0.5 % cluster needs m ≥ 4 000, a 1 % cluster m ≥ 2 000); in ten dimensions 20–30 vertices are needed, and the default m = 4 000 finds a 0.5 % cluster in 82 % of the runs. The loss is silent and perfectly stable under resampling. | §1, §1.2 |
 | What is not a loss of the subsample? | Many clusters of a few hundred rows: 57.7 of 64 are found with all points, 56.3 with 4 000 vertices. The bandwidth K limits this, for ToMATo on all points too. | §1.1 |
 | Up to which dimension? | Reliable to d ≈ 5, usable at d ≈ 10, unusable from d ≈ 20 when the extra coordinates carry noise — with all points as well as with a subsample. | §2 |
-| Against existing tools, same reference? | Same partition quality as ToMATo (GUDHI) by construction; far above HDBSCAN defaults; level with densityCut, each ahead on different data (ARI 0.91 vs 0.93 over 18 sets; 0.96 vs 0.93 without the one set built to be undecidable). | §3 |
+| Against existing tools, same reference? | Same partition quality as ToMATo (GUDHI) by construction; far above HDBSCAN defaults; level with densityCut, each ahead on different data (ARI 0.91 vs 0.93 over 18 sets; 0.96 vs 0.93 without the one set built to be undecidable). AuToMATo at its defaults keeps only very prominent clusters (ARI 0.62 against 0.90 on the 16 sets it completed; 2.4 clusters found where the reference has 7.4) and needs minutes to hours per fit. The reference is the tree's own target. | §3 |
 | Cost? | A million rows in 2-D: 0.9 s and 0.2 GB, against 16 s and 3.3 GB for ToMATo on all points. Real data (18 000–69 000 rows, 50–768 dimensions): 3–5 s against 2–7 minutes for ToMATo, HDBSCAN, densityCut. The merge tree itself takes 0.01 s. Approximate neighbour search does not pay and is dropped. | §4 |
 | R and Python agree? | An R prototype written from the description reproduces the Python reference exactly in 15 of 15 configurations (densities to 9e-14; identical graph, peaks, labels). Speed: equal in low dimension, R two to three times slower from ten dimensions. | §4 |
 | Does it serve "check a k-means result"? | Rarely. It needs about 400–1 600 rows for four clear clusters in 3–5 dimensions, more in 10; below that it reports one cluster where k-means is right. On 16 public tables the comparison confirmed the k-means partition on 2, contradicted it on 1 and could say nothing on 13 — the same after reduction to 10 or 5 principal components. | §5 |
@@ -78,14 +78,21 @@ validator of k-means analyses*.
   and their times are not reported.
 * Competitors run through their own packages: GUDHI 3.13 (`Tomato`), hdbscan,
   DADApy 0.3.4 (separate numpy < 2 environment), densitycut 0.0.1 (R, from its
-  Bitbucket repository), leidenalg. AuToMATo 0.1.1: run on one data set in
-  §6.1; its comparison on the data and seeds of §3 was started on 2026-11-30
-  and is not in the tables yet (minutes to more than an hour per fit).
+  Bitbucket repository), leidenalg, AuToMATo 0.1.1 (defaults, 1 000 bootstrap
+  fits). AuToMATo was run later than the others, on the same data and seeds,
+  and was completed on 16 of the 18 data sets: the two ten-dimensional ones
+  were stopped by hand after 45–88 minutes without a finished fit (one fit
+  needs about three hours there, §4.1).
 * Added on 2026-11-30, after the first version of this report: §1.1, §1.2
-  (`23_rare_dimension.py`, seeds 820–829), §6.1–6.3
+  (`23_rare_dimension.py`, seeds 820–829), AuToMATo in §3 and §4.1, §6.1–6.3
   (`22_existing_features.py`), §10.1.
+* The machine was shared with another job during the additions of 2026-11-30
+  (load 35–55 on 32 logical processors). Accuracy results do not depend on
+  that. The times of AuToMATo and of §6.1 were taken under that load; they
+  carry the load and the CPU seconds and are upper bounds. All other times
+  in this report were measured on the idle machine.
 * Every table below is produced by `benchmarks/18_report_A.py` from
-  `results/raw/1[2-9]_*.csv`, `20_*.csv`, `21_*.csv` into `results/summary/A_*.csv`.
+  `results/raw/1[2-9]_*.csv` and `2[0-4]_*.csv` into `results/summary/A_*.csv`.
 
 ## 1. Subsample size (`12_subsample.py`)
 
@@ -260,12 +267,29 @@ others the table says how far a different definition lands from it.
 | same tree, all points | same | 0.81 | 0.910 | 0 | — |
 | GUDHI ToMATo, same density supplied | same | 0.76 | 0.908 | 0 | — |
 | GUDHI ToMATo, its default logDTM density | near | 0.77 | 0.896 | 0 | — |
+| AuToMATo, defaults (16 of the 18 sets) | near | 0.50 | 0.619 | 0 | 0.842 (confidence level) |
 | densityCut (R), defaults | other | 0.87 | 0.931 | 0 | 0.931 |
 | DADApy ADP, Z = 1.65 (default) | other | 0.48 | 0.743 | 0 | 0.899 (Z = 3) |
 | HDBSCAN, min_cluster_size n/100 | other | 0.47 | 0.464 (0.659 on labelled points) | 27 % | 0.543 |
 | Leiden, 15-NN graph, resolution 1 | other | 0.11 | 0.299 | 0 | 0.525 |
 
 ![competitors](../results/figures/A_15_competitors.png)
+
+The same on the 16 data sets that AuToMATo completed, so that its row is
+compared like for like (`A_15_default_common16.csv`; the two missing sets are
+the ten-dimensional ones):
+
+| Method, 16 data sets | number of clusters right | ARI |
+|---|---|---|
+| densityCut (R) | 0.86 | 0.926 |
+| subsample tree, m = 4 000 | 0.81 | 0.904 |
+| same tree, all points | 0.82 | 0.903 |
+| GUDHI ToMATo, same density supplied | 0.81 | 0.901 |
+| GUDHI ToMATo, its default logDTM density | 0.76 | 0.887 |
+| DADApy ADP | 0.52 | 0.723 |
+| AuToMATo, defaults | 0.50 | 0.619 |
+| HDBSCAN | 0.45 | 0.494 |
+| Leiden | 0.00 | 0.212 |
 
 * **Against ToMATo** the subsample tree is the same estimate at lower
   resolution, and at m = 4 000 nothing is lost. (GUDHI differs slightly from
@@ -285,6 +309,24 @@ others the table says how far a different definition lands from it.
   0.75). densityCut exists only as an R package on Bitbucket, last changed in
   2016. It is the closest competitor in quality and the report does not claim
   to beat it.
+* **AuToMATo** is ToMATo on all points with GUDHI's default density and a
+  threshold taken from a bootstrap confidence band for the persistence
+  diagram. The rule is conservative by construction: at its default
+  confidence level the band was 2.9–3.9 log units wide on these data, where
+  the tree's threshold is 0.5, so only very prominent clusters survive — 2.4
+  clusters on average where the reference has 7.4. It is right wherever one
+  or two clear clusters are the answer (`unimodal`, `uniform`, `banana`,
+  `circles` and `gauss3_border`: 1.00 each), gives the right number of
+  clusters in 8 of 10 runs on the data with a small cluster (`rare1`,
+  `rare5`), and merges close, nested or numerous clusters (`gauss3_close`
+  0.00, `moons` 0.20, `hier` 0.39, `many16` 0.07, `many64` 0.09). With the
+  confidence level chosen per data set in hindsight (0.95 on 11 of the 16
+  sets) the mean is 0.84. The reference is the tree's own target: what the
+  comparison shows is not that AuToMATo is wrong but that it answers a
+  stricter question — which peaks survive a simultaneous confidence band —
+  and that its default leaves real clusters merged on data like these. It is
+  also the only tool here that sets its threshold by a statistical rule
+  without a parameter, at a cost of minutes to hours per fit (§4.1).
 * **HDBSCAN** answers a different question (it leaves 27 % of the points
   unlabelled and optimises excess of mass); on unimodal, uniform and banana
   data its default returns no cluster or several. Its low score is partly the
@@ -292,7 +334,13 @@ others the table says how far a different definition lands from it.
   the intended user.
 * The fairness of the comparison: the subsample tree ran at fixed settings;
   competitors got their defaults and, in the last column, the best member of
-  a small grid chosen with the truth.
+  a small grid chosen with the truth. Three things favour the tree and are
+  not removed by that: the reference is the partition the tree estimates;
+  the threshold 0.5 has been the project's fixed setting since Phase 1, when
+  most of these data sets were already in use; and the data are synthetic
+  mixtures in few dimensions. The table is evidence that the
+  subsample loses nothing against the full-data tree, not that the tree is
+  the better clustering method.
 
 ## 4. Cost, R and Python
 
@@ -331,6 +379,19 @@ products from d = 50):
 
 ("—": not in the plan of the run. At n = 10⁶, d = 50 the peak is set by
 generating the 400 MB of data; the fit adds nothing to it.)
+
+AuToMATo (added later; machine shared, load 36–54, so these are upper bounds;
+`A_16_automato.csv`, `A_24_automato_bootstrap.csv`):
+
+| | d = 2 | d = 5 | d = 10 |
+|---|---|---|---|
+| one bootstrap fit of ToMATo, n = 20 000, CPU seconds | 0.20 | 0.96–0.99 | 8.9–11.2 |
+| a fit of AuToMATo = 1 000 of them | 3.3 min | 16 min | 2.5–3.1 h |
+| measured fit of AuToMATo, n = 20 000 | 348 s wall, 218 s CPU, 649 MB | 7.5–17 min wall (in parallel, §3) | stopped after 60 min |
+
+One unscripted run on the idle machine, before the other job started, took
+85 s in two dimensions. The subsample tree needs 0.09 s there, and 0.9 s in
+ten dimensions.
 
 ![cost](../results/figures/A_16_cost.png)
 
@@ -743,7 +804,7 @@ In the companion documents. Decisions proposed:
    with Methods text.
 4. An evaluation that reports where the method stops working (dimension,
    sample size, small clusters) on exact-density benchmarks, public tables and
-   two real data sets, against GUDHI, HDBSCAN, densityCut, DADApy.
+   two real data sets, against GUDHI, AuToMATo, HDBSCAN, densityCut, DADApy.
 
 Not claimed: the tree, prominence, peak detection, merging at saddles,
 subsampling, the stability indices; the prominence path or the merge tree as
@@ -827,7 +888,9 @@ Against:
    (§5.3). A convincing "illustrative examples" section is hard to write
    without choosing the examples for it.
 4. **It does not beat the closest tools on quality**: level with densityCut,
-   equal to ToMATo (§3).
+   equal to ToMATo; it is above AuToMATo, ADP and HDBSCAN only on a reference
+   that is its own target (§3). AuToMATo has what the tree lacks: a
+   statistical rule for the threshold.
 5. **Two packages have to be kept alive**, one of them under CRAN's rules;
    the R side is two to three times slower from ten dimensions unless a
    compiled routine is added (§4.3).

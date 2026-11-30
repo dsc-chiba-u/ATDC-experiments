@@ -1,0 +1,33 @@
+{
+ "partial": true,
+ "reason": "stopped by hand after 160 of 180 tasks: the two ten-dimensional data sets (gauss3_noise8, blobs5_d10) had run for 88 and 45 minutes without one fit finishing; a bootstrap fit takes about 10 s there (24_automato_bootstrap.py), 1000 are needed per fit; the machine was shared",
+ "command": "15_competitors_A.py --tag automato --only_automato --jobs 20",
+ "rows": 640,
+ "closed": "2026-11-30",
+ "env": {
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "machine": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "threads": "1"
+ },
+ "rows_per_dataset": {
+  "gauss3": 40,
+  "gauss3_close": 40,
+  "hetero": 40,
+  "gauss3_border": 40,
+  "moons": 40,
+  "circles": 40,
+  "hier": 40,
+  "unimodal": 40,
+  "uniform": 40,
+  "banana": 40,
+  "gauss3_noise3": 40,
+  "hier_noise3": 40,
+  "many64": 40,
+  "rare1": 40,
+  "rare5": 40,
+  "many16": 40
+ }
+}

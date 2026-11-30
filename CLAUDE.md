@@ -61,7 +61,11 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   and is not part of version 1. R is 2–3 times slower than Python from ten
   dimensions (neighbour search, not the tree).
 - Accuracy equals ToMATo and is level with densityCut (each ahead on
-  different data; never claim to beat either). The candidate software
+  different data; never claim to beat either). AuToMATo (run on 16 of 18
+  sets; ten dimensions need about three hours per fit) scores lower on our
+  reference because its bootstrap band is conservative; the reference is the
+  tree's own target, so say that it answers a stricter question, not that it
+  is wrong. The candidate software
   contribution is the R + Python pair from one specification, the diagnostic
   workflow and the stated limits — not the estimator.
 - None of the three diagnostics of the plan is new as an object
