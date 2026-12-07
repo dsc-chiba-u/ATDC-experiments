@@ -151,7 +151,7 @@ def task(job):
         return [dict(data=data, rep=name, error=repr(e)[:300])], None
     t_rep = time.perf_counter() - t0
     d = R.shape[1]
-    be = "kdtree" if d <= 15 else "brute"
+    be = H.backend_for(d)
     # neighbours of the data as given, for 2 000 query rows
     q = np.random.default_rng(909).choice(n, 2000, replace=False)
     ref = H.knn(X[q], X, 15, exclude=q)[1]

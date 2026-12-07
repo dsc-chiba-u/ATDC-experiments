@@ -25,6 +25,8 @@ def make_data(spec, n, seed):
     if fam == "type1":
         return H.type1(s.pop("core"), s.pop("D"), n, seed, **s)
     if fam == "type2":
+        if "omega" in s:
+            s["omega"] = tuple(s["omega"])
         return H.type2(s.pop("core"), s.pop("J"), n, seed, **s)
     if fam == "cube":
         return H.cube(s.pop("k"), n, seed, **s)
@@ -58,7 +60,7 @@ class Rep:
         self.dist, self.ind = H.knn(self.R[idx], self.R, K_max, exclude=idx)
         self.vdist, self.vind = H.vertex_knn(self.R[idx], k_max)
         self.d_hat = intrinsic_dim_mle(self.dist[:, :min(K_max, 100)])
-        self.nearest = nearest_vertex(self.R, self.R[idx], "kdtree" if self.d <= 15 else "brute") if label else None
+        self.nearest = nearest_vertex(self.R, self.R[idx], H.backend_for(self.d)) if label else None
         self.time = time.perf_counter() - t0
 
     def f(self, K=100, dim="auto"):

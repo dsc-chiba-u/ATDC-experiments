@@ -1,0 +1,439 @@
+{
+ "args": {
+  "n": 20000,
+  "m": 4000,
+  "seed0": 1100,
+  "seeds": 5,
+  "K": 100,
+  "jobs": 28,
+  "sets": [
+   "main",
+   "scale",
+   "factor",
+   "rot",
+   "II",
+   "III"
+  ],
+  "no_umap": false,
+  "reps": "pca_auto|ica_auto|raw",
+  "tag": "dev_auto"
+ },
+ "env": {
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "machine": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "threads": "1"
+ },
+ "specs": [
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 2
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 5
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 10
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 20
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 50
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 100
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 2
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 5
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 10
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 20
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 50
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 100
+  },
+  {
+   "family": "type1",
+   "core": "hetero",
+   "D": 2
+  },
+  {
+   "family": "type1",
+   "core": "hetero",
+   "D": 5
+  },
+  {
+   "family": "type1",
+   "core": "hetero",
+   "D": 10
+  },
+  {
+   "family": "type1",
+   "core": "hetero",
+   "D": 20
+  },
+  {
+   "family": "type1",
+   "core": "hetero",
+   "D": 50
+  },
+  {
+   "family": "type1",
+   "core": "hetero",
+   "D": 100
+  },
+  {
+   "family": "type1",
+   "core": "moons",
+   "D": 2
+  },
+  {
+   "family": "type1",
+   "core": "moons",
+   "D": 5
+  },
+  {
+   "family": "type1",
+   "core": "moons",
+   "D": 10
+  },
+  {
+   "family": "type1",
+   "core": "moons",
+   "D": 20
+  },
+  {
+   "family": "type1",
+   "core": "moons",
+   "D": 50
+  },
+  {
+   "family": "type1",
+   "core": "moons",
+   "D": 100
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 10,
+   "sigma": 0.5
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 10,
+   "sigma": 2.0
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 10,
+   "sigma": 4.0
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 20,
+   "sigma": 0.5
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 20,
+   "sigma": 2.0
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 20,
+   "sigma": 4.0
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 50,
+   "sigma": 0.5
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 50,
+   "sigma": 2.0
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 50,
+   "sigma": 4.0
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 10,
+   "sigma": 0.5
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 10,
+   "sigma": 2.0
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 10,
+   "sigma": 4.0
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 20,
+   "sigma": 0.5
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 20,
+   "sigma": 2.0
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 20,
+   "sigma": 4.0
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 50,
+   "sigma": 0.5
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 50,
+   "sigma": 2.0
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 50,
+   "sigma": 4.0
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 10,
+   "noise": "factor"
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 20,
+   "noise": "factor"
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 50,
+   "noise": "factor"
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 10,
+   "noise": "factor"
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 20,
+   "noise": "factor"
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 50,
+   "noise": "factor"
+  },
+  {
+   "family": "type1",
+   "core": "gauss3",
+   "D": 20,
+   "rotate": true
+  },
+  {
+   "family": "type1",
+   "core": "hier",
+   "D": 20,
+   "rotate": true
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 1,
+   "eps": 0.0
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 1,
+   "eps": 0.3
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 1,
+   "eps": 1.0
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 5,
+   "eps": 0.0
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 5,
+   "eps": 0.3
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 5,
+   "eps": 1.0
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 25,
+   "eps": 0.0
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 25,
+   "eps": 0.3
+  },
+  {
+   "family": "type2",
+   "core": "gauss3",
+   "J": 25,
+   "eps": 1.0
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 1,
+   "eps": 0.0
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 1,
+   "eps": 0.3
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 1,
+   "eps": 1.0
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 5,
+   "eps": 0.0
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 5,
+   "eps": 0.3
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 5,
+   "eps": 1.0
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 25,
+   "eps": 0.0
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 25,
+   "eps": 0.3
+  },
+  {
+   "family": "type2",
+   "core": "hier",
+   "J": 25,
+   "eps": 1.0
+  },
+  {
+   "family": "cube",
+   "k": 3
+  },
+  {
+   "family": "cube",
+   "k": 5
+  },
+  {
+   "family": "cube",
+   "k": 7
+  },
+  {
+   "family": "blobs",
+   "D": 10
+  },
+  {
+   "family": "blobs",
+   "D": 20
+  },
+  {
+   "family": "blobs",
+   "D": 50
+  }
+ ]
+}

@@ -152,7 +152,8 @@ def type2(core_name, J, n, seed, eps=0.0, omega=(0.25, 0.45)):
         logp = logp - 0.5 * np.einsum("ij,ij->i", xi, xi) / (eps * u) ** 2
     info = dict(core=core_name, D=Dt, J=J, eps=eps, unit=u,
                 curvature_radius=float(1.0 / np.sqrt(np.mean(w1 ** 2))))
-    return HDData(f"{core_name}_sheet{Dt}_eps{eps:g}", "II", X, Z, core, logp, info)
+    tight = "" if tuple(omega) == (0.25, 0.45) else f"_w{omega[0]:g}-{omega[1]:g}"
+    return HDData(f"{core_name}_sheet{Dt}_eps{eps:g}{tight}", "II", X, Z, core, logp, info)
 
 
 def cube(k, n, seed, sep=5.0, extra=0):
@@ -199,6 +200,19 @@ def n_components_mp(ev, n, factor=1.0):
     return int(np.sum(ev > edge))
 
 
+def pca_auto(X, d_hat, d_max=5.0, fit=None):
+    """The reduction rule evaluated in the study: leave the data alone when
+    the intrinsic-dimension estimate of the raw fit is at most ``d_max`` (the
+    tree is reliable there, Phase A section 2) or when no eigenvalue stands
+    above the bulk; otherwise keep the components above the Marchenko-Pastur
+    edge.  Returns (array, info)."""
+    fit = fit if fit is not None else pca_fit(X)
+    q = n_components_mp(fit[2], len(X))
+    if d_hat <= d_max or q == 0 or q >= X.shape[1]:
+        return X, dict(q=X.shape[1], q_mp=q, reduced=False)
+    return pca(X, q, fit=fit), dict(q=q, q_mp=q, reduced=True)
+
+
 def standardize(X):
     s = X.std(0)
     return (X - X.mean(0)) / np.where(s > 0, s, 1.0)
@@ -225,11 +239,51 @@ def least_gaussian(X, q, seed=0, max_dim=50):
     return S[:, keep]
 
 
+def _ica_kurtosis(X, seed, max_dim):
+    from scipy.stats import kurtosis
+    from sklearn.decomposition import FastICA
+    d = min(X.shape[1], max_dim)
+    S = FastICA(n_components=d, whiten="unit-variance", random_state=int(seed), max_iter=500, tol=1e-3).fit_transform(X)
+    return S, kurtosis(S, axis=0)
+
+
+def least_gaussian_auto(X, seed=0, B=3, max_dim=50):
+    """As ``least_gaussian`` with the number of directions decided by the
+    data: the components whose |excess kurtosis| exceeds the largest value
+    that the same search finds on B samples of ONE Gaussian with the
+    covariance of X (same n).  The search over directions inflates the
+    kurtosis of pure noise, and more so in higher dimension; a fixed number of
+    standard errors (5 sqrt(24 / n), the first version of this rule) let
+    noise directions in from D = 20 on the development seeds.  No component
+    above the reference, or all of them: the data are returned unchanged.
+    Returns (array, info)."""
+    S, k = _ica_kurtosis(X, seed, max_dim)
+    n, d = X.shape
+    w, v = np.linalg.eigh(np.cov(X, rowvar=False).reshape(d, d))
+    A = v * np.sqrt(np.maximum(w, 0.0))[None, :]
+    null = 0.0
+    for b in range(B):
+        rng = np.random.default_rng([int(seed), 0x4B55, b])
+        null = max(null, float(np.abs(_ica_kurtosis(rng.normal(size=(n, d)) @ A.T, seed, max_dim)[1]).max()))
+    keep = np.flatnonzero(np.abs(k) > null)
+    info = dict(q=len(keep), kurt_null=null, kurt_top=" ".join(f"{u:.2f}" for u in k[np.argsort(-np.abs(k))[:6]]))
+    if len(keep) == 0 or len(keep) == X.shape[1]:
+        return X, dict(info, reduced=False)
+    return S[:, keep[np.argsort(-np.abs(k[keep]))]], dict(info, reduced=True)
+
+
 # ------------------------------------------------------------------ neighbours
+
+KD_MAX_DIM = 6        # kd-tree up to here, matrix search above (same neighbours; the tree is slower from d = 8)
+
+
+def backend_for(d):
+    return "kdtree" if d <= KD_MAX_DIM else "brute"
+
 
 def knn(Q, X, k, exclude=None):
     """Exact (dist, ind) of the k nearest rows of X for the rows of Q."""
-    if X.shape[1] <= 15:
+    if X.shape[1] <= KD_MAX_DIM:
         if exclude is None:
             return cKDTree(X).query(Q, k)
         d, i = cKDTree(X).query(Q, k + 1)

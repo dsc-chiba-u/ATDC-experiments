@@ -5,6 +5,7 @@ pruned
   floor       at the noise floor of K (the default),
   path        on a fixed grid of thresholds (clusters and ARI per threshold),
   oracle      at the threshold with the best ARI (hindsight; an upper bound),
+  (the next two for K = 50, 100, 200 only)
   stable      at the finest threshold >= floor whose partition has stability
               >= 0.8 over B = 10 row subsamples (the rule of the
               specification draft, atdc.diagnostics.recommend),
@@ -43,6 +44,8 @@ ap.add_argument("--m", type=int, default=4000)
 ap.add_argument("--seed0", type=int, default=1100)
 ap.add_argument("--seeds", type=int, default=5)
 ap.add_argument("--Ks", type=int, nargs="*", default=[20, 50, 100, 200, 400])
+ap.add_argument("--Ks_rules", type=int, nargs="*", default=[50, 100, 200],
+                help="K for which the two data-driven rules are run (they cost 20 fits each)")
 ap.add_argument("--B", type=int, default=10)
 ap.add_argument("--B_ref", type=int, default=10)
 ap.add_argument("--jobs", type=int, default=24)
@@ -63,7 +66,7 @@ def task(job):
     L = truth.labels(TAU_REF)
     X = data.X
     Dm = X.shape[1]
-    be = "kdtree" if Dm <= 15 else "brute"
+    be = H.backend_for(Dm)
     idx = H.draw_vertices(n, args.m, [seed, 0])
     RF = Rep(X, idx, K_max=max(args.Ks), k_max=K_GRAPH)
     g = H.graph_knn(RF.vind, K_GRAPH)
@@ -77,6 +80,9 @@ def task(job):
         r = dict(base, K=K, d_hat=d_hat, floor=floor)
         r.update(score(vt, truth, L, K=K, keep_path=True))
 
+        if K not in args.Ks_rules:
+            rows.append(r)
+            continue
         # reference rule: one Gaussian with the covariance of the data, same n, K, m, same unit
         def fit_fn(X0, b):
             t = SubsampleTree(X0, m=args.m, K=K, seed=[seed, 100 + b], dim=d_hat, backend=be)

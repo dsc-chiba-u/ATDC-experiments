@@ -6,7 +6,7 @@ Data with known signal coordinates (atdc.highdim):
           times the cluster scale, with three strong correlated factors, and
           rotated (signal spread over all observed columns)
   type2   the same structure on a rolled-up sheet in 4 / 20 / 100 dimensions,
-          with noise normal to the sheet
+          with noise normal to the sheet; and rolled twice as tightly ("IIc")
   cube, blobs   structure that fills the dimensions (no smaller signal space)
 
 Representations, every one followed by the unchanged estimator (m = 4 000,
@@ -18,8 +18,13 @@ K = 100, dim = "auto", threshold = noise floor):
   pca_mp     as many as have an eigenvalue above the Marchenko-Pastur edge of the bulk
   pcawQ, pcaw_mp   the same scores divided by sqrt(eigenvalue + 0.1 mean eigenvalue)
   white      all components, whitened in the same way
+  pca_auto   pca_mp, applied only when the intrinsic-dimension estimate of the raw fit
+             exceeds 5 and at least one eigenvalue stands above the bulk
   rpQ        random orthogonal projection (Q = 2, 5, 10)
   icaQ       least-Gaussian directions of FastICA (Q = 2, 5)
+  ica_auto   the FastICA directions whose |kurtosis| exceeds what the same search finds on
+             Gaussian reference samples (the first version, 5 standard errors, was replaced
+             after the development run dev_auto: it let noise directions in from D = 20)
   umapQ      UMAP (n_neighbors 15, min_dist 0; Q = 2, 5) - type2, and type1 at D = 20 and 50
 
 Two vertex draws per data set, shared by all representations; "stability" is
@@ -51,8 +56,10 @@ ap.add_argument("--seed0", type=int, default=1100)
 ap.add_argument("--seeds", type=int, default=5)
 ap.add_argument("--K", type=int, default=100)
 ap.add_argument("--jobs", type=int, default=24)
-ap.add_argument("--sets", nargs="*", default=["main", "scale", "factor", "rot", "II", "III"])
+ap.add_argument("--sets", nargs="*", default=["main", "scale", "factor", "rot", "II", "III", "IIc"])
 ap.add_argument("--no_umap", action="store_true")
+ap.add_argument("--reps", default="", help="regular expression: only these representations")
+ap.add_argument("--skip", default="", help="regular expression: not these representations")
 ap.add_argument("--tag", default="dev")
 args = ap.parse_args()
 n, K = args.n, args.K
@@ -73,6 +80,9 @@ if "II" in args.sets:
               for e in (0.0, 0.3, 1.0)]
 if "III" in args.sets:
     SPECS += [dict(family="cube", k=k) for k in (3, 5, 7)] + [dict(family="blobs", D=d) for d in (10, 20, 50)]
+if "IIc" in args.sets:      # the sheet rolled more tightly (radius of curvature about 1.4 cluster scales instead of 2.8)
+    SPECS += [dict(family="type2", core=c, J=j, eps=e, omega=(0.5, 0.9)) for c in ("gauss3", "hier") for j in (5, 25)
+              for e in (0.0, 0.1, 0.3)]
 
 
 def representations(data, spec, seed):
@@ -112,7 +122,28 @@ def representations(data, spec, seed):
                                             n_jobs=1).fit_transform(X), float)
             for q in (2, 5):
                 reps[f"umap{q}"] = lambda q=q: um(q)
-    return reps, q_mp, fit[2]
+    # the two rules with the number of dimensions decided by the data (fixed on the development seeds)
+    info = {}
+
+    def auto_pca():
+        d_hat = Rep(X, H.draw_vertices(len(X), args.m, [seed, 0]), K_max=K, k_max=K_GRAPH, label=False).d_hat
+        R, i = H.pca_auto(X, d_hat, fit=fit)
+        info["pca_auto"] = i
+        return R
+
+    def auto_ica():
+        R, i = H.least_gaussian_auto(X, seed)
+        info["ica_auto"] = i
+        return R
+    if Dm > 2:
+        reps["pca_auto"] = auto_pca
+        reps["ica_auto"] = auto_ica
+    import re
+    if args.reps:
+        reps = {k: v for k, v in reps.items() if re.fullmatch(args.reps, k)}
+    if args.skip:
+        reps = {k: v for k, v in reps.items() if not re.fullmatch(args.skip, k)}
+    return reps, q_mp, fit[2], info
 
 
 def task(job):
@@ -124,11 +155,11 @@ def task(job):
     draws = [H.draw_vertices(n, args.m, [seed, b]) for b in range(2)]
     has_core = data.kind != "III"
     ref = [Rep(data.Z, ix, K_max=K, k_max=K_GRAPH, label=False) for ix in draws] if has_core else None
-    reps, q_mp, ev = representations(data, spec, seed)
+    reps, q_mp, ev, rep_info = representations(data, spec, seed)
     base = dict(spec=spec_tag(spec), family=spec["family"], kind=data.kind, dataset=data.name, D=Dm, seed=seed, n=n,
                 K=K, n_true=len(truth.modes(TAU_REF)[0]), q_mp=q_mp,
                 eig_top=" ".join(f"{v:.2f}" for v in ev[:6]), eig_median=float(np.median(ev)))
-    for k in ("core", "sigma", "noise", "rotate", "J", "eps", "k"):
+    for k in ("core", "sigma", "noise", "rotate", "J", "eps", "k", "omega"):
         if k in spec:
             base[k] = spec[k]
     rows = []
@@ -145,6 +176,7 @@ def task(job):
             rp = Rep(R, ix, K_max=K, k_max=K_GRAPH)
             vt = rp.tree(K, "auto")
             r = dict(base, rep=name, b=b, q=R.shape[1], d_hat=rp.d_hat, t_rep=t_rep, t_fit=rp.time)
+            r.update({k: v for k, v in rep_info.get(name, {}).items() if k in ("reduced", "kurt_top", "kurt_null")})
             r.update(score(vt, truth, L, K=K, data=data))
             if has_core:
                 r.update(recall_graph=H.neighbour_recall(rp.vind, ref[b].vind, K_GRAPH),

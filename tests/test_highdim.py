@@ -178,3 +178,57 @@ def test_reference_prominence_runs_and_is_reproducible():
     # the data are a single Gaussian: their own largest prominence is of the size of the reference
     own = SubsampleTree(d.X, m=500, K=50, seed=[11, 9], dim=5.0).tree.persistence.max()
     assert own < 3 * a.max() + 0.5
+
+
+def test_pca_auto_reduces_only_when_it_should():
+    d = H.type1("gauss3", 20, 5000, seed=4)
+    R, info = H.pca_auto(d.X, d_hat=14.0)
+    assert info["reduced"] and R.shape[1] == 2
+    R, info = H.pca_auto(d.X, d_hat=4.0)                      # the raw tree is reliable there: untouched
+    assert not info["reduced"] and R is d.X
+    c = H.cube(5, 5000, seed=4)                               # every direction carries structure: no bulk to cut
+    R, info = H.pca_auto(c.X, d_hat=9.0)
+    assert not info["reduced"] and info["q_mp"] == 0 and R is c.X
+
+
+def test_least_gaussian_finds_a_quiet_signal():
+    d = H.type1("gauss3", 12, 6000, seed=6, sigma=4.0)        # noise variance 16, signal variance about 5
+    fit = H.pca_fit(d.X)
+    lead = np.abs(np.linalg.svd(fit[1][:2] @ d.info["P"], compute_uv=False)).min()
+    assert lead < 0.5                                         # the leading components are not the signal
+    S = H.least_gaussian(d.X, 2, seed=0)
+    Zc = d.Z - d.Z.mean(0)
+    coef, *_ = np.linalg.lstsq(S - S.mean(0), Zc, rcond=None)
+    resid = Zc - (S - S.mean(0)) @ coef
+    assert resid.var() / Zc.var() < 0.05                      # the two directions span the signal coordinates
+    R, info = H.least_gaussian_auto(d.X, seed=0)
+    # the rule keeps the two signal directions first; a noise direction may pass the reference by chance
+    assert info["reduced"] and 2 <= R.shape[1] <= 4
+    coef, *_ = np.linalg.lstsq(R[:, :2] - R[:, :2].mean(0), Zc, rcond=None)
+    assert (Zc - (R[:, :2] - R[:, :2].mean(0)) @ coef).var() / Zc.var() < 0.05
+    g = np.random.default_rng(0).normal(size=(6000, 8))       # nothing but Gaussian noise: (next to) nothing selected
+    R, info = H.least_gaussian_auto(g, seed=0)
+    assert info["q"] <= 1 and info["kurt_null"] > 0
+
+
+def test_local_pca_denoise_removes_the_normal_noise():
+    clean = H.type2("gauss3", 3, 3000, seed=8)
+    noisy = H.type2("gauss3", 3, 3000, seed=8, eps=0.2)
+    before = np.linalg.norm(noisy.X - clean.X, axis=1).mean()
+    Y = H.local_pca_denoise(noisy.X, k=60, q=2, iters=2)
+    after = np.linalg.norm(Y - clean.X, axis=1).mean()
+    assert Y.shape == noisy.X.shape and after < 0.6 * before
+    # points already on a plane stay where they are
+    P = np.zeros((500, 6)); P[:, :2] = np.random.default_rng(1).normal(size=(500, 2))
+    assert np.allclose(H.local_pca_denoise(P, k=30, q=2), P, atol=1e-9)
+    for dim in (6, 40):                                       # both eigenproblem branches (d <= k and d > k)
+        Q = np.random.default_rng(2).normal(size=(300, dim))
+        assert H.local_pca_denoise(Q, k=20, q=3).shape == Q.shape
+
+
+def test_knn_mean_and_local_spectrum():
+    d = H.type1("gauss3", 6, 2000, seed=3)
+    M = H.knn_mean(d.X, k=10)
+    assert M.shape == d.X.shape and M.var() < d.X.var()
+    ev = H.local_spectrum(d.X, k=50, n_probe=100)
+    assert ev.shape == (6,) and np.all(np.diff(ev) <= 1e-12)
