@@ -151,6 +151,18 @@ references, development seeds 1100–1104 and report seeds 1200–1209.
   from 0.39 to 0.76; the eleven annotated types stay at 0.24. Documents (384-d
   embeddings, no bulk, intrinsic dimension 22): nothing linear helps; UMAP
   gives reproducible partitions (ARI 0.38–0.41) that belong to the embedding.
+* **Existing tools.** On the observed data every density method fails alike
+  (subsample tree 0.52, the same on all rows 0.52, ToMATo 0.45, HDBSCAN 0.04
+  on twelve sets of the first kind); after the reduction the tree is the most
+  accurate method compared (0.99; ToMATo 0.96; HDBSCAN 0.79 at its best
+  setting). k-means with the true k (0.79) and Leiden (0.76) work on the
+  observed data without reduction: the neighbour graph still knows cluster
+  membership when it no longer resolves density levels.
+* **Cost.** The reduction makes the pipeline no slower (1.0 s against 1.3 s
+  for 20 000 × 50, 72 s against 84 s for a million rows): the estimator then
+  runs in two dimensions. The reference floor adds ten fits; the local
+  projection costs 10–22 times the fit and scales with all rows; UMAP takes
+  39–108 s.
 * **R and Python.** PCA, the reference floor on shared samples and the local
   projection agree to 10⁻¹² with identical labels; FastICA agrees to a few
   degrees; UMAP cannot be made identical.

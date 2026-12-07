@@ -444,22 +444,42 @@ if cost is not None and cmp_ is not None:
                              ari=acc(pairs[r.data], r.pipeline)))
     pf = pd.DataFrame(rows).dropna(subset=["ari"])
     pf["frontier"] = [not ((pf.data == r.data) & (pf.wall < r.wall) & (pf.ari >= r.ari)).any() for r in pf.itertuples()]
+    # k-means is given the true number of clusters; the same frontier among the methods that are not
+    nk = pf[~pf.pipeline.str.startswith("kmeans")]
+    pf["frontier_without_kmeans"] = [(not r.pipeline.startswith("kmeans")) and
+                                     not ((nk.data == r.data) & (nk.wall < r.wall) & (nk.ari >= r.ari)).any()
+                                     for r in pf.itertuples()]
     out(pf, "30_accuracy_time", index=False)
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(13, 5.0), sharey=True)
     for ax, data in zip(axes, pairs):
         t = pf[pf.data == data].sort_values("wall")
         own = ~t.pipeline.str.contains(":")
         ax.scatter(t.wall[own], t.ari[own], s=42, color=BLUE, zorder=3, edgecolor=SURF, linewidth=1.2, label="subsample tree after …")
         ax.scatter(t.wall[~own], t.ari[~own], s=42, color=GREY, marker="s", zorder=3, edgecolor=SURF, linewidth=1.2,
                    label="reference method : input")
-        fr = t[t.frontier]
-        ax.step(fr.wall, fr.ari, where="post", color=ORANGE, lw=1.2, zorder=2, label="frontier")
-        for r in t.itertuples():
-            ax.annotate(r.pipeline, (r.wall, r.ari), xytext=(4, 4), textcoords="offset points", fontsize=7, color=INK2)
+        fr = t[t.frontier_without_kmeans]
+        ax.step(fr.wall, fr.ari, where="post", color=ORANGE, lw=1.6, zorder=2,
+                label="best accuracy for the time, k-means (true k given) left out")
         ax.set_xscale("log"); ax.set_xlabel("wall time, preparation included [s]"); ax.set_title(title[data])
-        ax.set_ylim(-0.03, 1.05)
-    axes[0].set_ylabel("ARI with the true partition"); axes[0].legend(fontsize=7, loc="lower right")
-    fig.tight_layout(); fig.savefig(FIG / f"{PRE}30_accuracy_time.png", dpi=150); plt.close(fig)
+        ax.set_ylim(-0.06, 1.12); ax.set_xlim(t.wall.min() / 1.6, t.wall.max() * 2.6)
+        # labels: first free position among a few offsets (boxes in pixels), so that names do not sit on each other
+        fig.canvas.draw()
+        placed = []
+        for r in t.sort_values("ari", ascending=False).itertuples():
+            x0, y0 = ax.transData.transform((r.wall, r.ari))
+            w, h = 5.6 * len(r.pipeline) + 4, 11
+            for dx, dy in ((6, 3), (6, -11), (6, 15), (6, -23), (-w - 6, 3), (-w - 6, -11), (6, 27), (-w - 6, 15), (6, -35)):
+                box = (x0 + dx, y0 + dy - 2, x0 + dx + w, y0 + dy + h - 2)
+                if all(box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3] for b in placed):
+                    break
+            placed.append(box)
+            ax.annotate(r.pipeline, (r.wall, r.ari), xytext=(dx, dy), textcoords="offset points", fontsize=7, color=INK2,
+                        arrowprops=None if (dx, dy) == (6, 3) else dict(arrowstyle="-", color="#a9a8a2", lw=0.6,
+                                                                        shrinkA=0, shrinkB=3))
+    axes[0].set_ylabel("ARI with the true partition")
+    hnd, lab = axes[0].get_legend_handles_labels()
+    fig.legend(hnd, lab, loc="lower center", ncol=3, fontsize=8)
+    fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(FIG / f"{PRE}30_accuracy_time.png", dpi=150); plt.close(fig)
 
 # ------------------------------------------------------------------ 34: R and Python
 df = read("34_hd_cross_language", "main")

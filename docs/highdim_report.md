@@ -11,7 +11,28 @@ No new algorithm was to be invented, and no result was expected in advance.
 Scripts `benchmarks/25`–`34`, study code `src/atdc/highdim.py`, prior work in
 `highdim_literature.md`. The Japanese summary is `highdim_memo_ja.md`.
 
-<!-- SUMMARY -->
+## 0. Summary
+
+| Question | Answer |
+|---|---|
+| What fails first in high dimension? | The **threshold** (from D ≈ 10): peaks that exist only because a D-dimensional density is sampled at n points exceed the noise floor — one 20-dimensional Gaussian is split in 9 cases of 10. Then the **neighbour graph** (from D ≈ 20): its edges jump over the valleys. Section 1. |
+| What does not fail? | The **density estimate** (it ranks the vertices as the true D-dimensional density does, 0.98; the exact density does no better) and the **subsample** (all rows as vertices: 0.51 against 0.53 at D = 20). Section 1. |
+| The root cause? | With irrelevant coordinates the D-dimensional density is the wrong object: at the data points it is dominated by the noise coordinates (rank correlation with the density of the signal 0.26 at D = 20), and its neighbourhoods shrink like n^(−1/D) — 16 to 64 times the rows change nothing from D = 20. Sections 1, 4. |
+| Is the information still in the data? | Yes. On the signal coordinates the unchanged estimator gives 0.98 at every dimension up to 100. Sections 1, 2. |
+| What repairs it? | **Principal components above the noise bulk**, when the structure has more variance than the noise: 0.98–0.99 up to D = 100, the tree and not only the partition. A **reference floor** for the threshold removes false clusters (+0.07 ARI at D = 10–20, no gain in resolution). For structure quieter than Gaussian noise, least-Gaussian directions (0.88–0.96); for a curved sheet with noise, PCA (0.87–0.97) or a local PCA projection (0.93–0.98). Sections 2, 3, 5. |
+| How far from the oracle? | Kind I after PCA: 0.00–0.01. Curved sheet after PCA: 0.01–0.11, after the local projection 0.00–0.12. Signal quieter than the noise, least-Gaussian rule: 0.02–0.10. Structure of intrinsic dimension 20 or more: no oracle exists and nothing helps. Sections 2, 5, 6. |
+| What does not repair it? | Another graph (mutual kNN, shared neighbours, local scaling), another density estimate (K, distance to measure, kernel, per-point dimension, PAk), more vertices, more rows; whitening and standardising make it worse (0.04 at D = 20). Sections 1–4. |
+| Real data? | Cells (a visible noise bulk): reduction and the reference floor take the agreement with five major cell classes from 0.39 to 0.76; the eleven annotated types stay at 0.24. Text embeddings (no bulk, intrinsic dimension 22): nothing linear helps; UMAP gives reproducible partitions (0.38–0.41) that describe the embedding, not the data. Section 7. |
+| Next to existing tools? | On the observed data every method that estimates a density fails alike (subsample tree 0.52, the same on all rows 0.52, ToMATo 0.45, HDBSCAN 0.04): it is not the subsample tree's failure. After the reduction the tree is the most accurate method compared (0.99; ToMATo 0.96; HDBSCAN 0.79 at its best setting). k-means with the true k (0.79) and Leiden (0.76) work on the observed data without reduction — they need no density. Section 8. |
+| Cost? | The PCA pipeline is as fast as the fit on the observed data or faster (1.0 s against 1.3 s for 20 000 × 50; 72 s against 84 s for a million rows), because the estimator then runs in two dimensions. The reference floor adds ten fits (0.7–1.9 s after the reduction). The local projection costs 10–22 times the fit and scales with all rows; UMAP 39–108 s. For compact clusters with a known k, k-means is faster and as accurate as anything here. Section 9. |
+| Is any of it new? | No. Section 10. |
+| R and Python? | PCA, the reference floor (on shared samples) and the local projection agree to 10⁻¹² with identical labels; FastICA to a few degrees; UMAP cannot be made identical. Section 11. |
+| Consequence | **GO**: the SoftwareX plan stands. Three additions to the specification are proposed (reference floor, a statement about the dimension, a PCA reduction helper), no new algorithm, and the scope is stated as "structure of intrinsic dimension up to about five to ten, directly or after reduction". Embeddings are not claimed. Section 12. |
+
+The directive reached this session with its sections 14 and 15 and the first
+three items of section 16 missing (the paste was cut). The report covers the
+visible items 4–10 of section 16 and what the first three evidently were
+(what fails first; what improved; the distance to the oracle).
 
 ## Protocol
 
@@ -195,87 +216,139 @@ the true density less closely (rank correlation 0.85–0.92 for PAk against
   31 vertices per cluster, the resolution limits of Phase A section 1.1, not
   the dimension.
 
-## 7. Two real data sets: distance and reduction (`28_hd_embeddings.py`)
+## 2. Is the information there? Signal coordinates against reductions (`25_hd_subspace.py`)
 
-18 221 documents × 384-d sentence embeddings (20 newsgroups) and 68 579
-cells × 50 principal components (11 annotated cell types), the data of
-Phase A section 5.3. Unchanged estimator after every representation; three
-vertex draws. Four different questions are kept apart: are the original
-neighbours kept (recall of the 15 nearest), does the partition agree with an
-external label (ARI; "coarse" = six topic groups, or T / NK / B / myeloid /
-progenitor cells, defined before the runs), is it reproducible (ARI between
-vertex draws), and does the tree order the merges as the coarse classes do
-(share of triples; chance 1/3). Both data sets were looked at while
-representations were compared — they are development data for what follows.
+Every representation is followed by the unchanged estimator; two vertex
+draws shared by all representations; seeds 1200–1209, no failed run.
 
-**Documents.**
+**Kind I, noise at the cluster scale** (mean of the four structures; ARI at
+the noise floor):
 
-| Representation | dims | intrinsic dim. | neighbours kept | clusters | ARI | reproducible | merge order |
-|---|---|---|---|---|---|---|---|
-| as given (Euclidean = cosine: unit vectors) | 384 | 21.8 | 1.00 | 11 | 0.16 | 0.50 | 0.66 |
-| PCA, 5 / 10 / 20 / 50 | | 4.7–13.7 | 0.04 / 0.12 / 0.24 / 0.46 | 3 / 7 / 13 / 17 | 0.05 / 0.07 / 0.20 / 0.20 | 0.58 / 0.66 / 0.30 / 0.33 | – / 0.25 / 0.41 / 0.35 |
-| PCA above the bulk | 154 | 18.9 | 0.78 | 13 | 0.19 | 0.41 | 0.69 |
-| the same, whitened | 154 | 22.9 | 0.67 | 10 | 0.10 | 0.25 | 0.42 |
-| all components whitened | 384 | 34.4 | 0.55 | 7 | 0.02 | 0.08 | 0.10 |
-| least-Gaussian directions, 10 | 10 | 8.1 | 0.06 | 8 | 0.02 | 0.73 | 0.32 |
-| UMAP, 18 settings × 2 seeds | 2–10 | 1.6–3.0 | 0.12–0.34 | 22–32 | 0.38–0.41 | 0.80–0.89 | 0.57–0.70 |
+| Representation | D = 5 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|
+| observed data | 0.89 | 0.71 | 0.55 | 0.33 | 0.23 |
+| **signal coordinates (reference)** | 0.98 | 0.98 | 0.98 | 0.98 | 0.98 |
+| PCA, components above the bulk (2 here) | 0.98 | 0.99 | 0.99 | 0.99 | 0.98 |
+| PCA rule (reduce only if the intrinsic dimension of the raw fit exceeds 5) | 0.89 | 0.99 | 0.99 | 0.99 | 0.98 |
+| PCA, 5 / 10 / 20 components | | 0.90 | 0.89 / 0.70 | 0.89 / 0.71 / 0.55 | 0.90 / 0.70 / 0.54 |
+| the 2 components, whitened | 0.97 | 0.98 | 0.97 | 0.97 | 0.97 |
+| 10 components, whitened | | | 0.41 | 0.47 | 0.41 |
+| all components whitened | 0.85 | 0.44 | 0.06 | 0.00 | 0.00 |
+| every column standardised | 0.81 | 0.28 | 0.04 | 0.00 | 0.00 |
+| random projection to 2 / 10 dimensions | 0.31 | 0.07 | 0.00 / 0.45 | 0.00 / 0.11 | 0.00 / 0.04 |
+| least-Gaussian directions: 2 given / number by rule / 5 given | 0.98 / 0.97 / 0.82 | 0.96 / 0.96 / 0.80 | 0.97 / 0.96 / 0.80 | 0.96 / 0.95 / 0.79 | 0.96 / 0.93 / 0.80 |
+| UMAP to 2 / 5 dimensions | | | 0.79 / 0.72 | 0.79 / 0.72 | |
 
-* There is no low-dimensional linear signal space: 154 of the 384
-  eigenvalues stand above the bulk, and no number of principal components
-  gives more than 0.20 or a reproducible partition from 15 components on.
-  Whitening and the least-Gaussian directions destroy what there is.
-* The reference floor (section 3) changes nothing here (11 clusters, 0.17);
-  the stability rule returns "no stable partition" for the data as given and
-  for every PCA from 15 components.
-* UMAP gives the only reproducible partitions, 22–32 clusters, ARI 0.38–0.41
-  for all 18 combinations of 2 / 5 / 10 components, 15 / 30 / 100
-  neighbours and min_dist 0 / 0.1 (`H_28_umap_grid.csv`) — in Phase A,
-  k-means with the true number of topics reached 0.43 and Leiden 0.36 on the
-  same kind of embedding. Many of the clusters are single topics (baseball
-  96 %, cryptography 95 %, medicine 84 %, space 79 %; `H_28_cluster_contents.csv`).
-* What this is and is not. A UMAP embedding keeps 12–34 % of the original
-  neighbours and has an intrinsic dimension of 2 to 3. Two embeddings of the same
-  data with different seeds give partitions that agree with ARI 0.81
-  (0.69–0.87): a fifth of the partition is the embedding's own randomness.
-  The tree describes the density of the embedding. In the original space
-  the estimator finds 11 groups, one of them a third of the corpus.
+![representations](../results/figures/H_25_representations.png)
 
-**Cells.**
+* **The information is there, and a linear projection reaches it.** With the
+  components that stand above the noise bulk the result is that of the
+  signal coordinates at every dimension, the partition is reproducible
+  (0.99 between vertex draws; observed data: 0.55 at D = 20) and the tree is
+  the right one: for the hierarchy the five clusters are exactly found in
+  every run up to D = 100, the merge order is right in 98–100 % of the
+  triples, the peaks sit as close to the true modes as in two dimensions
+  (0.27 against 0.26 cluster scales) and the saddle depths have the same bias
+  (−0.34 against −0.33). Observed data at D = 20: exact in 5 %, merge order
+  50 %, peaks 0.68 away, depths −1.18 (`H_25_by_dataset.csv`).
+* This is not only a convenient representation. For this kind of data the
+  projection onto the signal coordinates **is** the density whose tree is
+  wanted: the D-dimensional density is that density times a factor that
+  does not depend on the cluster.
+* **Keeping too many components brings the problem back** in proportion:
+  0.90 with 5, 0.70 with 10, 0.55 with 20. The number matters more than the
+  method.
+* **Whitening and standardising destroy the structure.** Both shrink the
+  directions that carry the clusters (their variance is the largest
+  *because* of the clusters) to the level of the noise. Standardising every
+  column — routine preparation — takes three well separated clusters in 20
+  dimensions from 0.78 to 0.08. Whitening the two retained components is
+  harmless; whitening ten is not.
+* A random projection keeps nothing. UMAP on the observed data finds clear
+  clusters (three clusters: 0.98 and 0.97 at D = 20 and 50 in two
+  dimensions) and breaks thin ones (two moons: 6–8 clusters, 0.31–0.37; the
+  best threshold in hindsight would give 0.98–0.99); its peaks are displaced
+  (0.96–1.20 cluster scales) and its saddles 0.9–1.3 log units too deep.
 
-| Representation | dims | intrinsic dim. | clusters | ARI, 11 types | ARI, 5 classes | reproducible | at the reference floor: clusters, ARI 5 classes |
-|---|---|---|---|---|---|---|---|
-| as given | 50 | 16.7 | 11 | 0.10 | 0.39 | 0.71 | 8, 0.35 |
-| rows scaled to unit length | 50 | 15.8 | 24 | 0.19 | 0.28 | 0.55 | 21, 0.29 |
-| PCA, 2 / 3 / 5 | | 2.0–4.8 | 5 / 7 / 8 | 0.24 / 0.24 / 0.24 | 0.77 / 0.76 / 0.76 | 0.98 / 0.97 / 0.97 | 6–8, 0.76–0.77 |
-| PCA, 10 / 15 | | 8.0 / 10.1 | 11 / 11 | 0.21 / 0.18 | 0.63 / 0.42 | 0.68 / 0.48 | 12 / 9, 0.61 / 0.76 |
-| PCA above the bulk (20) | 20 | 12.0 | 12 | 0.19 | 0.62 | 0.75 | 8, 0.76 |
-| the same, whitened | 20 | 11.1 | 10 | 0.13 | 0.36 | 0.25 | 6, 0.45 |
-| UMAP, 18 settings × 2 seeds | 2–10 | 1.8–3.5 | 50–85 | 0.10–0.18 | 0.03–0.09 | 0.71–0.95 | unchanged |
+**When the leading components are not the signal.** ARI at D = 10 / 20 / 50
+(three clusters and the hierarchy):
 
-* These data are of kind I with a visible bulk: the variances of the
-  components are 29.9, 15.6, 11.9, 10.9, 5.9, …, 1.6 (11th), and 1.02–1.10
-  from the 21st on. With the components above the bulk and
-  the reference floor the tree separates the major cell classes (ARI with
-  the five classes 0.76, against 0.39 for the data as given): B cells 98 %
-  pure, NK cells in clusters of 65–100 %, dendritic cells 97 %, progenitors
-  99 %, monocytes 59–79 %; the T-cell subtypes of the annotation stay in one
-  cluster of 43 000 cells. Two to five components give the same classes with
-  a reproducibility of 0.97.
-* Against the 11 annotated types nothing exceeds 0.24 (k-means with 11
-  clusters: 0.31 in Phase A). The annotation of T-cell subtypes is not a
-  set of density modes, in any representation tried.
-* UMAP is the wrong choice here: 50–85 clusters, ARI with the five classes
-  0.03–0.09. The embedding breaks the large T-cell population into many
-  blobs that the tree then reports.
-* Scaling the rows to unit length (the cosine geometry) does not help.
+| Noise | observed | PCA rule (components kept) | least-Gaussian, number by rule | 2 least-Gaussian given |
+|---|---|---|---|---|
+| isotropic, 0.5 × cluster scale | 0.90 / 0.78 / 0.64 | 0.98 / 0.98 / 0.98 (2) | 0.96 / 0.94 / 0.92 | 0.96 / 0.96 / 0.94 |
+| isotropic, 2 × (noise variance ≈ signal variance) | 0.58 / 0.28 / 0.07 | 0.77 / 0.74 / 0.76 (1–2) | 0.96 / 0.96 / 0.89 | 0.96 / 0.96 / 0.94 |
+| isotropic, 4 × (noise louder than the signal) | 0.13 / 0.01 / 0.00 | 0.24 / 0.24 / 0.21 (0–1) | 0.96 / 0.95 / 0.88 | 0.96 / 0.95 / 0.94 |
+| 1 × plus three strong correlated factors | 0.60 / 0.39 / 0.23 | 0.67 / 0.67 / 0.67 (5) | 0.96 / 0.94 / 0.90 | 0.96 / 0.96 / 0.94 |
+| 1 ×, rotated (D = 20) | 0.60 | 0.98 | – | 0.95 |
 
-**Reading.** The two sets fall on different sides of the line drawn in
-sections 1–2. Where a bulk of noise directions exists, cutting it and
-calibrating the threshold recovers the coarse structure in a space whose
-density is a marginal of the data's. Where the structure has an intrinsic
-dimension of about 20 and no bulk, nothing linear helps; a nonlinear
-embedding gives a usable partition that belongs to the embedding. Neither
-case is a density cluster tree of data with an intrinsic dimension of 20.
+* A variance criterion finds the signal only when the signal has the larger
+  variance. When the noise is as loud or louder, the leading components are
+  noise (Chang 1983) and PCA fails; with three strong noise factors it keeps
+  them together with the signal (five components, 0.67), and whitening those
+  five does not help (0.68–0.70).
+* The structure is still findable by a different criterion: Gaussian noise
+  is Gaussian in every direction, clusters are not. The two least-Gaussian
+  FastICA directions give 0.94–0.96 in all four rows. Choosing their number
+  by a fixed number of standard errors let noise directions in from D = 20
+  on the development seeds; comparing with the same search on Gaussian
+  reference samples (the rule reported) keeps 2.0–2.5 directions on average
+  and loses 0.02–0.06 at D = 50.
+* This remedy is specific to Gaussian noise around non-Gaussian structure.
+  On the sheet without noise it returns 0.06–0.31 with two directions, and
+  on the real data nothing (section 7). It is slow (three reference fits)
+  and not identical between R and Python (section 11).
+* Rotating the data changes nothing for the observed data, PCA and the
+  least-Gaussian directions (0.60, 0.98, 0.95 rotated; 0.60, 0.98, 0.96
+  not), as it must. It changes standardising: 0.57 rotated against 0.05 —
+  the damage is done when a column *is* a signal coordinate.
+
+**Curved sheet (kind II)**, ARI at D = 20 / 100:
+
+| Sheet, noise | observed | PCA rule (components) | 5 components | UMAP, 2-d | local PCA, 2 passes (section 5) |
+|---|---|---|---|---|---|
+| gentle, none | 0.98 / 0.98 | 0.98 / 0.98 (unchanged) | 0.98 / 0.98 | 0.31 / 0.32 | – |
+| gentle, 0.3 | 0.76 / 0.64 | 0.96 / 0.97 (6, 5) | 0.97 / 0.97 | 0.85 / 0.95 | 0.98 / 0.97 |
+| gentle, 1.0 | 0.46 / 0.09 | 0.87 / 0.90 (3) | 0.82 / 0.73 | 0.90 / 0.74 | 0.86 / – |
+| tight, 0.1 | 0.67 / 0.51 | 0.89 / 0.90 (9) | 0.96 / 0.95 | 0.55 / 0.55 | 0.98 / – |
+| tight, 0.3 | 0.73 / 0.48 | 0.93 / 0.92 (8, 7) | 0.92 / 0.85 | 0.88 / 0.92 | 0.96 / 0.93 |
+
+* Without noise nothing needs repair and the rule leaves the data alone
+  (intrinsic dimension 2.0). UMAP then *breaks* the data: 25 clusters
+  instead of 3 or 5 (the "false tears" its documentation warns of).
+* With noise around the sheet a linear reduction is again most of the
+  remedy, although no linear map flattens the sheet: the leading 5–9
+  components hold the sheet, the rest only noise. The local projection is
+  0.01–0.09 better on the tight sheet, at a cost given in section 9.
+* A noise of one tenth of the cluster scale around the tight sheet is
+  enough to break the estimator on the observed data (0.67 at D = 20, 0.51
+  at D = 100; best threshold 0.96): the intrinsic dimension estimate jumps
+  from 2 to 9 and 25, and with it the unit of the prominences.
+* In four ambient dimensions the count above the bulk alone (2 components)
+  would cut the sheet (0.74–0.77); the condition on the intrinsic dimension
+  prevents that (0.93–0.98).
+
+**Structure in every coordinate (kind III).**
+
+| Data | observed | PCA rule | count above the bulk alone | saddle depth after PCA, estimate − truth |
+|---|---|---|---|---|
+| five unequal Gaussians, D = 10 / 20 / 50 | 0.97 / 0.74 / 0.30 | 0.99 / 0.99 / 0.80 (4 components) | the same | −0.6 / 0.0 / +1.5 |
+| cube, 8 / 32 / 128 clusters in 3 / 5 / 7 dimensions | 0.98 / 0.93 / 0.27 | unchanged | 0.21 / 0.04 / 0.01 | – |
+
+* The five Gaussians differ in scale in every coordinate, yet their means
+  span four dimensions, and in those the partition is recovered (0.99 at
+  D = 20). The **tree is not the same object**: the saddle depths in the
+  projection stay near 2.4–2.8 while those of the D-dimensional density
+  change with D (weakest true prominence in the projection: 2.4–2.8 at every
+  D). The projection gives the right clusters and a different density.
+* The cube has no bulk; the count returns zero and the rule leaves the
+  data. Forcing a reduction there is fatal.
+
+**The PCA rule in one line.** Fit the observed data; if the intrinsic
+dimension estimate exceeds 5 and at least one eigenvalue stands above the
+Marchenko–Pastur edge of the bulk, keep those components and fit again. Its
+threshold of 5 is Phase A's ("right up to d ≈ 5"), not tuned here; its two
+failure modes are the rows "noise louder than the signal" and the real text
+embeddings (154 components above the edge: there is no bulk to cut).
 
 ## 3. Bandwidth and threshold (`27_hd_threshold.py`)
 
@@ -416,31 +489,6 @@ Cause 6 of the directive is therefore real and decisive from about twenty
 dimensions: at any sample size that can be collected, the D-dimensional
 density of such data cannot be resolved, whatever the estimator.
 
-## 10. Relation to prior work and software
-
-Sources, with what was verified, are in `highdim_literature.md`. Nothing in
-this study is a new method.
-
-| Finding or technique | Already known as |
-|---|---|
-| The tree needs a number of rows that grows exponentially with the dimension of the support (section 4) | Chaudhuri, Dasgupta, Kpotufe & von Luxburg 2014 (upper and lower bound of order (2/σ)^d); Wang, Lu & Rinaldo 2019 |
-| The ambient dimension is irrelevant, the intrinsic one counts (sheet without noise) | Balakrishnan et al. 2013, "Cluster trees on manifolds" |
-| Noise off the sheet brings the ambient dimension back | The same paper proves recovery only for bounded noise of size about ρε/(24 d) and leaves general additive noise open; Genovese et al. 2012 give a logarithmic rate for manifold estimation under Gaussian noise |
-| Density-peak methods stop at an intrinsic dimension of 10–20 | stated by the authors of PAk / DPA (d'Errico et al. 2021) |
-| Distances concentrate, hubs appear | Beyer et al. 1999; Radovanović et al. 2010 |
-| Mutual kNN, shared neighbours, local scaling | Brito et al. 1997, Maier et al. 2009; Jarvis & Patrick 1973, Ertöz et al. 2003 (`dbscan::sNNclust`); Zelnik-Manor & Perona 2004, Schnitzer et al. 2012. No study was found that shows them to help a density tree; here they do not. |
-| Distance to measure; point-adaptive density with intrinsic dimension | Chazal et al. 2011 (GUDHI's default); PAk and k*NN in DADApy |
-| Leading principal components need not carry the clusters; standardising and whitening can hide them | Chang 1983; Yeung & Ruzzo 2001; the scikit-learn documentation on whitening |
-| Least-Gaussian directions for cluster structure | projection pursuit (Friedman & Tukey 1974), kurtosis directions (Peña & Prieto 2001), invariant coordinate selection (Tyler et al. 2009; R `ICS`, `ICSClust`) |
-| A threshold calibrated on a reference distribution | gap statistic (Tibshirani, Walther & Hastie 2001), SigClust's Gaussian null (Liu et al. 2008), confidence sets for persistence diagrams (Fasy et al. 2014), AuToMATo's bootstrap |
-| Denoising a noisy sample of a manifold before clustering; neighbour averaging | Hein & Maier 2006; MAGIC (van Dijk et al. 2018); blurring mean shift (Fukunaga & Hostetler 1975) |
-| UMAP before density clustering, and its caveats | UMAP documentation ("does not completely preserve density", "false tears"); BERTopic's default pipeline; densMAP; Herrmann et al. (in favour); Chari & Pachter 2023 (against) |
-| PCA on 10–50 components, then a neighbour graph and Leiden, for expression data | Luecken & Theis 2019 and the single-cell best-practice guides |
-
-What the study adds is a measurement of each of these on data with a known
-tree, in one setting and against oracle references: which ingredient costs
-how much, and where each remedy stops.
-
 ## 5. Local geometry before the tree (`31_hd_local.py`)
 
 Run because sections 1–2 leave one case open: structure on a curved sheet
@@ -496,169 +544,6 @@ entries that concern the density or the graph were tested in section 1 and
 did not help; the local projection of the data is the one that does, for
 the one kind of data it is made for.
 
-## 11. R and Python (`34_hd_cross_language.py`, `r/hd_cross_language.R`)
-
-The candidate preparations were written in R next to the Phase A prototype
-and run on the same data and vertices as the Python code (n = 20 000,
-m = 4 000, seed 1500). The R code needs no Python; the comparison passes it
-only the inputs that must be shared.
-
-| Step | R | Result against Python |
-|---|---|---|
-| principal components above the bulk | `prcomp`, base R | same number of components (2, 2, 6, and none for the quiet signal); scores equal to 2·10⁻¹⁴ up to the sign of a column, vertex densities to 10⁻¹³ (10⁻¹² and 7·10⁻¹¹ for the quiet signal, where one component is kept); **labels identical** |
-| reference floor, the same reference samples | base R + prototype | largest prominences equal to 10⁻¹⁵–10⁻¹² |
-| reference floor, each language's own random numbers | `rnorm` / NumPy | same distribution, not the same numbers: mean of five draws 0.23–0.46 (Python) and 0.27–0.48 (R) |
-| local PCA projection, two passes | `RANN::nn2` + `eigen` | coordinates equal to 2·10⁻¹⁴; **labels identical**; 99 s in R against 34 s on a loaded machine (kd-tree search in 20 dimensions and an R loop over rows) |
-| least-Gaussian directions | `fastICA` 1.2-8 against scikit-learn `FastICA`, same start matrix | the plane of the two selected directions agrees to 3.4°, kurtosis −1.02 and −0.97 in both; labels agree with ARI 0.987, not identically |
-| UMAP | not run | the documentation of `umap` (R), `uwot` and umap-learn states that identical embeddings across languages or machines are not available (`highdim_literature.md`, 7) |
-
-Consequences for a package pair that must agree:
-
-* PCA and the reference floor can be part of the common specification. The
-  sign of a principal component is arbitrary in both languages and does not
-  reach the tree (distances do not see it); the reference floor is
-  conformance-tested with supplied reference samples and is otherwise a
-  random quantity in each language, like the stability path.
-* The local projection is exactly reproducible but slow in plain R; it
-  would need compiled code or a matrix search to be usable there.
-* Least-Gaussian directions and UMAP cannot be conformance-tested to
-  identity. They can be documented as preparations a user may apply, not
-  shipped as part of an analysis that both packages promise to reproduce.
-
-## 2. Is the information there? Signal coordinates against reductions (`25_hd_subspace.py`)
-
-Every representation is followed by the unchanged estimator; two vertex
-draws shared by all representations; seeds 1200–1209, no failed run.
-
-**Kind I, noise at the cluster scale** (mean of the four structures; ARI at
-the noise floor):
-
-| Representation | D = 5 | 10 | 20 | 50 | 100 |
-|---|---|---|---|---|---|
-| observed data | 0.89 | 0.71 | 0.55 | 0.33 | 0.23 |
-| **signal coordinates (reference)** | 0.98 | 0.98 | 0.98 | 0.98 | 0.98 |
-| PCA, components above the bulk (2 here) | 0.98 | 0.99 | 0.99 | 0.99 | 0.98 |
-| PCA rule (reduce only if the intrinsic dimension of the raw fit exceeds 5) | 0.89 | 0.99 | 0.99 | 0.99 | 0.98 |
-| PCA, 5 / 10 / 20 components | | 0.90 | 0.89 / 0.70 | 0.89 / 0.71 / 0.55 | 0.90 / 0.70 / 0.54 |
-| the 2 components, whitened | 0.97 | 0.98 | 0.97 | 0.97 | 0.97 |
-| 10 components, whitened | | | 0.41 | 0.47 | 0.41 |
-| all components whitened | 0.85 | 0.44 | 0.06 | 0.00 | 0.00 |
-| every column standardised | 0.81 | 0.28 | 0.04 | 0.00 | 0.00 |
-| random projection to 2 / 10 dimensions | 0.31 | 0.07 | 0.00 / 0.45 | 0.00 / 0.11 | 0.00 / 0.04 |
-| least-Gaussian directions: 2 given / number by rule / 5 given | 0.98 / 0.97 / 0.82 | 0.96 / 0.96 / 0.80 | 0.97 / 0.96 / 0.80 | 0.96 / 0.95 / 0.79 | 0.96 / 0.93 / 0.80 |
-| UMAP to 2 / 5 dimensions | | | 0.79 / 0.72 | 0.79 / 0.72 | |
-
-![representations](../results/figures/H_25_representations.png)
-
-* **The information is there, and a linear projection reaches it.** With the
-  components that stand above the noise bulk the result is that of the
-  signal coordinates at every dimension, the partition is reproducible
-  (0.99 between vertex draws; observed data: 0.55 at D = 20) and the tree is
-  the right one: for the hierarchy the five clusters are exactly found in
-  every run up to D = 100, the merge order is right in 98–100 % of the
-  triples, the peaks sit as close to the true modes as in two dimensions
-  (0.27 against 0.26 cluster scales) and the saddle depths have the same bias
-  (−0.34 against −0.33). Observed data at D = 20: exact in 5 %, merge order
-  50 %, peaks 0.68 away, depths −1.18 (`H_25_by_dataset.csv`).
-* This is not only a convenient representation. For this kind of data the
-  projection onto the signal coordinates **is** the density whose tree is
-  wanted: the D-dimensional density is that density times a factor that
-  does not depend on the cluster.
-* **Keeping too many components brings the problem back** in proportion:
-  0.90 with 5, 0.70 with 10, 0.55 with 20. The number matters more than the
-  method.
-* **Whitening and standardising destroy the structure.** Both shrink the
-  directions that carry the clusters (their variance is the largest
-  *because* of the clusters) to the level of the noise. Standardising every
-  column — routine preparation — takes three well separated clusters in 20
-  dimensions from 0.78 to 0.08. Whitening the two retained components is
-  harmless; whitening ten is not.
-* A random projection keeps nothing. UMAP on the observed data finds clear
-  clusters (three clusters: 0.98 and 0.97 at D = 20 and 50 in two
-  dimensions) and breaks thin ones (two moons: 6–8 clusters, 0.31–0.37; the
-  best threshold in hindsight would give 0.98–0.99); its peaks are displaced
-  (0.96–1.20 cluster scales) and its saddles 0.9–1.3 log units too deep.
-
-**When the leading components are not the signal.** ARI at D = 10 / 20 / 50
-(three clusters and the hierarchy):
-
-| Noise | observed | PCA rule (components kept) | least-Gaussian, number by rule | 2 least-Gaussian given |
-|---|---|---|---|---|
-| isotropic, 0.5 × cluster scale | 0.90 / 0.78 / 0.64 | 0.98 / 0.98 / 0.98 (2) | 0.96 / 0.94 / 0.92 | 0.96 / 0.96 / 0.94 |
-| isotropic, 2 × (noise variance ≈ signal variance) | 0.58 / 0.28 / 0.07 | 0.77 / 0.74 / 0.76 (1–2) | 0.96 / 0.96 / 0.89 | 0.96 / 0.96 / 0.94 |
-| isotropic, 4 × (noise louder than the signal) | 0.13 / 0.01 / 0.00 | 0.24 / 0.24 / 0.21 (0–1) | 0.96 / 0.95 / 0.88 | 0.96 / 0.95 / 0.94 |
-| 1 × plus three strong correlated factors | 0.60 / 0.39 / 0.23 | 0.67 / 0.67 / 0.67 (5) | 0.96 / 0.94 / 0.90 | 0.96 / 0.96 / 0.94 |
-| 1 ×, rotated (D = 20) | 0.60 | 0.98 | – | 0.95 |
-
-* A variance criterion finds the signal only when the signal has the larger
-  variance. When the noise is as loud or louder, the leading components are
-  noise (Chang 1983) and PCA fails; with three strong noise factors it keeps
-  them together with the signal (five components, 0.67), and whitening those
-  five does not help (0.68–0.70).
-* The structure is still findable by a different criterion: Gaussian noise
-  is Gaussian in every direction, clusters are not. The two least-Gaussian
-  FastICA directions give 0.94–0.96 in all four rows. Choosing their number
-  by a fixed number of standard errors let noise directions in from D = 20
-  on the development seeds; comparing with the same search on Gaussian
-  reference samples (the rule reported) keeps 2.0–2.5 directions on average
-  and loses 0.02–0.06 at D = 50.
-* This remedy is specific to Gaussian noise around non-Gaussian structure.
-  On the sheet without noise it returns 0.06–0.31 with two directions, and
-  on the real data nothing (section 7). It is slow (three reference fits)
-  and not identical between R and Python (section 11).
-* Rotating the data changes nothing for the observed data, PCA and the
-  least-Gaussian directions (0.60, 0.98, 0.95 rotated; 0.60, 0.98, 0.96
-  not), as it must. It changes standardising: 0.57 rotated against 0.05 —
-  the damage is done when a column *is* a signal coordinate.
-
-**Curved sheet (kind II)**, ARI at D = 20 / 100:
-
-| Sheet, noise | observed | PCA rule (components) | 5 components | UMAP, 2-d | local PCA, 2 passes (section 5) |
-|---|---|---|---|---|---|
-| gentle, none | 0.98 / 0.98 | 0.98 / 0.98 (unchanged) | 0.98 / 0.98 | 0.31 / 0.32 | – |
-| gentle, 0.3 | 0.76 / 0.64 | 0.96 / 0.97 (6, 5) | 0.97 / 0.97 | 0.85 / 0.95 | 0.98 / 0.97 |
-| gentle, 1.0 | 0.46 / 0.09 | 0.87 / 0.90 (3) | 0.82 / 0.73 | 0.90 / 0.74 | 0.86 / – |
-| tight, 0.1 | 0.67 / 0.51 | 0.89 / 0.90 (9) | 0.96 / 0.95 | 0.55 / 0.55 | 0.98 / – |
-| tight, 0.3 | 0.73 / 0.48 | 0.93 / 0.92 (8, 7) | 0.92 / 0.85 | 0.88 / 0.92 | 0.96 / 0.93 |
-
-* Without noise nothing needs repair and the rule leaves the data alone
-  (intrinsic dimension 2.0). UMAP then *breaks* the data: 25 clusters
-  instead of 3 or 5 (the "false tears" its documentation warns of).
-* With noise around the sheet a linear reduction is again most of the
-  remedy, although no linear map flattens the sheet: the leading 5–9
-  components hold the sheet, the rest only noise. The local projection is
-  0.01–0.09 better on the tight sheet, at a cost given in section 9.
-* A noise of one tenth of the cluster scale around the tight sheet is
-  enough to break the estimator on the observed data (0.67 at D = 20, 0.51
-  at D = 100; best threshold 0.96): the intrinsic dimension estimate jumps
-  from 2 to 9 and 25, and with it the unit of the prominences.
-* In four ambient dimensions the count above the bulk alone (2 components)
-  would cut the sheet (0.74–0.77); the condition on the intrinsic dimension
-  prevents that (0.93–0.98).
-
-**Structure in every coordinate (kind III).**
-
-| Data | observed | PCA rule | count above the bulk alone | saddle depth after PCA, estimate − truth |
-|---|---|---|---|---|
-| five unequal Gaussians, D = 10 / 20 / 50 | 0.97 / 0.74 / 0.30 | 0.99 / 0.99 / 0.80 (4 components) | the same | −0.6 / 0.0 / +1.5 |
-| cube, 8 / 32 / 128 clusters in 3 / 5 / 7 dimensions | 0.98 / 0.93 / 0.27 | unchanged | 0.21 / 0.04 / 0.01 | – |
-
-* The five Gaussians differ in scale in every coordinate, yet their means
-  span four dimensions, and in those the partition is recovered (0.99 at
-  D = 20). The **tree is not the same object**: the saddle depths in the
-  projection stay near 2.4–2.8 while those of the D-dimensional density
-  change with D (weakest true prominence in the projection: 2.4–2.8 at every
-  D). The projection gives the right clusters and a different density.
-* The cube has no bulk; the count returns zero and the rule leaves the
-  data. Forcing a reduction there is fatal.
-
-**The PCA rule in one line.** Fit the observed data; if the intrinsic
-dimension estimate exceeds 5 and at least one eigenvalue stands above the
-Marchenko–Pastur edge of the bulk, keep those components and fit again. Its
-threshold of 5 is Phase A's ("right up to d ≈ 5"), not tuned here; its two
-failure modes are the rows "noise louder than the signal" and the real text
-embeddings (154 components above the edge: there is no bulk to cut).
-
 ## 6. Three kinds of "high-dimensional", and where repair is possible
 
 "High dimension" is three different situations; the estimator, and every
@@ -681,90 +566,87 @@ criterion exists that finds it: variance (PCA), non-Gaussianity, or local
 flatness. Where the structure itself needs twenty dimensions, the limit is
 the sample size of section 4, and no estimator of this family passes it.
 
-## 12. What follows for the software and for the SoftwareX plan
+## 7. Two real data sets: distance and reduction (`28_hd_embeddings.py`)
 
-**In the terms of the directive.** Four outcomes were named as possible.
-The measurements say:
+18 221 documents × 384-d sentence embeddings (20 newsgroups) and 68 579
+cells × 50 principal components (11 annotated cell types), the data of
+Phase A section 5.3. Unchanged estimator after every representation; three
+vertex draws. Four different questions are kept apart: are the original
+neighbours kept (recall of the 15 nearest), does the partition agree with an
+external label (ARI; "coarse" = six topic groups, or T / NK / B / myeloid /
+progenitor cells, defined before the runs), is it reproducible (ARI between
+vertex draws), and does the tree order the merges as the coarse classes do
+(share of triples; chance 1/3). Both data sets were looked at while
+representations were compared — they are development data for what follows.
 
-| Outcome | Verdict | Evidence |
-|---|---|---|
-| A. Simple preparation repairs the tree | **Yes, for one kind of data**: structure in a few linear directions that stand above a bulk of noise (and, mostly, a sheet with moderate noise around it) | section 2: 0.98–0.99 at every dimension up to 100, equal to the signal coordinates |
-| B. A better graph or density estimate repairs it | **No** | section 1: no variant gains at the best threshold; the exact density does not either |
-| C. A better threshold repairs it | **Partly**: false clusters go, resolution does not come back | section 3: one Gaussian split in 9 of 10 cases at the default threshold, in 1 of 10 at the reference floor; +0.07 ARI at D = 10–20 |
-| D. An intrinsic limit dominates | **Yes, from an intrinsic dimension of about 20** | section 4: 16 times the rows change nothing at D = 20; section 7: the text embeddings |
+**Documents.**
 
-**Recommendation: GO — the SoftwareX plan of Phase A stands, with three
-additions to the specification and no new algorithm. The high-dimension
-line of work ends here.** Nothing found changes what the software is (not
-PIVOT), and nothing found undermines its low-dimensional core (not STOP).
-The study replaces the sentence "the tree fails from about 20 dimensions"
-by a statement of which data can be brought back into its regime, how, and
-how the software says so.
+| Representation | dims | intrinsic dim. | neighbours kept | clusters | ARI | reproducible | merge order |
+|---|---|---|---|---|---|---|---|
+| as given (Euclidean = cosine: unit vectors) | 384 | 21.8 | 1.00 | 11 | 0.16 | 0.50 | 0.66 |
+| PCA, 5 / 10 / 20 / 50 | | 4.7–13.7 | 0.04 / 0.12 / 0.24 / 0.46 | 3 / 7 / 13 / 17 | 0.05 / 0.07 / 0.20 / 0.20 | 0.58 / 0.66 / 0.30 / 0.33 | – / 0.25 / 0.41 / 0.35 |
+| PCA above the bulk | 154 | 18.9 | 0.78 | 13 | 0.19 | 0.41 | 0.69 |
+| the same, whitened | 154 | 22.9 | 0.67 | 10 | 0.10 | 0.25 | 0.42 |
+| all components whitened | 384 | 34.4 | 0.55 | 7 | 0.02 | 0.08 | 0.10 |
+| least-Gaussian directions, 10 | 10 | 8.1 | 0.06 | 8 | 0.02 | 0.73 | 0.32 |
+| UMAP, 18 settings × 2 seeds | 2–10 | 1.6–3.0 | 0.12–0.34 | 22–32 | 0.38–0.41 | 0.80–0.89 | 0.57–0.70 |
 
-**Proposed for the specification** (text in `phaseA_spec_draft.md`,
-section 17; nothing is adopted until decided):
+* There is no low-dimensional linear signal space: 154 of the 384
+  eigenvalues stand above the bulk, and no number of principal components
+  gives more than 0.20 or a reproducible partition from 15 components on.
+  Whitening and the least-Gaussian directions destroy what there is.
+* The reference floor (section 3) changes nothing here (11 clusters, 0.17);
+  the stability rule returns "no stable partition" for the data as given and
+  for every PCA from 15 components.
+* UMAP gives the only reproducible partitions, 22–32 clusters, ARI 0.38–0.41
+  for all 18 combinations of 2 / 5 / 10 components, 15 / 30 / 100
+  neighbours and min_dist 0 / 0.1 (`H_28_umap_grid.csv`) — in Phase A,
+  k-means with the true number of topics reached 0.43 and Leiden 0.36 on the
+  same kind of embedding. Many of the clusters are single topics (baseball
+  96 %, cryptography 95 %, medicine 84 %, space 79 %; `H_28_cluster_contents.csv`).
+* What this is and is not. A UMAP embedding keeps 12–34 % of the original
+  neighbours and has an intrinsic dimension of 2 to 3. Two embeddings of the same
+  data with different seeds give partitions that agree with ARI 0.81
+  (0.69–0.87): a fifth of the partition is the embedding's own randomness.
+  The tree describes the density of the embedding. In the original space
+  the estimator finds 11 groups, one of them a third of the corpus.
 
-1. *Reference floor* — the prominence that the same fit produces on samples
-   of one Gaussian with the covariance of the data; reported always when
-   computed, and usable as the threshold. It is what keeps the default
-   partition honest above ten dimensions.
-2. *The dimension in `summary`* — the intrinsic dimension estimate with a
-   note above 5 and a warning above 10.
-3. *A reduction helper* — principal components above the bulk, explicit,
-   never applied silently, with the spectrum shown so that the user sees
-   whether a bulk exists.
+**Cells.**
 
-All three are identical in R and Python on shared inputs (section 11) and
-need no compiled code.
+| Representation | dims | intrinsic dim. | clusters | ARI, 11 types | ARI, 5 classes | reproducible | at the reference floor: clusters, ARI 5 classes |
+|---|---|---|---|---|---|---|---|
+| as given | 50 | 16.7 | 11 | 0.10 | 0.39 | 0.71 | 8, 0.35 |
+| rows scaled to unit length | 50 | 15.8 | 24 | 0.19 | 0.28 | 0.55 | 21, 0.29 |
+| PCA, 2 / 3 / 5 | | 2.0–4.8 | 5 / 7 / 8 | 0.24 / 0.24 / 0.24 | 0.77 / 0.76 / 0.76 | 0.98 / 0.97 / 0.97 | 6–8, 0.76–0.77 |
+| PCA, 10 / 15 | | 8.0 / 10.1 | 11 / 11 | 0.21 / 0.18 | 0.63 / 0.42 | 0.68 / 0.48 | 12 / 9, 0.61 / 0.76 |
+| PCA above the bulk (20) | 20 | 12.0 | 12 | 0.19 | 0.62 | 0.75 | 8, 0.76 |
+| the same, whitened | 20 | 11.1 | 10 | 0.13 | 0.36 | 0.25 | 6, 0.45 |
+| UMAP, 18 settings × 2 seeds | 2–10 | 1.8–3.5 | 50–85 | 0.10–0.18 | 0.03–0.09 | 0.71–0.95 | unchanged |
 
-**Not proposed**: other graphs, other density estimates, per-point
-dimensions (no gain); whitening or standardising inside the package
-(harmful — and the existing warning on unequal column scales must not
-suggest standardising as a default); least-Gaussian directions, the local
-projection and UMAP as parts of the package (useful for particular data,
-but respectively not reproducible between the languages, not a subsample
-operation, and not a density of the data). They can be shown in the
-documentation as preparations a user may choose.
+* These data are of kind I with a visible bulk: the variances of the
+  components are 29.9, 15.6, 11.9, 10.9, 5.9, …, 1.6 (11th), and 1.02–1.10
+  from the 21st on. With the components above the bulk and
+  the reference floor the tree separates the major cell classes (ARI with
+  the five classes 0.76, against 0.39 for the data as given): B cells 98 %
+  pure, NK cells in clusters of 65–100 %, dendritic cells 97 %, progenitors
+  99 %, monocytes 59–79 %; the T-cell subtypes of the annotation stay in one
+  cluster of 43 000 cells. Two to five components give the same classes with
+  a reproducibility of 0.97.
+* Against the 11 annotated types nothing exceeds 0.24 (k-means with 11
+  clusters: 0.31 in Phase A). The annotation of T-cell subtypes is not a
+  set of density modes, in any representation tried.
+* UMAP is the wrong choice here: 50–85 clusters, ARI with the five classes
+  0.03–0.09. The embedding breaks the large T-cell population into many
+  blobs that the tree then reports.
+* Scaling the rows to unit length (the cosine geometry) does not help.
 
-**What changes in the claims of the paper** (Phase A report, section 8):
-
-* Unchanged: the contribution is the R and Python pair from one
-  specification, the diagnostic workflow and the stated limits — not the
-  estimator, and none of the diagnostics as an object.
-* Scope, more precisely than "ten dimensions or fewer": data whose structure
-  has an intrinsic dimension of up to about five to ten — low-dimensional
-  tables, or high-dimensional tables in which a few principal directions
-  stand above a bulk of noise, analysed as "reduce, then tree".
-* Limits, stated with numbers: the three kinds of section 6; the default
-  threshold above ten dimensions and what the reference floor does about
-  it; standardising and whitening; more rows do not help from twenty
-  dimensions.
-* A candidate example: the expression data, where the reduction and the
-  reference floor take the agreement with the five major cell classes from
-  0.39 to 0.76 — shown together with the agreement with the eleven
-  annotated types (0.24, below k-means at 0.31), not instead of it.
-* Not to be claimed: text or other embeddings (reachable only through
-  UMAP, whose partition belongs to the embedding and cannot be reproduced
-  across the two languages); "works in high dimension"; novelty of the
-  reference floor or of the reduction rule.
-
-**Effect on the judgement of Phase A.** The case for the submission gains a
-defensible answer to the obvious question about dimension and a modest
-widening of the range of use (tables of kind I). The case against is
-unchanged in its main points: nothing is new, and the regime remains
-narrow. The hope stated in the directive — that text embeddings and
-expression data would become a selling point — is met for the coarse
-structure of the expression data and not for the embeddings.
-
-**Decisions for the maintainers**, in addition to the four still open from
-Phase A (purpose, repository, name, licence):
-
-5. Accept or reject the three additions, and decide whether
-   `threshold = "auto"` should mean the reference floor when the intrinsic
-   dimension estimate exceeds 5 (ten more fits in exactly the regime where
-   the default partition otherwise contains false clusters).
-6. Confirm that no further remedies for high dimension are pursued.
-7. Whether the expression-data example goes into the paper.
+**Reading.** The two sets fall on different sides of the line drawn in
+sections 1–2. Where a bulk of noise directions exists, cutting it and
+calibrating the threshold recovers the coarse structure in a space whose
+density is a marginal of the data's. Where the structure has an intrinsic
+dimension of about 20 and no bulk, nothing linear helps; a nonlinear
+embedding gives a usable partition that belongs to the embedding. Neither
+case is a density cluster tree of data with an intrinsic dimension of 20.
 
 ## 8. Next to existing tools (`32_hd_compare.py`)
 
@@ -873,3 +755,235 @@ not in the other tools: the dimension estimate that says when the
 preparation is needed, the spectrum check that says whether it can work,
 and a threshold that does not report clusters in a single Gaussian — in R
 and Python alike.
+
+## 9. Cost: end-to-end time and memory (`30_hd_cost.py`)
+
+One process per run, one thread, the machine otherwise idle (load 1.0–2.0
+before every run), seeds 1400–1402; one run where a run takes more than a
+minute. Wall time **including the preparation**; "+ reference" adds the ten
+reference fits. The PCA rule needs the neighbours of the raw vertices once,
+for the dimension estimate; that is counted.
+
+| Data | observed | PCA rule (components) | + reference: observed / PCA | least-Gaussian rule | local PCA projection | UMAP |
+|---|---|---|---|---|---|---|
+| 3 clusters + noise, 20 000 × 50 | 1.3 s | 1.0 s (2) | 10.6 / 1.7 s | 17 s | 28 s | 41 s |
+| hierarchy + noise, 20 000 × 20 | 1.2 s | 0.9 s (2) | 9.4 / 1.6 s | 5.9 s | 11 s | 39 s |
+| sheet with noise, 20 000 × 20 | 1.2 s | 1.1 s (6) | 9.5 / 2.9 s | 6.3 s | 11 s | 39 s |
+| documents, 18 221 × 384 | 2.9 s | 4.6 s (154) | 25 / 17 s | 19 s | 135 s | 39 s |
+| cells, 68 579 × 50 | 3.8 s | 6.2 s (20) | 30 / 29 s | 56 s | 152 s | 108 s |
+| 3 clusters + noise, 200 000 × 50 | 12 s | 9.5 s (2) | – / 10.8 s | 228 s | – | – |
+| 3 clusters + noise, 1 000 000 × 50 | 84 s | 72 s (2) | – | – | – | – |
+
+Reference methods on the same input (seconds; observed / after the PCA
+rule):
+
+| Data | GUDHI ToMATo | HDBSCAN (min_cluster_size n/100) | k-means | Leiden |
+|---|---|---|---|---|
+| 20 000 × 50 | 21 / 1.2 | 18 / 1.4 | 0.12 / 1.1 | 6.4 / 2.9 |
+| 20 000 × 20 | 7.3 / 1.1 | 5.9 / 1.2 | 0.15 / 0.9 | 6.2 / 2.8 |
+| documents | 137 / 63 | 212 / 83 | 5.2 / 4.7 | 8.3 / 9.2 |
+| cells | 348 / 62 | 163 / 48 | 0.8 / 3.4 | 50 / 51 |
+| 200 000 × 50, after PCA | 12 | 18 | 0.8 (observed) | – |
+
+* **The repair that works costs nothing.** With two components the estimator
+  itself takes 0.09 s instead of 1.3 s; the preparation (0.8–1.0 s, most of
+  it the raw neighbour query for the dimension estimate) makes the whole
+  pipeline as fast as the fit on the observed data or faster, also at
+  200 000 and a million rows. Where more components are kept (the documents:
+  154; the cells: 20) it costs 60 % more.
+* **By stage** (20 000 × 50, observed): neighbour query of the vertices 0.76 s,
+  vertex graph 0.15 s, merge tree 0.01 s, labels of all rows 0.37 s. After
+  the reduction: 0.04, 0.01, 0.01, 0.01 s. At a million rows the raw
+  neighbour query is 66 s of the 84 s; the PCA pipeline spends 71 of its 72 s
+  on the same query for the dimension estimate, which a package would take
+  from a few hundred vertices instead of 4 000.
+* **Reference floor**: ten more fits — 0.7–1.9 s after the reduction, 8–9 s
+  on 20 000 observed rows, 13–26 s on the real data.
+* **Local PCA projection**: 11–28 s for 20 000 rows (10–22 times the fit on
+  the observed data), 135–152 s on the real data, and 0.5–2.3 GB of memory
+  against 0.34–0.45 GB. It scales with all rows, not with the vertices.
+* **Least-Gaussian rule**: 6–19 s for about 20 000 rows (four FastICA fits),
+  228 s for 200 000.
+* **UMAP**: 39–41 s for 20 000 rows and 108 s for the cells, one thread —
+  14 to 33 times the tree on the observed data.
+* Memory of the tree pipelines at 20 000 rows: 0.34–0.36 GB (process
+  included); a million rows in 50 dimensions: 1.3 GB observed, 2.1 GB with
+  the SVD.
+
+**Accuracy against time** (ARI from section 8, time from this section;
+`H_30_accuracy_time.csv`):
+
+![accuracy and time](../results/figures/H_30_accuracy_time.png)
+
+| Data | on the frontier (no other pipeline is both faster and at least as accurate) | the same without k-means, which is given the true k |
+|---|---|---|
+| 3 clusters + 48 noise coordinates | k-means on the observed data (0.12 s, 0.997) | tree after PCA (1.0 s, 0.991), ToMATo after PCA (1.2 s, 0.993) |
+| 5 clusters + 18 noise coordinates | k-means (0.15 s, 0.965), tree after PCA (0.9 s, 0.971), ToMATo after PCA (1.1 s, 0.973) | tree after PCA, ToMATo after PCA |
+| 5 clusters on a rolled sheet, D = 20 | k-means (0.13 s, 0.966), tree after the local projection (11.5 s, 0.966) | tree after PCA (1.1 s, 0.941), ToMATo after PCA (1.5 s, 0.959), tree after the local projection |
+
+For compact clusters and a known k, k-means is on the frontier in all three
+cases, 6 to 8 times faster than anything else; it is not a density tree and it
+has no answer when k is the question. Among the methods that find the
+number of clusters, the tree after PCA and ToMATo after PCA are the
+frontier: same accuracy, about one second for 20 000 rows. The difference
+between them appears with n, as in Phase A: at 200 000 rows ToMATo takes
+2.8 s on the two components and the subsample tree 0.23 s, both after 9.2 s of
+preparation. Everything slower — Leiden, the least-Gaussian rule, UMAP,
+the local projection — buys no accuracy on the first two data sets; the
+local projection buys 0.025 on the sheet for ten times the time.
+
+## 10. Relation to prior work and software
+
+Sources, with what was verified, are in `highdim_literature.md`. Nothing in
+this study is a new method.
+
+| Finding or technique | Already known as |
+|---|---|
+| The tree needs a number of rows that grows exponentially with the dimension of the support (section 4) | Chaudhuri, Dasgupta, Kpotufe & von Luxburg 2014 (upper and lower bound of order (2/σ)^d); Wang, Lu & Rinaldo 2019 |
+| The ambient dimension is irrelevant, the intrinsic one counts (sheet without noise) | Balakrishnan et al. 2013, "Cluster trees on manifolds" |
+| Noise off the sheet brings the ambient dimension back | The same paper proves recovery only for bounded noise of size about ρε/(24 d) and leaves general additive noise open; Genovese et al. 2012 give a logarithmic rate for manifold estimation under Gaussian noise |
+| Density-peak methods stop at an intrinsic dimension of 10–20 | stated by the authors of PAk / DPA (d'Errico et al. 2021) |
+| Distances concentrate, hubs appear | Beyer et al. 1999; Radovanović et al. 2010 |
+| Mutual kNN, shared neighbours, local scaling | Brito et al. 1997, Maier et al. 2009; Jarvis & Patrick 1973, Ertöz et al. 2003 (`dbscan::sNNclust`); Zelnik-Manor & Perona 2004, Schnitzer et al. 2012. No study was found that shows them to help a density tree; here they do not. |
+| Distance to measure; point-adaptive density with intrinsic dimension | Chazal et al. 2011 (GUDHI's default); PAk and k*NN in DADApy |
+| Leading principal components need not carry the clusters; standardising and whitening can hide them | Chang 1983; Yeung & Ruzzo 2001; the scikit-learn documentation on whitening |
+| Least-Gaussian directions for cluster structure | projection pursuit (Friedman & Tukey 1974), kurtosis directions (Peña & Prieto 2001), invariant coordinate selection (Tyler et al. 2009; R `ICS`, `ICSClust`) |
+| A threshold calibrated on a reference distribution | gap statistic (Tibshirani, Walther & Hastie 2001), SigClust's Gaussian null (Liu et al. 2008), confidence sets for persistence diagrams (Fasy et al. 2014), AuToMATo's bootstrap |
+| Denoising a noisy sample of a manifold before clustering; neighbour averaging | Hein & Maier 2006; MAGIC (van Dijk et al. 2018); blurring mean shift (Fukunaga & Hostetler 1975) |
+| UMAP before density clustering, and its caveats | UMAP documentation ("does not completely preserve density", "false tears"); BERTopic's default pipeline; densMAP; Herrmann et al. (in favour); Chari & Pachter 2023 (against) |
+| PCA on 10–50 components, then a neighbour graph and Leiden, for expression data | Luecken & Theis 2019 and the single-cell best-practice guides |
+
+What the study adds is a measurement of each of these on data with a known
+tree, in one setting and against oracle references: which ingredient costs
+how much, and where each remedy stops.
+
+## 11. R and Python (`34_hd_cross_language.py`, `r/hd_cross_language.R`)
+
+The candidate preparations were written in R next to the Phase A prototype
+and run on the same data and vertices as the Python code (n = 20 000,
+m = 4 000, seed 1500). The R code needs no Python; the comparison passes it
+only the inputs that must be shared.
+
+| Step | R | Result against Python |
+|---|---|---|
+| principal components above the bulk | `prcomp`, base R | same number of components (2, 2, 6, and none for the quiet signal); scores equal to 2·10⁻¹⁴ up to the sign of a column, vertex densities to 10⁻¹³ (10⁻¹² and 7·10⁻¹¹ for the quiet signal, where one component is kept); **labels identical** |
+| reference floor, the same reference samples | base R + prototype | largest prominences equal to 10⁻¹⁵–10⁻¹² |
+| reference floor, each language's own random numbers | `rnorm` / NumPy | same distribution, not the same numbers: mean of five draws 0.23–0.46 (Python) and 0.27–0.48 (R) |
+| local PCA projection, two passes | `RANN::nn2` + `eigen` | coordinates equal to 2·10⁻¹⁴; **labels identical**; 21 s in R against 10 s (kd-tree search in 20 dimensions and an R loop over rows) |
+| least-Gaussian directions | `fastICA` 1.2-8 against scikit-learn `FastICA`, same start matrix | the plane of the two selected directions agrees to 3.4°, kurtosis −1.02 and −0.97 in both; labels agree with ARI 0.987, not identically; 10 s in R against 1.5 s |
+| UMAP | not run | the documentation of `umap` (R), `uwot` and umap-learn states that identical embeddings across languages or machines are not available (`highdim_literature.md`, 7) |
+
+Consequences for a package pair that must agree:
+
+* PCA and the reference floor can be part of the common specification. The
+  sign of a principal component is arbitrary in both languages and does not
+  reach the tree (distances do not see it); the reference floor is
+  conformance-tested with supplied reference samples and is otherwise a
+  random quantity in each language, like the stability path.
+* The local projection is exactly reproducible and twice as slow in plain R.
+* Least-Gaussian directions and UMAP cannot be conformance-tested to
+  identity. They can be documented as preparations a user may apply, not
+  shipped as part of an analysis that both packages promise to reproduce.
+
+## 12. What follows for the software and for the SoftwareX plan
+
+**In the terms of the directive.** Four outcomes were named as possible.
+The measurements say:
+
+| Outcome | Verdict | Evidence |
+|---|---|---|
+| A. Simple preparation repairs the tree | **Yes, for one kind of data**: structure in a few linear directions that stand above a bulk of noise (and, mostly, a sheet with moderate noise around it) | section 2: 0.98–0.99 at every dimension up to 100, equal to the signal coordinates |
+| B. A better graph or density estimate repairs it | **No** | section 1: no variant gains at the best threshold; the exact density does not either |
+| C. A better threshold repairs it | **Partly**: false clusters go, resolution does not come back | section 3: one Gaussian split in 9 of 10 cases at the default threshold, in 1 of 10 at the reference floor; +0.07 ARI at D = 10–20 |
+| D. An intrinsic limit dominates | **Yes, from an intrinsic dimension of about 20** | section 4: 16 to 64 times the rows change nothing at D = 20; section 7: the text embeddings |
+
+**Recommendation: GO — the SoftwareX plan of Phase A stands, with three
+additions to the specification and no new algorithm. The high-dimension
+line of work ends here.** Nothing found changes what the software is (not
+PIVOT), and nothing found undermines its low-dimensional core (not STOP).
+The study replaces the sentence "the tree fails from about 20 dimensions"
+by a statement of which data can be brought back into its regime, how, and
+how the software says so.
+
+**Proposed for the specification** (text in `phaseA_spec_draft.md`,
+section 17; nothing is adopted until decided):
+
+1. *Reference floor* — the prominence that the same fit produces on samples
+   of one Gaussian with the covariance of the data; reported always when
+   computed, and usable as the threshold. It is what keeps the default
+   partition honest above ten dimensions.
+2. *The dimension in `summary`* — the intrinsic dimension estimate with a
+   note above 5 and a warning above 10.
+3. *A reduction helper* — principal components above the bulk, explicit,
+   never applied silently, with the spectrum shown so that the user sees
+   whether a bulk exists.
+
+All three are identical in R and Python on shared inputs (section 11) and
+need no compiled code.
+
+**Not proposed**: other graphs, other density estimates, per-point
+dimensions (no gain); whitening or standardising inside the package
+(harmful — and the existing warning on unequal column scales must not
+suggest standardising as a default); least-Gaussian directions, the local
+projection and UMAP as parts of the package (useful for particular data,
+but respectively not reproducible between the languages, not a subsample
+operation, and not a density of the data). They can be shown in the
+documentation as preparations a user may choose.
+
+**What changes in the claims of the paper** (Phase A report, section 8):
+
+* Unchanged: the contribution is the R and Python pair from one
+  specification, the diagnostic workflow and the stated limits — not the
+  estimator, and none of the diagnostics as an object.
+* Scope, more precisely than "ten dimensions or fewer": data whose structure
+  has an intrinsic dimension of up to about five to ten — low-dimensional
+  tables, or high-dimensional tables in which a few principal directions
+  stand above a bulk of noise, analysed as "reduce, then tree".
+* Limits, stated with numbers: the three kinds of section 6; the default
+  threshold above ten dimensions and what the reference floor does about
+  it; standardising and whitening; more rows do not help from twenty
+  dimensions.
+* A candidate example: the expression data, where the reduction and the
+  reference floor take the agreement with the five major cell classes from
+  0.39 to 0.76 — shown together with the agreement with the eleven
+  annotated types (0.24, below k-means at 0.31), not instead of it.
+* Not to be claimed: text or other embeddings (reachable only through
+  UMAP, whose partition belongs to the embedding and cannot be reproduced
+  across the two languages); "works in high dimension"; novelty of the
+  reference floor or of the reduction rule.
+
+**Effect on the judgement of Phase A.** The case for the submission gains a
+defensible answer to the obvious question about dimension and a modest
+widening of the range of use (tables of kind I). The case against is
+unchanged in its main points: nothing is new, and the regime remains
+narrow. The hope stated in the directive — that text embeddings and
+expression data would become a selling point — is met for the coarse
+structure of the expression data and not for the embeddings.
+
+**Decisions for the maintainers**, in addition to the four still open from
+Phase A (purpose, repository, name, licence):
+
+5. Accept or reject the three additions, and decide whether
+   `threshold = "auto"` should mean the reference floor when the intrinsic
+   dimension estimate exceeds 5 (ten more fits in exactly the regime where
+   the default partition otherwise contains false clusters).
+6. Confirm that no further remedies for high dimension are pursued.
+7. Whether the expression-data example goes into the paper.
+
+## Files
+
+| What | Where |
+|---|---|
+| Study code (not package code), tested in `tests/test_highdim.py` | `src/atdc/highdim.py`, `benchmarks/hd_common.py` |
+| Experiment A: representations | `benchmarks/25_hd_subspace.py` |
+| Experiment C: values, graph, labels apart; DADApy densities | `benchmarks/26_hd_decompose.py`, `26b_hd_pak.py` |
+| Experiment D: bandwidth, threshold rules | `benchmarks/27_hd_threshold.py` |
+| Experiment B: the two real data sets | `benchmarks/28_hd_embeddings.py` |
+| Sample size | `benchmarks/29_hd_sample_size.py` |
+| Experiment E: local projection, kNN mean | `benchmarks/31_hd_local.py` |
+| Existing tools; end-to-end cost | `benchmarks/32_hd_compare.py`, `30_hd_cost.py` |
+| R against Python | `benchmarks/34_hd_cross_language.py`, `benchmarks/r/hd_cross_language.R` |
+| Tables and figures | `benchmarks/33_report_H.py` → `results/summary/H_*.csv`, `results/figures/H_*.png` |
+| Raw results | `results/raw/25_hd_*` … `34_hd_*`; files tagged `dev` are the development seeds on which the rules were fixed, `final` and `main` the reported runs |
+| Prior work | `docs/highdim_literature.md` |
+| Proposed specification and API text (pending) | `docs/phaseA_spec_draft.md` section 17, `docs/phaseA_api.md` section 6 |
