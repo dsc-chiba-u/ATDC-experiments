@@ -186,3 +186,85 @@ DADApy's PAk and k*NN densities: see the end of this section.
   0.81 with the exact density — the bandwidth (K = 100 of 156 rows) and the
   31 vertices per cluster, the resolution limits of Phase A section 1.1, not
   the dimension.
+
+## 7. Two real data sets: distance and reduction (`28_hd_embeddings.py`)
+
+18 221 documents × 384-d sentence embeddings (20 newsgroups) and 68 579
+cells × 50 principal components (11 annotated cell types), the data of
+Phase A section 5.3. Unchanged estimator after every representation; three
+vertex draws. Four different questions are kept apart: are the original
+neighbours kept (recall of the 15 nearest), does the partition agree with an
+external label (ARI; "coarse" = six topic groups, or T / NK / B / myeloid /
+progenitor cells, defined before the runs), is it reproducible (ARI between
+vertex draws), and does the tree order the merges as the coarse classes do
+(share of triples; chance 1/3). Both data sets were looked at while
+representations were compared — they are development data for what follows.
+
+**Documents.**
+
+| Representation | dims | intrinsic dim. | neighbours kept | clusters | ARI | reproducible | merge order |
+|---|---|---|---|---|---|---|---|
+| as given (Euclidean = cosine: unit vectors) | 384 | 21.8 | 1.00 | 11 | 0.16 | 0.50 | 0.66 |
+| PCA, 5 / 10 / 20 / 50 | | 4.7–13.7 | 0.04 / 0.12 / 0.24 / 0.46 | 3 / 7 / 13 / 17 | 0.05 / 0.07 / 0.20 / 0.20 | 0.58 / 0.66 / 0.30 / 0.33 | – / 0.25 / 0.41 / 0.35 |
+| PCA above the bulk | 154 | 18.9 | 0.78 | 13 | 0.19 | 0.41 | 0.69 |
+| the same, whitened | 154 | 22.9 | 0.67 | 10 | 0.10 | 0.25 | 0.42 |
+| all components whitened | 384 | 34.4 | 0.55 | 7 | 0.02 | 0.08 | 0.10 |
+| least-Gaussian directions, 10 | 10 | 8.1 | 0.06 | 8 | 0.02 | 0.73 | 0.32 |
+| UMAP, 18 settings × 2 seeds | 2–10 | 1.6–3.0 | 0.12–0.34 | 22–32 | 0.38–0.41 | 0.80–0.89 | 0.57–0.70 |
+
+* There is no low-dimensional linear signal space: 154 of the 384
+  eigenvalues stand above the bulk, and no number of principal components
+  gives more than 0.20 or a reproducible partition from 15 components on.
+  Whitening and the least-Gaussian directions destroy what there is.
+* The reference floor (section 3) changes nothing here (11 clusters, 0.17);
+  the stability rule returns "no stable partition" for the data as given and
+  for every PCA from 15 components.
+* UMAP gives the only reproducible partitions, 22–32 clusters, ARI 0.38–0.41
+  for all 18 combinations of 2 / 5 / 10 components, 15 / 30 / 100
+  neighbours and min_dist 0 / 0.1 (`H_28_umap_grid.csv`) — in Phase A,
+  k-means with the true number of topics reached 0.43 and Leiden 0.36 on the
+  same kind of embedding. Many of the clusters are single topics (baseball
+  96 %, cryptography 95 %, medicine 84 %, space 79 %; `H_28_cluster_contents.csv`).
+* What this is and is not. A UMAP embedding keeps 12–34 % of the original
+  neighbours and has an intrinsic dimension of 2 to 3. Two embeddings of the same
+  data with different seeds give partitions that agree with ARI 0.81
+  (0.69–0.87): a fifth of the partition is the embedding's own randomness.
+  The tree describes the density of the embedding. In the original space
+  the estimator finds 11 groups, one of them a third of the corpus.
+
+**Cells.**
+
+| Representation | dims | intrinsic dim. | clusters | ARI, 11 types | ARI, 5 classes | reproducible | at the reference floor: clusters, ARI 5 classes |
+|---|---|---|---|---|---|---|---|
+| as given | 50 | 16.7 | 11 | 0.10 | 0.39 | 0.71 | 8, 0.35 |
+| rows scaled to unit length | 50 | 15.8 | 24 | 0.19 | 0.28 | 0.55 | 21, 0.29 |
+| PCA, 2 / 3 / 5 | | 2.0–4.8 | 5 / 7 / 8 | 0.24 / 0.24 / 0.24 | 0.77 / 0.76 / 0.76 | 0.98 / 0.97 / 0.97 | 6–8, 0.76–0.77 |
+| PCA, 10 / 15 | | 8.0 / 10.1 | 11 / 11 | 0.21 / 0.18 | 0.63 / 0.42 | 0.68 / 0.48 | 12 / 9, 0.61 / 0.76 |
+| PCA above the bulk (20) | 20 | 12.0 | 12 | 0.19 | 0.62 | 0.75 | 8, 0.76 |
+| the same, whitened | 20 | 11.1 | 10 | 0.13 | 0.36 | 0.25 | 6, 0.45 |
+| UMAP, 18 settings × 2 seeds | 2–10 | 1.8–3.5 | 50–85 | 0.10–0.18 | 0.03–0.09 | 0.71–0.95 | unchanged |
+
+* These data are of kind I with a visible bulk: the variances of the
+  components are 29.9, 15.6, 11.9, 10.9, 5.9, …, 1.6 (11th), and 1.02–1.10
+  from the 21st on. With the components above the bulk and
+  the reference floor the tree separates the major cell classes (ARI with
+  the five classes 0.76, against 0.39 for the data as given): B cells 98 %
+  pure, NK cells in clusters of 65–100 %, dendritic cells 97 %, progenitors
+  99 %, monocytes 59–79 %; the T-cell subtypes of the annotation stay in one
+  cluster of 43 000 cells. Two to five components give the same classes with
+  a reproducibility of 0.97.
+* Against the 11 annotated types nothing exceeds 0.24 (k-means with 11
+  clusters: 0.31 in Phase A). The annotation of T-cell subtypes is not a
+  set of density modes, in any representation tried.
+* UMAP is the wrong choice here: 50–85 clusters, ARI with the five classes
+  0.03–0.09. The embedding breaks the large T-cell population into many
+  blobs that the tree then reports.
+* Scaling the rows to unit length (the cosine geometry) does not help.
+
+**Reading.** The two sets fall on different sides of the line drawn in
+sections 1–2. Where a bulk of noise directions exists, cutting it and
+calibrating the threshold recovers the coarse structure in a space whose
+density is a marginal of the data's. Where the structure has an intrinsic
+dimension of about 20 and no bulk, nothing linear helps; a nonlinear
+embedding gives a usable partition that belongs to the embedding. Neither
+case is a density cluster tree of data with an intrinsic dimension of 20.

@@ -1,0 +1,213 @@
+data,rep,cluster,rows,share_of_data,purity,top
+ng20,raw,8,5925,0.3252,0.147,misc.forsale 0.15 | comp.windows.x 0.13 | comp.sys.mac.hardware 0.12
+ng20,raw,5,2927,0.1606,0.289,soc.religion.christian 0.29 | sci.med 0.23 | alt.atheism 0.18
+ng20,raw,2,2092,0.1148,0.2921,comp.graphics 0.29 | sci.space 0.15 | comp.os.ms-windows.misc 0.15
+ng20,raw,0,1898,0.1042,0.4025,sci.crypt 0.40 | sci.space 0.17 | sci.electronics 0.10
+ng20,raw,10,1206,0.0662,0.7081,rec.sport.hockey 0.71 | rec.sport.baseball 0.16 | rec.motorcycles 0.03
+ng20,raw,4,1116,0.0612,0.2975,talk.politics.guns 0.30 | talk.politics.misc 0.17 | talk.religion.misc 0.09
+ng20,raw,6,884,0.0485,0.3937,talk.politics.guns 0.39 | talk.politics.misc 0.13 | rec.motorcycles 0.11
+ng20,raw,3,781,0.0429,0.8387,rec.sport.baseball 0.84 | rec.sport.hockey 0.05 | sci.med 0.02
+ng20,raw,1,592,0.0325,0.7128,talk.politics.mideast 0.71 | alt.atheism 0.07 | talk.politics.misc 0.04
+ng20,raw,7,580,0.0318,0.5793,talk.politics.mideast 0.58 | alt.atheism 0.10 | soc.religion.christian 0.06
+ng20,raw,9,220,0.0121,0.7,rec.motorcycles 0.70 | rec.autos 0.17 | sci.electronics 0.04
+ng20,pca10,0,11059,0.6069,0.0848,comp.windows.x 0.08 | sci.med 0.08 | sci.space 0.08
+ng20,pca10,2,1897,0.1041,0.3358,comp.sys.ibm.pc.hardware 0.34 | comp.sys.mac.hardware 0.26 | misc.forsale 0.15
+ng20,pca10,1,1842,0.1011,0.4522,soc.religion.christian 0.45 | alt.atheism 0.24 | talk.religion.misc 0.19
+ng20,pca10,5,1687,0.0926,0.4991,rec.sport.hockey 0.50 | rec.sport.baseball 0.49 | talk.politics.mideast 0.00
+ng20,pca10,4,781,0.0429,0.8284,talk.politics.mideast 0.83 | alt.atheism 0.05 | talk.politics.guns 0.04
+ng20,pca10,3,734,0.0403,0.594,misc.forsale 0.59 | sci.electronics 0.09 | rec.autos 0.07
+ng20,pca10,6,221,0.0121,0.9593,sci.crypt 0.96 | alt.atheism 0.01 | sci.electronics 0.01
+ng20,pca_mp,10,6359,0.349,0.1434,comp.sys.ibm.pc.hardware 0.14 | misc.forsale 0.14 | comp.sys.mac.hardware 0.13
+ng20,pca_mp,6,2862,0.1571,0.2984,soc.religion.christian 0.30 | sci.med 0.23 | alt.atheism 0.16
+ng20,pca_mp,1,2211,0.1213,0.1004,rec.motorcycles 0.10 | sci.space 0.09 | alt.atheism 0.08
+ng20,pca_mp,0,1416,0.0777,0.4929,sci.crypt 0.49 | sci.space 0.21 | sci.electronics 0.10
+ng20,pca_mp,8,1122,0.0616,0.5526,comp.windows.x 0.55 | comp.os.ms-windows.misc 0.15 | sci.space 0.14
+ng20,pca_mp,9,1057,0.058,0.7966,rec.sport.hockey 0.80 | rec.sport.baseball 0.14 | sci.electronics 0.02
+ng20,pca_mp,2,779,0.0428,0.8729,rec.sport.baseball 0.87 | rec.sport.hockey 0.03 | sci.space 0.03
+ng20,pca_mp,4,669,0.0367,0.4275,talk.politics.guns 0.43 | talk.politics.misc 0.26 | talk.religion.misc 0.09
+ng20,pca_mp,5,659,0.0362,0.5099,talk.politics.guns 0.51 | talk.politics.misc 0.12 | rec.autos 0.08
+ng20,pca_mp,3,530,0.0291,0.7981,talk.politics.mideast 0.80 | alt.atheism 0.07 | talk.politics.misc 0.03
+ng20,pca_mp,7,354,0.0194,0.8079,talk.politics.mideast 0.81 | alt.atheism 0.04 | soc.religion.christian 0.04
+ng20,pca_mp,11,203,0.0111,0.6601,rec.motorcycles 0.66 | rec.autos 0.21 | sci.electronics 0.03
+ng20,umap_c5_n30_d0.0_s0,13,1411,0.0774,0.3111,comp.sys.mac.hardware 0.31 | comp.sys.ibm.pc.hardware 0.26 | misc.forsale 0.21
+ng20,umap_c5_n30_d0.0_s0,26,1282,0.0704,0.6193,comp.windows.x 0.62 | comp.os.ms-windows.misc 0.25 | comp.graphics 0.06
+ng20,umap_c5_n30_d0.0_s0,23,996,0.0547,0.4096,talk.politics.guns 0.41 | talk.politics.misc 0.26 | sci.crypt 0.09
+ng20,umap_c5_n30_d0.0_s0,6,952,0.0522,0.667,soc.religion.christian 0.67 | talk.religion.misc 0.19 | alt.atheism 0.11
+ng20,umap_c5_n30_d0.0_s0,30,909,0.0499,0.8438,sci.med 0.84 | talk.politics.misc 0.07 | sci.space 0.02
+ng20,umap_c5_n30_d0.0_s0,15,904,0.0496,0.5332,sci.electronics 0.53 | misc.forsale 0.22 | comp.sys.mac.hardware 0.07
+ng20,umap_c5_n30_d0.0_s0,27,897,0.0492,0.7926,sci.space 0.79 | sci.med 0.05 | talk.politics.misc 0.03
+ng20,umap_c5_n30_d0.0_s0,12,866,0.0475,0.6975,comp.graphics 0.70 | comp.os.ms-windows.misc 0.10 | comp.windows.x 0.09
+ng20,umap_c5_n30_d0.0_s0,18,788,0.0432,0.9645,rec.sport.baseball 0.96 | rec.sport.hockey 0.02 | talk.politics.mideast 0.00
+ng20,umap_c5_n30_d0.0_s0,21,733,0.0402,0.3888,alt.atheism 0.39 | soc.religion.christian 0.26 | talk.religion.misc 0.22
+ng20,umap_c5_n30_d0.0_s0,28,716,0.0393,0.7751,rec.autos 0.78 | misc.forsale 0.07 | sci.electronics 0.07
+ng20,umap_c5_n30_d0.0_s0,24,716,0.0393,0.9469,sci.crypt 0.95 | talk.politics.guns 0.01 | sci.electronics 0.01
+ng20,umap_c5_n30_d0.0_s0,0,699,0.0384,0.7682,talk.politics.mideast 0.77 | alt.atheism 0.12 | talk.politics.misc 0.03
+ng20,umap_c5_n30_d0.0_s0,19,627,0.0344,0.126,alt.atheism 0.13 | talk.politics.mideast 0.11 | talk.religion.misc 0.09
+ng20,umap_c5_n30_d0.0_s0,9,612,0.0336,0.9575,rec.sport.hockey 0.96 | rec.sport.baseball 0.02 | rec.motorcycles 0.01
+ng20,umap_c5_n30_d0.0_s0,11,608,0.0334,0.5543,talk.politics.guns 0.55 | talk.politics.misc 0.21 | talk.religion.misc 0.13
+ng20,umap_c5_n30_d0.0_s0,8,607,0.0333,0.7166,rec.motorcycles 0.72 | rec.autos 0.18 | alt.atheism 0.02
+ng20,umap_c5_n30_d0.0_s0,5,569,0.0312,0.536,rec.motorcycles 0.54 | rec.autos 0.27 | sci.electronics 0.09
+ng20,umap_c5_n30_d0.0_s0,17,514,0.0282,0.5311,comp.sys.ibm.pc.hardware 0.53 | comp.sys.mac.hardware 0.28 | misc.forsale 0.10
+ng20,umap_c5_n30_d0.0_s0,29,487,0.0267,0.1294,comp.graphics 0.13 | comp.windows.x 0.10 | sci.electronics 0.09
+ng20,umap_c5_n30_d0.0_s0,14,307,0.0168,0.5342,comp.os.ms-windows.misc 0.53 | comp.sys.ibm.pc.hardware 0.20 | sci.electronics 0.09
+ng20,umap_c5_n30_d0.0_s0,7,290,0.0159,0.3034,comp.graphics 0.30 | comp.sys.ibm.pc.hardware 0.29 | comp.os.ms-windows.misc 0.26
+ng20,umap_c5_n30_d0.0_s0,25,249,0.0137,0.4378,comp.os.ms-windows.misc 0.44 | comp.sys.mac.hardware 0.22 | misc.forsale 0.09
+ng20,umap_c5_n30_d0.0_s0,10,246,0.0135,0.7724,misc.forsale 0.77 | rec.motorcycles 0.05 | sci.electronics 0.05
+ng20,umap_c5_n30_d0.0_s0,16,243,0.0133,0.3745,comp.sys.mac.hardware 0.37 | comp.sys.ibm.pc.hardware 0.32 | sci.electronics 0.08
+ng20,umap_c5_n30_d0.0_s0,1,225,0.0123,0.6178,rec.sport.hockey 0.62 | rec.sport.baseball 0.28 | misc.forsale 0.08
+ng20,umap_c5_n30_d0.0_s0,2,221,0.0121,0.9457,talk.politics.mideast 0.95 | talk.politics.misc 0.01 | alt.atheism 0.01
+ng20,umap_c5_n30_d0.0_s0,22,195,0.0107,0.7179,talk.politics.misc 0.72 | alt.atheism 0.10 | talk.religion.misc 0.07
+ng20,umap_c5_n30_d0.0_s0,4,178,0.0098,0.9045,rec.sport.hockey 0.90 | rec.sport.baseball 0.07 | misc.forsale 0.01
+ng20,umap_c5_n30_d0.0_s0,20,126,0.0069,0.5556,alt.atheism 0.56 | talk.religion.misc 0.26 | soc.religion.christian 0.06
+ng20,umap_c5_n30_d0.0_s0,3,48,0.0026,0.8958,soc.religion.christian 0.90 | alt.atheism 0.08 | talk.religion.misc 0.02
+ng20,umap_c2_n30_d0.0_s0,12,1219,0.0669,0.5226,comp.windows.x 0.52 | comp.os.ms-windows.misc 0.28 | comp.graphics 0.07
+ng20,umap_c2_n30_d0.0_s0,9,1103,0.0605,0.6138,soc.religion.christian 0.61 | talk.religion.misc 0.22 | alt.atheism 0.13
+ng20,umap_c2_n30_d0.0_s0,14,991,0.0544,0.3542,comp.sys.mac.hardware 0.35 | misc.forsale 0.24 | comp.sys.ibm.pc.hardware 0.24
+ng20,umap_c2_n30_d0.0_s0,28,948,0.052,0.7732,sci.space 0.77 | sci.med 0.04 | sci.electronics 0.03
+ng20,umap_c2_n30_d0.0_s0,29,859,0.0471,0.6985,comp.graphics 0.70 | comp.os.ms-windows.misc 0.10 | comp.windows.x 0.08
+ng20,umap_c2_n30_d0.0_s0,6,804,0.0441,0.3259,comp.os.ms-windows.misc 0.33 | comp.sys.ibm.pc.hardware 0.32 | comp.sys.mac.hardware 0.15
+ng20,umap_c2_n30_d0.0_s0,23,794,0.0436,0.9547,rec.sport.baseball 0.95 | rec.sport.hockey 0.02 | sci.space 0.01
+ng20,umap_c2_n30_d0.0_s0,33,794,0.0436,0.8375,sci.med 0.84 | talk.politics.misc 0.09 | rec.motorcycles 0.02
+ng20,umap_c2_n30_d0.0_s0,27,762,0.0418,0.899,sci.crypt 0.90 | talk.politics.guns 0.02 | talk.politics.misc 0.01
+ng20,umap_c2_n30_d0.0_s0,8,755,0.0414,0.4397,rec.motorcycles 0.44 | rec.autos 0.32 | sci.electronics 0.16
+ng20,umap_c2_n30_d0.0_s0,20,728,0.04,0.5288,sci.electronics 0.53 | misc.forsale 0.26 | comp.sys.mac.hardware 0.06
+ng20,umap_c2_n30_d0.0_s0,16,726,0.0398,0.4835,talk.politics.guns 0.48 | talk.politics.misc 0.22 | talk.religion.misc 0.11
+ng20,umap_c2_n30_d0.0_s0,0,638,0.035,0.7524,talk.politics.mideast 0.75 | alt.atheism 0.13 | talk.religion.misc 0.03
+ng20,umap_c2_n30_d0.0_s0,11,635,0.0348,0.9575,rec.sport.hockey 0.96 | rec.sport.baseball 0.02 | rec.motorcycles 0.01
+ng20,umap_c2_n30_d0.0_s0,10,605,0.0332,0.7107,rec.motorcycles 0.71 | rec.autos 0.18 | alt.atheism 0.01
+ng20,umap_c2_n30_d0.0_s0,19,580,0.0318,0.1621,alt.atheism 0.16 | talk.politics.mideast 0.12 | talk.politics.misc 0.11
+ng20,umap_c2_n30_d0.0_s0,32,563,0.0309,0.8348,rec.autos 0.83 | misc.forsale 0.08 | rec.motorcycles 0.06
+ng20,umap_c2_n30_d0.0_s0,24,525,0.0288,0.1448,comp.graphics 0.14 | sci.electronics 0.14 | comp.windows.x 0.10
+ng20,umap_c2_n30_d0.0_s0,17,476,0.0261,0.5357,comp.sys.ibm.pc.hardware 0.54 | comp.sys.mac.hardware 0.28 | misc.forsale 0.08
+ng20,umap_c2_n30_d0.0_s0,22,469,0.0257,0.4584,alt.atheism 0.46 | soc.religion.christian 0.29 | talk.religion.misc 0.16
+ng20,umap_c2_n30_d0.0_s0,15,445,0.0244,0.2764,comp.sys.mac.hardware 0.28 | comp.sys.ibm.pc.hardware 0.25 | sci.electronics 0.18
+ng20,umap_c2_n30_d0.0_s0,26,429,0.0235,0.7879,talk.politics.guns 0.79 | sci.crypt 0.06 | talk.politics.misc 0.05
+ng20,umap_c2_n30_d0.0_s0,13,408,0.0224,0.4853,talk.politics.misc 0.49 | talk.politics.guns 0.14 | sci.crypt 0.11
+ng20,umap_c2_n30_d0.0_s0,2,257,0.0141,0.5564,rec.sport.hockey 0.56 | rec.sport.baseball 0.28 | misc.forsale 0.13
+ng20,umap_c2_n30_d0.0_s0,18,251,0.0138,0.8486,misc.forsale 0.85 | rec.motorcycles 0.04 | sci.electronics 0.04
+ng20,umap_c2_n30_d0.0_s0,21,250,0.0137,0.376,alt.atheism 0.38 | talk.religion.misc 0.25 | sci.med 0.12
+ng20,umap_c2_n30_d0.0_s0,31,229,0.0126,0.9258,talk.politics.mideast 0.93 | talk.politics.misc 0.01 | alt.atheism 0.01
+ng20,umap_c2_n30_d0.0_s0,1,224,0.0123,0.4866,comp.os.ms-windows.misc 0.49 | comp.sys.mac.hardware 0.21 | misc.forsale 0.09
+ng20,umap_c2_n30_d0.0_s0,4,178,0.0098,0.9382,comp.windows.x 0.94 | comp.os.ms-windows.misc 0.06
+ng20,umap_c2_n30_d0.0_s0,25,168,0.0092,0.75,talk.politics.misc 0.75 | alt.atheism 0.11 | soc.religion.christian 0.06
+ng20,umap_c2_n30_d0.0_s0,5,158,0.0087,0.8734,rec.sport.hockey 0.87 | rec.sport.baseball 0.09 | talk.politics.mideast 0.01
+ng20,umap_c2_n30_d0.0_s0,7,131,0.0072,0.8473,sci.med 0.85 | sci.space 0.05 | talk.politics.misc 0.02
+ng20,umap_c2_n30_d0.0_s0,30,72,0.004,0.8333,talk.politics.mideast 0.83 | soc.religion.christian 0.07 | talk.politics.misc 0.06
+ng20,umap_c2_n30_d0.0_s0,3,47,0.0026,0.8936,soc.religion.christian 0.89 | alt.atheism 0.09 | talk.religion.misc 0.02
+pbmc68k,raw,0,54014,0.7876,0.3503,CD8+ Cytotoxic T 0.35 | CD8+/CD45RA+ Naive Cytotoxic 0.24 | CD56+ NK 0.16
+pbmc68k,raw,1,6170,0.09,0.4462,CD8+/CD45RA+ Naive Cytotoxic 0.45 | CD14+ Monocyte 0.26 | CD8+ Cytotoxic T 0.22
+pbmc68k,raw,6,3933,0.0573,0.9781,CD19+ B 0.98 | CD8+ Cytotoxic T 0.01 | CD56+ NK 0.00
+pbmc68k,raw,7,1669,0.0243,0.6207,CD14+ Monocyte 0.62 | Dendritic 0.38 | CD8+ Cytotoxic T 0.00
+pbmc68k,raw,8,682,0.0099,0.9765,Dendritic 0.98 | CD14+ Monocyte 0.02 | CD4+ T Helper2 0.00
+pbmc68k,raw,3,514,0.0075,0.4436,CD8+/CD45RA+ Naive Cytotoxic 0.44 | CD8+ Cytotoxic T 0.26 | CD4+/CD25 T Reg 0.12
+pbmc68k,raw,2,394,0.0057,0.533,CD8+/CD45RA+ Naive Cytotoxic 0.53 | CD8+ Cytotoxic T 0.28 | CD4+/CD25 T Reg 0.07
+pbmc68k,raw,5,365,0.0053,0.5068,CD8+/CD45RA+ Naive Cytotoxic 0.51 | CD8+ Cytotoxic T 0.24 | CD4+/CD45RA+/CD25- Naive T 0.09
+pbmc68k,raw,9,339,0.0049,0.6814,Dendritic 0.68 | CD19+ B 0.16 | CD4+ T Helper2 0.05
+pbmc68k,raw,4,320,0.0047,0.4281,CD8+/CD45RA+ Naive Cytotoxic 0.43 | CD8+ Cytotoxic T 0.26 | CD4+/CD25 T Reg 0.14
+pbmc68k,raw,10,179,0.0026,0.9832,CD34+ 0.98 | Dendritic 0.01 | CD8+ Cytotoxic T 0.01
+pbmc68k,pca10,0,44147,0.6437,0.3812,CD8+ Cytotoxic T 0.38 | CD8+/CD45RA+ Naive Cytotoxic 0.31 | CD4+/CD25 T Reg 0.14
+pbmc68k,pca10,2,6742,0.0983,0.6095,CD56+ NK 0.61 | CD8+ Cytotoxic T 0.39 | CD4+/CD45RO+ Memory 0.00
+pbmc68k,pca10,4,4303,0.0627,0.996,CD56+ NK 1.00 | CD8+ Cytotoxic T 0.00
+pbmc68k,pca10,1,4215,0.0615,0.7025,CD8+/CD45RA+ Naive Cytotoxic 0.70 | CD8+ Cytotoxic T 0.29 | CD19+ B 0.00
+pbmc68k,pca10,3,2297,0.0335,0.9909,CD19+ B 0.99 | CD56+ NK 0.01 | CD8+ Cytotoxic T 0.00
+pbmc68k,pca10,10,2275,0.0332,0.7793,CD14+ Monocyte 0.78 | Dendritic 0.20 | CD8+ Cytotoxic T 0.01
+pbmc68k,pca10,6,1655,0.0241,0.9498,CD19+ B 0.95 | CD8+ Cytotoxic T 0.03 | Dendritic 0.01
+pbmc68k,pca10,7,1503,0.0219,0.6234,CD14+ Monocyte 0.62 | Dendritic 0.37 | CD8+ Cytotoxic T 0.00
+pbmc68k,pca10,8,683,0.01,0.9854,Dendritic 0.99 | CD14+ Monocyte 0.01 | CD4+ T Helper2 0.00
+pbmc68k,pca10,9,352,0.0051,0.6818,Dendritic 0.68 | CD19+ B 0.15 | CD4+ T Helper2 0.05
+pbmc68k,pca10,5,221,0.0032,0.629,CD14+ Monocyte 0.63 | Dendritic 0.37
+pbmc68k,pca10,11,186,0.0027,0.9785,CD34+ 0.98 | CD8+ Cytotoxic T 0.01 | Dendritic 0.01
+pbmc68k,pca_mp,0,43111,0.6286,0.3639,CD8+ Cytotoxic T 0.36 | CD8+/CD45RA+ Naive Cytotoxic 0.32 | CD4+/CD25 T Reg 0.14
+pbmc68k,pca_mp,3,6985,0.1019,0.6474,CD56+ NK 0.65 | CD8+ Cytotoxic T 0.35 | CD4+/CD45RO+ Memory 0.00
+pbmc68k,pca_mp,1,4239,0.0618,0.7075,CD8+/CD45RA+ Naive Cytotoxic 0.71 | CD8+ Cytotoxic T 0.29 | CD4+/CD45RA+/CD25- Naive T 0.00
+pbmc68k,pca_mp,7,3918,0.0571,0.975,CD19+ B 0.97 | CD8+ Cytotoxic T 0.01 | CD56+ NK 0.00
+pbmc68k,pca_mp,11,2206,0.0322,0.7933,CD14+ Monocyte 0.79 | Dendritic 0.19 | CD8+ Cytotoxic T 0.01
+pbmc68k,pca_mp,5,2164,0.0316,1.0,CD56+ NK 1.00
+pbmc68k,pca_mp,4,1626,0.0237,0.9895,CD56+ NK 0.99 | CD8+ Cytotoxic T 0.01
+pbmc68k,pca_mp,2,1348,0.0197,0.9622,CD8+ Cytotoxic T 0.96 | CD56+ NK 0.03 | CD4+/CD45RO+ Memory 0.00
+pbmc68k,pca_mp,6,836,0.0122,0.5909,CD14+ Monocyte 0.59 | Dendritic 0.41
+pbmc68k,pca_mp,9,764,0.0111,0.6492,CD14+ Monocyte 0.65 | Dendritic 0.34 | CD8+ Cytotoxic T 0.01
+pbmc68k,pca_mp,10,704,0.0103,0.9659,Dendritic 0.97 | CD14+ Monocyte 0.03 | CD4+ T Helper2 0.00
+pbmc68k,pca_mp,12,345,0.005,0.6841,Dendritic 0.68 | CD19+ B 0.15 | CD4+ T Helper2 0.05
+pbmc68k,pca_mp,13,171,0.0025,0.9942,CD34+ 0.99 | Dendritic 0.01
+pbmc68k,pca_mp,8,162,0.0024,0.5988,CD14+ Monocyte 0.60 | Dendritic 0.40
+pbmc68k,umap_c5_n30_d0.0_s0,46,5499,0.0802,0.2948,CD8+ Cytotoxic T 0.29 | CD4+/CD25 T Reg 0.28 | CD8+/CD45RA+ Naive Cytotoxic 0.19
+pbmc68k,umap_c5_n30_d0.0_s0,67,4139,0.0604,0.6932,CD8+/CD45RA+ Naive Cytotoxic 0.69 | CD8+ Cytotoxic T 0.30 | CD4+/CD45RA+/CD25- Naive T 0.00
+pbmc68k,umap_c5_n30_d0.0_s0,37,3497,0.051,0.9457,CD8+ Cytotoxic T 0.95 | CD4+/CD45RO+ Memory 0.03 | CD56+ NK 0.02
+pbmc68k,umap_c5_n30_d0.0_s0,36,3366,0.0491,0.7849,CD56+ NK 0.78 | CD8+ Cytotoxic T 0.22
+pbmc68k,umap_c5_n30_d0.0_s0,63,3014,0.0439,0.5667,CD8+ Cytotoxic T 0.57 | CD56+ NK 0.43
+pbmc68k,umap_c5_n30_d0.0_s0,55,2878,0.042,0.934,CD8+ Cytotoxic T 0.93 | CD56+ NK 0.04 | CD4+/CD45RO+ Memory 0.03
+pbmc68k,umap_c5_n30_d0.0_s0,39,2866,0.0418,0.4965,CD8+/CD45RA+ Naive Cytotoxic 0.50 | CD8+ Cytotoxic T 0.25 | CD19+ B 0.13
+pbmc68k,umap_c5_n30_d0.0_s0,34,2224,0.0324,1.0,CD56+ NK 1.00
+pbmc68k,umap_c5_n30_d0.0_s0,41,2172,0.0317,0.4728,CD8+/CD45RA+ Naive Cytotoxic 0.47 | CD8+ Cytotoxic T 0.22 | CD19+ B 0.15
+pbmc68k,umap_c5_n30_d0.0_s0,35,1871,0.0273,0.9519,CD19+ B 0.95 | CD8+ Cytotoxic T 0.03 | CD56+ NK 0.01
+pbmc68k,umap_c5_n30_d0.0_s0,32,1840,0.0268,0.9978,CD56+ NK 1.00 | CD8+ Cytotoxic T 0.00
+pbmc68k,umap_c5_n30_d0.0_s0,16,1647,0.024,0.6187,CD14+ Monocyte 0.62 | Dendritic 0.38 | CD8+ Cytotoxic T 0.00
+pbmc68k,umap_c5_n30_d0.0_s0,48,1470,0.0214,0.4918,CD8+/CD45RA+ Naive Cytotoxic 0.49 | CD8+ Cytotoxic T 0.25 | CD4+/CD25 T Reg 0.09
+pbmc68k,umap_c5_n30_d0.0_s0,29,1424,0.0208,0.816,CD14+ Monocyte 0.82 | Dendritic 0.18 | CD56+ NK 0.00
+pbmc68k,umap_c5_n30_d0.0_s0,33,1223,0.0178,1.0,CD19+ B 1.00
+pbmc68k,umap_c5_n30_d0.0_s0,17,1065,0.0155,0.4394,CD8+/CD45RA+ Naive Cytotoxic 0.44 | CD8+ Cytotoxic T 0.27 | CD4+/CD25 T Reg 0.13
+pbmc68k,umap_c5_n30_d0.0_s0,62,1021,0.0149,0.7238,CD4+/CD25 T Reg 0.72 | CD4+/CD45RO+ Memory 0.17 | CD8+ Cytotoxic T 0.08
+pbmc68k,umap_c5_n30_d0.0_s0,59,993,0.0145,0.5025,CD8+/CD45RA+ Naive Cytotoxic 0.50 | CD8+ Cytotoxic T 0.15 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c5_n30_d0.0_s0,28,993,0.0145,0.426,CD8+/CD45RA+ Naive Cytotoxic 0.43 | CD8+ Cytotoxic T 0.28 | CD4+/CD25 T Reg 0.13
+pbmc68k,umap_c5_n30_d0.0_s0,12,931,0.0136,0.9248,CD19+ B 0.92 | CD34+ 0.06 | CD8+ Cytotoxic T 0.01
+pbmc68k,umap_c5_n30_d0.0_s0,24,924,0.0135,0.4372,CD8+/CD45RA+ Naive Cytotoxic 0.44 | CD8+ Cytotoxic T 0.31 | CD4+/CD25 T Reg 0.11
+pbmc68k,umap_c5_n30_d0.0_s0,18,785,0.0114,0.3643,CD8+ Cytotoxic T 0.36 | CD8+/CD45RA+ Naive Cytotoxic 0.34 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c5_n30_d0.0_s0,7,779,0.0114,0.4005,CD8+/CD45RA+ Naive Cytotoxic 0.40 | CD8+ Cytotoxic T 0.39 | CD4+/CD25 T Reg 0.07
+pbmc68k,umap_c5_n30_d0.0_s0,22,741,0.0108,0.4035,CD8+/CD45RA+ Naive Cytotoxic 0.40 | CD8+ Cytotoxic T 0.27 | CD4+/CD25 T Reg 0.15
+pbmc68k,umap_c5_n30_d0.0_s0,8,722,0.0105,0.964,Dendritic 0.96 | CD14+ Monocyte 0.03 | CD4+ T Helper2 0.00
+pbmc68k,umap_c5_n30_d0.0_s0,6,702,0.0102,0.4744,CD8+/CD45RA+ Naive Cytotoxic 0.47 | CD8+ Cytotoxic T 0.24 | CD4+/CD25 T Reg 0.10
+pbmc68k,umap_c5_n30_d0.0_s0,49,678,0.0099,0.7699,CD14+ Monocyte 0.77 | Dendritic 0.17 | CD8+ Cytotoxic T 0.03
+pbmc68k,umap_c5_n30_d0.0_s0,9,643,0.0094,0.4168,CD8+/CD45RA+ Naive Cytotoxic 0.42 | CD8+ Cytotoxic T 0.25 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c5_n30_d0.0_s0,1,636,0.0093,0.4057,CD8+/CD45RA+ Naive Cytotoxic 0.41 | CD8+ Cytotoxic T 0.28 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c5_n30_d0.0_s0,4,632,0.0092,0.3434,CD8+/CD45RA+ Naive Cytotoxic 0.34 | CD8+ Cytotoxic T 0.33 | CD4+/CD25 T Reg 0.15
+pbmc68k,umap_c5_n30_d0.0_s0,65,618,0.009,0.3981,CD8+/CD45RA+ Naive Cytotoxic 0.40 | CD8+ Cytotoxic T 0.32 | CD4+/CD25 T Reg 0.11
+pbmc68k,umap_c5_n30_d0.0_s0,72,590,0.0086,0.4898,CD4+/CD25 T Reg 0.49 | CD4+/CD45RO+ Memory 0.37 | CD8+ Cytotoxic T 0.11
+pbmc68k,umap_c5_n30_d0.0_s0,26,565,0.0082,0.3752,CD8+/CD45RA+ Naive Cytotoxic 0.38 | CD8+ Cytotoxic T 0.34 | CD4+/CD25 T Reg 0.13
+pbmc68k,umap_c5_n30_d0.0_s0,25,550,0.008,0.4255,CD8+ Cytotoxic T 0.43 | CD8+/CD45RA+ Naive Cytotoxic 0.35 | CD4+/CD45RO+ Memory 0.09
+pbmc68k,umap_c5_n30_d0.0_s0,5,544,0.0079,0.4816,CD8+/CD45RA+ Naive Cytotoxic 0.48 | CD8+ Cytotoxic T 0.27 | CD4+/CD25 T Reg 0.11
+pbmc68k,umap_c5_n30_d0.0_s0,10,536,0.0078,0.3358,CD8+/CD45RA+ Naive Cytotoxic 0.34 | CD8+ Cytotoxic T 0.24 | CD4+/CD25 T Reg 0.24
+pbmc68k,umap_c5_n30_d0.0_s0,73,533,0.0078,0.4465,CD8+/CD45RA+ Naive Cytotoxic 0.45 | CD8+ Cytotoxic T 0.29 | CD19+ B 0.07
+pbmc68k,umap_c5_n30_d0.0_s0,15,517,0.0075,0.352,CD8+ Cytotoxic T 0.35 | CD8+/CD45RA+ Naive Cytotoxic 0.32 | CD4+/CD25 T Reg 0.15
+pbmc68k,umap_c5_n30_d0.0_s0,47,510,0.0074,0.949,CD8+ Cytotoxic T 0.95 | CD56+ NK 0.03 | CD4+/CD45RO+ Memory 0.02
+pbmc68k,umap_c5_n30_d0.0_s0,53,508,0.0074,0.315,CD8+ Cytotoxic T 0.31 | CD8+/CD45RA+ Naive Cytotoxic 0.26 | CD4+/CD25 T Reg 0.25
+pbmc68k,umap_c2_n30_d0.0_s0,25,7732,0.1127,0.464,CD8+/CD45RA+ Naive Cytotoxic 0.46 | CD8+ Cytotoxic T 0.24 | CD19+ B 0.11
+pbmc68k,umap_c2_n30_d0.0_s0,51,7336,0.107,0.9388,CD8+ Cytotoxic T 0.94 | CD56+ NK 0.03 | CD4+/CD45RO+ Memory 0.03
+pbmc68k,umap_c2_n30_d0.0_s0,53,6619,0.0965,0.6211,CD56+ NK 0.62 | CD8+ Cytotoxic T 0.38
+pbmc68k,umap_c2_n30_d0.0_s0,49,4190,0.0611,0.6952,CD8+/CD45RA+ Naive Cytotoxic 0.70 | CD8+ Cytotoxic T 0.30 | CD4+/CD45RA+/CD25- Naive T 0.00
+pbmc68k,umap_c2_n30_d0.0_s0,36,4068,0.0593,0.9975,CD56+ NK 1.00 | CD8+ Cytotoxic T 0.00
+pbmc68k,umap_c2_n30_d0.0_s0,29,3688,0.0538,0.3438,CD4+/CD25 T Reg 0.34 | CD8+ Cytotoxic T 0.28 | CD4+/CD45RO+ Memory 0.24
+pbmc68k,umap_c2_n30_d0.0_s0,56,2133,0.0311,0.7961,CD14+ Monocyte 0.80 | Dendritic 0.18 | CD8+ Cytotoxic T 0.01
+pbmc68k,umap_c2_n30_d0.0_s0,55,1833,0.0267,0.6247,CD14+ Monocyte 0.62 | Dendritic 0.37 | CD8+ Cytotoxic T 0.00
+pbmc68k,umap_c2_n30_d0.0_s0,24,1740,0.0254,0.9155,CD19+ B 0.92 | CD8+ Cytotoxic T 0.03 | CD34+ 0.03
+pbmc68k,umap_c2_n30_d0.0_s0,0,1527,0.0223,0.9993,CD19+ B 1.00 | CD8+ Cytotoxic T 0.00
+pbmc68k,umap_c2_n30_d0.0_s0,13,1072,0.0156,0.4394,CD8+/CD45RA+ Naive Cytotoxic 0.44 | CD8+ Cytotoxic T 0.28 | CD4+/CD25 T Reg 0.13
+pbmc68k,umap_c2_n30_d0.0_s0,37,1056,0.0154,0.5322,CD8+/CD45RA+ Naive Cytotoxic 0.53 | CD8+ Cytotoxic T 0.15 | CD4+/CD25 T Reg 0.11
+pbmc68k,umap_c2_n30_d0.0_s0,47,1037,0.0151,0.7242,CD4+/CD25 T Reg 0.72 | CD4+/CD45RO+ Memory 0.17 | CD8+ Cytotoxic T 0.08
+pbmc68k,umap_c2_n30_d0.0_s0,9,994,0.0145,0.4245,CD8+/CD45RA+ Naive Cytotoxic 0.42 | CD8+ Cytotoxic T 0.27 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c2_n30_d0.0_s0,23,937,0.0137,0.4344,CD8+/CD45RA+ Naive Cytotoxic 0.43 | CD8+ Cytotoxic T 0.30 | CD4+/CD25 T Reg 0.11
+pbmc68k,umap_c2_n30_d0.0_s0,17,873,0.0127,0.4513,CD8+/CD45RA+ Naive Cytotoxic 0.45 | CD8+ Cytotoxic T 0.27 | CD4+/CD25 T Reg 0.13
+pbmc68k,umap_c2_n30_d0.0_s0,15,803,0.0117,0.406,CD8+/CD45RA+ Naive Cytotoxic 0.41 | CD8+ Cytotoxic T 0.38 | CD4+/CD25 T Reg 0.07
+pbmc68k,umap_c2_n30_d0.0_s0,2,781,0.0114,0.37,CD8+ Cytotoxic T 0.37 | CD8+/CD45RA+ Naive Cytotoxic 0.33 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c2_n30_d0.0_s0,27,760,0.0111,0.9816,CD19+ B 0.98 | CD8+ Cytotoxic T 0.01 | CD4+ T Helper2 0.00
+pbmc68k,umap_c2_n30_d0.0_s0,44,728,0.0106,0.4025,CD8+/CD45RA+ Naive Cytotoxic 0.40 | CD8+ Cytotoxic T 0.31 | CD4+/CD25 T Reg 0.11
+pbmc68k,umap_c2_n30_d0.0_s0,6,712,0.0104,0.4775,CD8+/CD45RA+ Naive Cytotoxic 0.48 | CD8+ Cytotoxic T 0.24 | CD4+/CD25 T Reg 0.10
+pbmc68k,umap_c2_n30_d0.0_s0,4,694,0.0101,0.9769,Dendritic 0.98 | CD14+ Monocyte 0.02 | CD4+ T Helper2 0.00
+pbmc68k,umap_c2_n30_d0.0_s0,3,671,0.0098,0.5395,CD8+/CD45RA+ Naive Cytotoxic 0.54 | CD8+ Cytotoxic T 0.26 | CD4+/CD25 T Reg 0.08
+pbmc68k,umap_c2_n30_d0.0_s0,10,660,0.0096,0.3939,CD8+/CD45RA+ Naive Cytotoxic 0.39 | CD8+ Cytotoxic T 0.30 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c2_n30_d0.0_s0,62,631,0.0092,0.4136,CD8+/CD45RA+ Naive Cytotoxic 0.41 | CD8+ Cytotoxic T 0.26 | CD4+/CD25 T Reg 0.14
+pbmc68k,umap_c2_n30_d0.0_s0,16,631,0.0092,0.3487,CD8+/CD45RA+ Naive Cytotoxic 0.35 | CD8+ Cytotoxic T 0.32 | CD4+/CD25 T Reg 0.15
+pbmc68k,umap_c2_n30_d0.0_s0,39,609,0.0089,0.5468,CD8+/CD45RA+ Naive Cytotoxic 0.55 | CD8+ Cytotoxic T 0.23 | CD19+ B 0.07
+pbmc68k,umap_c2_n30_d0.0_s0,30,605,0.0088,0.4198,CD8+/CD45RA+ Naive Cytotoxic 0.42 | CD8+ Cytotoxic T 0.28 | CD4+/CD25 T Reg 0.15
+pbmc68k,umap_c2_n30_d0.0_s0,54,597,0.0087,0.4874,CD4+/CD25 T Reg 0.49 | CD4+/CD45RO+ Memory 0.36 | CD8+ Cytotoxic T 0.12
+pbmc68k,umap_c2_n30_d0.0_s0,48,594,0.0087,0.5724,CD8+/CD45RA+ Naive Cytotoxic 0.57 | CD8+ Cytotoxic T 0.26 | CD4+/CD45RA+/CD25- Naive T 0.06
+pbmc68k,umap_c2_n30_d0.0_s0,28,590,0.0086,0.4169,CD8+/CD45RA+ Naive Cytotoxic 0.42 | CD8+ Cytotoxic T 0.26 | CD4+/CD25 T Reg 0.19
+pbmc68k,umap_c2_n30_d0.0_s0,19,552,0.008,0.3895,CD8+/CD45RA+ Naive Cytotoxic 0.39 | CD8+ Cytotoxic T 0.31 | CD4+/CD25 T Reg 0.13
+pbmc68k,umap_c2_n30_d0.0_s0,22,548,0.008,0.3613,CD8+ Cytotoxic T 0.36 | CD8+/CD45RA+ Naive Cytotoxic 0.31 | CD4+/CD25 T Reg 0.16
+pbmc68k,umap_c2_n30_d0.0_s0,21,544,0.0079,0.3382,CD8+/CD45RA+ Naive Cytotoxic 0.34 | CD8+ Cytotoxic T 0.24 | CD4+/CD25 T Reg 0.24
+pbmc68k,umap_c2_n30_d0.0_s0,14,543,0.0079,0.4328,CD8+ Cytotoxic T 0.43 | CD8+/CD45RA+ Naive Cytotoxic 0.36 | CD4+/CD45RO+ Memory 0.08
+pbmc68k,umap_c2_n30_d0.0_s0,5,526,0.0077,0.4468,CD8+/CD45RA+ Naive Cytotoxic 0.45 | CD8+ Cytotoxic T 0.29 | CD4+/CD45RA+/CD25- Naive T 0.07
+pbmc68k,umap_c2_n30_d0.0_s0,34,512,0.0075,0.3984,CD8+ Cytotoxic T 0.40 | CD8+/CD45RA+ Naive Cytotoxic 0.23 | CD4+/CD25 T Reg 0.20
+pbmc68k,umap_c2_n30_d0.0_s0,8,480,0.007,0.6688,CD8+/CD45RA+ Naive Cytotoxic 0.67 | CD8+ Cytotoxic T 0.16 | CD4+/CD45RA+/CD25- Naive T 0.07
+pbmc68k,umap_c2_n30_d0.0_s0,11,461,0.0067,0.4273,CD8+/CD45RA+ Naive Cytotoxic 0.43 | CD8+ Cytotoxic T 0.31 | CD4+/CD25 T Reg 0.12
+pbmc68k,umap_c2_n30_d0.0_s0,7,460,0.0067,0.3717,CD8+/CD45RA+ Naive Cytotoxic 0.37 | CD8+ Cytotoxic T 0.29 | CD4+/CD25 T Reg 0.17

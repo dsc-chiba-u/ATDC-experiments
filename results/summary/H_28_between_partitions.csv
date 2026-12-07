@@ -1,0 +1,137 @@
+data,a,b,kind,ari
+ng20,umap_c2_n15_d0.0_s0,umap_c2_n15_d0.0_s1,umap seeds,0.7066
+ng20,umap_c2_n15_d0.1_s0,umap_c2_n15_d0.1_s1,umap seeds,0.8053
+ng20,umap_c2_n30_d0.0_s0,umap_c2_n30_d0.0_s1,umap seeds,0.6896
+ng20,umap_c2_n30_d0.1_s0,umap_c2_n30_d0.1_s1,umap seeds,0.8201
+ng20,umap_c5_n15_d0.0_s0,umap_c5_n15_d0.0_s1,umap seeds,0.7841
+ng20,umap_c5_n15_d0.1_s0,umap_c5_n15_d0.1_s1,umap seeds,0.8104
+ng20,umap_c2_n100_d0.0_s0,umap_c2_n100_d0.0_s1,umap seeds,0.808
+ng20,umap_c2_n100_d0.1_s0,umap_c2_n100_d0.1_s1,umap seeds,0.8245
+ng20,umap_c5_n30_d0.1_s0,umap_c5_n30_d0.1_s1,umap seeds,0.8136
+ng20,umap_c5_n30_d0.0_s0,umap_c5_n30_d0.0_s1,umap seeds,0.8669
+ng20,umap_c5_n100_d0.0_s0,umap_c5_n100_d0.0_s1,umap seeds,0.8294
+ng20,umap_c10_n30_d0.1_s0,umap_c10_n30_d0.1_s1,umap seeds,0.7818
+ng20,umap_c10_n15_d0.0_s0,umap_c10_n15_d0.0_s1,umap seeds,0.8102
+ng20,umap_c10_n15_d0.1_s0,umap_c10_n15_d0.1_s1,umap seeds,0.8299
+ng20,umap_c10_n30_d0.0_s0,umap_c10_n30_d0.0_s1,umap seeds,0.8386
+ng20,umap_c5_n100_d0.1_s0,umap_c5_n100_d0.1_s1,umap seeds,0.8429
+ng20,umap_c10_n100_d0.0_s0,umap_c10_n100_d0.0_s1,umap seeds,0.8276
+ng20,umap_c10_n100_d0.1_s0,umap_c10_n100_d0.1_s1,umap seeds,0.8107
+ng20,raw,pca5,representations,0.1177
+ng20,raw,pca10,representations,0.1048
+ng20,raw,pca20,representations,0.1468
+ng20,raw,pca_mp,representations,0.4988
+ng20,raw,pcaw_mp,representations,0.3471
+ng20,raw,ica10,representations,0.0899
+ng20,raw,umap_c2_n30_d0.0_s0,representations,0.1712
+ng20,raw,umap_c5_n30_d0.0_s0,representations,0.1865
+ng20,raw,umap_c10_n30_d0.0_s0,representations,0.1832
+ng20,pca5,pca10,representations,0.4215
+ng20,pca5,pca20,representations,0.0467
+ng20,pca5,pca_mp,representations,0.1305
+ng20,pca5,pcaw_mp,representations,0.1065
+ng20,pca5,ica10,representations,0.3725
+ng20,pca5,umap_c2_n30_d0.0_s0,representations,0.0297
+ng20,pca5,umap_c5_n30_d0.0_s0,representations,0.033
+ng20,pca5,umap_c10_n30_d0.0_s0,representations,0.0312
+ng20,pca10,pca20,representations,0.175
+ng20,pca10,pca_mp,representations,0.1058
+ng20,pca10,pcaw_mp,representations,0.0896
+ng20,pca10,ica10,representations,0.2156
+ng20,pca10,umap_c2_n30_d0.0_s0,representations,0.0726
+ng20,pca10,umap_c5_n30_d0.0_s0,representations,0.0769
+ng20,pca10,umap_c10_n30_d0.0_s0,representations,0.076
+ng20,pca20,pca_mp,representations,0.1746
+ng20,pca20,pcaw_mp,representations,0.1251
+ng20,pca20,ica10,representations,0.0587
+ng20,pca20,umap_c2_n30_d0.0_s0,representations,0.1845
+ng20,pca20,umap_c5_n30_d0.0_s0,representations,0.196
+ng20,pca20,umap_c10_n30_d0.0_s0,representations,0.19
+ng20,pca_mp,pcaw_mp,representations,0.3403
+ng20,pca_mp,ica10,representations,0.1003
+ng20,pca_mp,umap_c2_n30_d0.0_s0,representations,0.1689
+ng20,pca_mp,umap_c5_n30_d0.0_s0,representations,0.1818
+ng20,pca_mp,umap_c10_n30_d0.0_s0,representations,0.1697
+ng20,pcaw_mp,ica10,representations,0.0982
+ng20,pcaw_mp,umap_c2_n30_d0.0_s0,representations,0.0978
+ng20,pcaw_mp,umap_c5_n30_d0.0_s0,representations,0.1009
+ng20,pcaw_mp,umap_c10_n30_d0.0_s0,representations,0.0997
+ng20,ica10,umap_c2_n30_d0.0_s0,representations,0.0187
+ng20,ica10,umap_c5_n30_d0.0_s0,representations,0.0191
+ng20,ica10,umap_c10_n30_d0.0_s0,representations,0.0172
+ng20,umap_c2_n30_d0.0_s0,umap_c5_n30_d0.0_s0,representations,0.7275
+ng20,umap_c2_n30_d0.0_s0,umap_c10_n30_d0.0_s0,representations,0.7318
+ng20,umap_c5_n30_d0.0_s0,umap_c10_n30_d0.0_s0,representations,0.815
+pbmc68k,umap_c5_n15_d0.1_s0,umap_c5_n15_d0.1_s1,umap seeds,0.8161
+pbmc68k,umap_c2_n15_d0.0_s0,umap_c2_n15_d0.0_s1,umap seeds,0.8072
+pbmc68k,umap_c2_n15_d0.1_s0,umap_c2_n15_d0.1_s1,umap seeds,0.8952
+pbmc68k,umap_c2_n30_d0.0_s0,umap_c2_n30_d0.0_s1,umap seeds,0.8981
+pbmc68k,umap_c2_n30_d0.1_s0,umap_c2_n30_d0.1_s1,umap seeds,0.8769
+pbmc68k,umap_c5_n15_d0.0_s0,umap_c5_n15_d0.0_s1,umap seeds,0.7876
+pbmc68k,umap_c5_n30_d0.0_s0,umap_c5_n30_d0.0_s1,umap seeds,0.7662
+pbmc68k,umap_c5_n30_d0.1_s0,umap_c5_n30_d0.1_s1,umap seeds,0.8243
+pbmc68k,umap_c10_n15_d0.1_s0,umap_c10_n15_d0.1_s1,umap seeds,0.7458
+pbmc68k,umap_c10_n15_d0.0_s0,umap_c10_n15_d0.0_s1,umap seeds,0.8128
+pbmc68k,umap_c2_n100_d0.0_s0,umap_c2_n100_d0.0_s1,umap seeds,0.851
+pbmc68k,umap_c2_n100_d0.1_s0,umap_c2_n100_d0.1_s1,umap seeds,0.7308
+pbmc68k,umap_c5_n100_d0.0_s0,umap_c5_n100_d0.0_s1,umap seeds,0.8059
+pbmc68k,umap_c5_n100_d0.1_s0,umap_c5_n100_d0.1_s1,umap seeds,0.761
+pbmc68k,umap_c10_n30_d0.1_s0,umap_c10_n30_d0.1_s1,umap seeds,0.7378
+pbmc68k,umap_c10_n30_d0.0_s0,umap_c10_n30_d0.0_s1,umap seeds,0.8089
+pbmc68k,umap_c10_n100_d0.1_s0,umap_c10_n100_d0.1_s1,umap seeds,0.8435
+pbmc68k,umap_c10_n100_d0.0_s0,umap_c10_n100_d0.0_s1,umap seeds,0.8352
+pbmc68k,raw,l2,representations,0.2259
+pbmc68k,raw,pca5,representations,0.3444
+pbmc68k,raw,pca10,representations,0.3832
+pbmc68k,raw,pca20,representations,0.3892
+pbmc68k,raw,pca_mp,representations,0.3892
+pbmc68k,raw,pcaw_mp,representations,0.246
+pbmc68k,raw,ica10,representations,0.6214
+pbmc68k,raw,umap_c2_n30_d0.0_s0,representations,0.0485
+pbmc68k,raw,umap_c5_n30_d0.0_s0,representations,0.0258
+pbmc68k,raw,umap_c10_n30_d0.0_s0,representations,0.0254
+pbmc68k,l2,pca5,representations,0.3336
+pbmc68k,l2,pca10,representations,0.3911
+pbmc68k,l2,pca20,representations,0.4219
+pbmc68k,l2,pca_mp,representations,0.4219
+pbmc68k,l2,pcaw_mp,representations,0.2267
+pbmc68k,l2,ica10,representations,0.1281
+pbmc68k,l2,umap_c2_n30_d0.0_s0,representations,0.2433
+pbmc68k,l2,umap_c5_n30_d0.0_s0,representations,0.1522
+pbmc68k,l2,umap_c10_n30_d0.0_s0,representations,0.1543
+pbmc68k,pca5,pca10,representations,0.7636
+pbmc68k,pca5,pca20,representations,0.7216
+pbmc68k,pca5,pca_mp,representations,0.7216
+pbmc68k,pca5,pcaw_mp,representations,0.3284
+pbmc68k,pca5,ica10,representations,0.4842
+pbmc68k,pca5,umap_c2_n30_d0.0_s0,representations,0.0775
+pbmc68k,pca5,umap_c5_n30_d0.0_s0,representations,0.0479
+pbmc68k,pca5,umap_c10_n30_d0.0_s0,representations,0.0483
+pbmc68k,pca10,pca20,representations,0.8124
+pbmc68k,pca10,pca_mp,representations,0.8124
+pbmc68k,pca10,pcaw_mp,representations,0.3981
+pbmc68k,pca10,ica10,representations,0.3608
+pbmc68k,pca10,umap_c2_n30_d0.0_s0,representations,0.1058
+pbmc68k,pca10,umap_c5_n30_d0.0_s0,representations,0.0594
+pbmc68k,pca10,umap_c10_n30_d0.0_s0,representations,0.0596
+pbmc68k,pca20,pca_mp,representations,1.0
+pbmc68k,pca20,pcaw_mp,representations,0.4149
+pbmc68k,pca20,ica10,representations,0.337
+pbmc68k,pca20,umap_c2_n30_d0.0_s0,representations,0.0937
+pbmc68k,pca20,umap_c5_n30_d0.0_s0,representations,0.0576
+pbmc68k,pca20,umap_c10_n30_d0.0_s0,representations,0.0568
+pbmc68k,pca_mp,pcaw_mp,representations,0.4149
+pbmc68k,pca_mp,ica10,representations,0.337
+pbmc68k,pca_mp,umap_c2_n30_d0.0_s0,representations,0.0937
+pbmc68k,pca_mp,umap_c5_n30_d0.0_s0,representations,0.0576
+pbmc68k,pca_mp,umap_c10_n30_d0.0_s0,representations,0.0568
+pbmc68k,pcaw_mp,ica10,representations,0.1955
+pbmc68k,pcaw_mp,umap_c2_n30_d0.0_s0,representations,0.0792
+pbmc68k,pcaw_mp,umap_c5_n30_d0.0_s0,representations,0.0523
+pbmc68k,pcaw_mp,umap_c10_n30_d0.0_s0,representations,0.0528
+pbmc68k,ica10,umap_c2_n30_d0.0_s0,representations,0.0284
+pbmc68k,ica10,umap_c5_n30_d0.0_s0,representations,0.0164
+pbmc68k,ica10,umap_c10_n30_d0.0_s0,representations,0.0161
+pbmc68k,umap_c2_n30_d0.0_s0,umap_c5_n30_d0.0_s0,representations,0.5976
+pbmc68k,umap_c2_n30_d0.0_s0,umap_c10_n30_d0.0_s0,representations,0.6377
+pbmc68k,umap_c5_n30_d0.0_s0,umap_c10_n30_d0.0_s0,representations,0.7932

@@ -1,0 +1,24 @@
+{
+ "args": {
+  "tag": "main",
+  "jobs": 28,
+  "data": [
+   "ng20",
+   "pbmc68k"
+  ],
+  "m": 4000,
+  "R": 3,
+  "B": 10,
+  "only": ""
+ },
+ "env": {
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "machine": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "threads": "1"
+ },
+ "K": 100,
+ "cosine_equals_euclid_on_unit_vectors": true
+}
