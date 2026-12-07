@@ -23,6 +23,7 @@ runs show what a wrong Q does (cube5 and blobs20 have no 2-D signal).
 Accuracy only.  Seeds: development 1100-1104, report 1200-1209.
 
 usage: 31_hd_local.py [--seed0 1100] [--seeds 5] [--tag dev] [--jobs 24]
+       31_hd_local.py --design final --seed0 1200 --seeds 10 --tag final
 """
 import argparse
 import time
@@ -43,6 +44,7 @@ ap.add_argument("--seeds", type=int, default=5)
 ap.add_argument("--K", type=int, default=100)
 ap.add_argument("--jobs", type=int, default=24)
 ap.add_argument("--tag", default="dev")
+ap.add_argument("--design", default="dev", choices=["dev", "final"])
 args = ap.parse_args()
 n, K = args.n, args.K
 
@@ -51,6 +53,18 @@ SPECS = ([dict(family="type2", core=c, J=j, eps=e) for c in ("gauss3", "hier") f
          + [dict(family="type1", core=c, D=d) for c in ("gauss3", "hier", "moons") for d in (10, 20, 50)]
          + [dict(family="cube", k=5), dict(family="blobs", D=20)])
 CHAINS = [("lpca", 100, 2), ("lpca", 100, 3), ("lpca", 100, 5), ("lpca", 30, 2), ("mean", 15, 0), ("mean", 50, 0)]
+PASSES = {"lpca": 3, "mean": 2}
+if args.design == "final":
+    # fixed after the development run: 100 neighbours (30 gave the same), local dimension 2 and 5 (a wrong guess),
+    # up to three passes for the first (the third pass was not monotone), kNN mean with 15 neighbours; the tightly
+    # rolled sheet added (where a linear reduction should have it hardest); 100 dimensions only at noise 0.3
+    SPECS = ([dict(family="type2", core=c, J=5, eps=e) for c in ("gauss3", "hier") for e in (0.3, 1.0)]
+             + [dict(family="type2", core=c, J=25, eps=0.3) for c in ("gauss3", "hier")]
+             + [dict(family="type2", core=c, J=5, eps=e, omega=(0.5, 0.9)) for c in ("gauss3", "hier") for e in (0.1, 0.3)]
+             + [dict(family="type2", core=c, J=25, eps=0.3, omega=(0.5, 0.9)) for c in ("gauss3", "hier")]
+             + [dict(family="type1", core=c, D=d) for c in ("gauss3", "hier", "moons") for d in (20, 50)]
+             + [dict(family="cube", k=5), dict(family="blobs", D=20)])
+    CHAINS = [("lpca", 100, 2), ("lpca", 100, 5), ("mean", 15, 0)]
 
 
 def task(job):
@@ -83,9 +97,7 @@ def task(job):
         add("oracle", data.Z, 0.0)
     for kind, k, q in CHAINS:
         R, t = data.X, 0.0
-        for it in (1, 2, 3):
-            if kind == "mean" and it == 3:
-                break
+        for it in range(1, (PASSES[kind] if not (args.design == "final" and q == 5) else 2) + 1):
             t0 = time.perf_counter()
             R = H.local_pca_denoise(R, k, q) if kind == "lpca" else H.knn_mean(R, k)
             t += time.perf_counter() - t0

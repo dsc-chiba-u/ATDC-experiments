@@ -305,8 +305,10 @@ df = read("32_hd_compare")
 if df is not None:
     df["core"] = df.dataset.str.split("_").str[0]
     df["group"] = np.select([df.dataset.str.contains("iso4"), df.dataset.str.contains("factor"),
-                             df.kind.eq("II"), df.kind.eq("III"), df.core.eq("unimodal")],
-                            ["noise 4x", "correlated noise", "sheet", "full-dimensional", "one Gaussian"], "noise 1x")
+                             df.kind.eq("II") & df.dataset.str.contains("_w"), df.kind.eq("II"), df.kind.eq("III"),
+                             df.core.eq("unimodal")],
+                            ["noise 4x", "correlated noise", "tight sheet", "sheet", "full-dimensional", "one Gaussian"],
+                            "noise 1x")
     key = ["group", "dataset", "D"]
     dflt = df[df.default == 1.0]
     a = dflt.groupby(key + ["rep", "method"], sort=False)[["n_true", "n_est", "ari", "k_correct", "frac_noise"]].mean()
@@ -322,10 +324,11 @@ if df is not None:
         .groupby(level=[0, 1, 2], sort=False).mean().unstack("method"), "32_ari_best_of_grid_by_group")
     out(dflt.groupby(["group", "rep", "method"], sort=False).k_correct.mean().unstack("method"), "32_count_correct_by_group")
     # figure: the tree and the reference methods, raw against prepared
-    groups = [g_ for g_ in ["noise 1x", "noise 4x", "correlated noise", "sheet", "full-dimensional"] if g_ in grp.index.levels[0]]
+    groups = [g_ for g_ in ["noise 1x", "noise 4x", "correlated noise", "sheet", "tight sheet", "full-dimensional"]
+              if g_ in grp.index.levels[0]]
     methods = [("atdc", BLUE, "subsample tree"), ("full", GREY, "tree, all rows"), ("tomato", PURPLE, "GUDHI ToMATo"),
                ("hdbscan", ORANGE, "HDBSCAN (defaults)"), ("leiden", GREEN, "Leiden"), ("kmeans", YELLOW, "k-means, true k")]
-    reps = [r for r in ["raw", "pca", "ica2", "lpca", "umap"] if r in grp.index.levels[1]]
+    reps = [r for r in ["raw", "pca", "ica", "lpca", "umap"] if r in grp.index.levels[1]]
     fig, axes = plt.subplots(1, len(groups), figsize=(3.1 * len(groups), 3.9), sharey=True)
     for ax, g_ in zip(np.atleast_1d(axes), groups):
         t = grp.loc[g_].reindex(reps)
@@ -375,6 +378,27 @@ if df is not None:
                     rows.append(dict(data=data, a=a.split("|")[1], b=b.split("|")[1], kind="representations",
                                      ari=adjusted_rand_score(z[a], z[b])))
         out(pd.DataFrame(rows), "28_between_partitions", index=False)
+        # what the clusters contain (largest classes of the annotation), for the reading of the partitions
+        import json
+        from common import ROOT
+        rows = []
+        for data, fy, fn in (("ng20", "ng20_labels.npy", "ng20_label_names.json"),
+                             ("pbmc68k", "pbmc68k_labels.npy", "pbmc68k_label_names.json")):
+            if not (ROOT / "data" / fy).exists():
+                continue
+            y = np.load(ROOT / "data" / fy); names = json.loads((ROOT / "data" / fn).read_text())
+            for rep in ("raw", "pca10", "pca_mp", "umap_c5_n30_d0.0_s0", "umap_c2_n30_d0.0_s0"):
+                k = f"{data}|{rep}"
+                if k not in z.files:
+                    continue
+                lab = z[k]
+                for c in np.argsort(-np.bincount(lab))[:40]:
+                    cnt = np.bincount(y[lab == c], minlength=len(names))
+                    top = np.argsort(-cnt)[:3]
+                    rows.append(dict(data=data, rep=rep, cluster=int(c), rows=int(cnt.sum()),
+                                     share_of_data=cnt.sum() / len(y), purity=cnt[top[0]] / cnt.sum(),
+                                     top=" | ".join(f"{names[t]} {cnt[t] / cnt.sum():.2f}" for t in top if cnt[t] > 0)))
+        out(pd.DataFrame(rows), "28_cluster_contents", index=False)
 
 # ------------------------------------------------------------------ 30: cost
 df = read("30_hd_cost", "main")

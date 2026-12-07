@@ -63,6 +63,7 @@ SPECS = ([dict(family="type1", core=c, D=d) for c in ("gauss3", "hier", "hetero"
          + [dict(family="type1", core=c, D=20, noise="factor") for c in ("gauss3", "hier")]
          + [dict(family="type2", core=c, J=5, eps=e) for c in ("gauss3", "hier") for e in (0.3, 1.0)]
          + [dict(family="type2", core=c, J=25, eps=0.3) for c in ("gauss3", "hier")]
+         + [dict(family="type2", core=c, J=5, eps=0.3, omega=(0.5, 0.9)) for c in ("gauss3", "hier")]
          + [dict(family="cube", k=5), dict(family="blobs", D=20), dict(family="type1", core="unimodal", D=20)])
 
 
