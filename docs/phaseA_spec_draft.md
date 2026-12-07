@@ -372,6 +372,82 @@ nearest-vertex rule; confidence sets for the tree; the selective refinement of
 Phases 1–2 (kept in this repository as a record; the ascent step is listed as
 a possible later option).
 
+## 17. Proposed additions after the high-dimension study — not yet accepted
+
+From [`highdim_report.md`](highdim_report.md). Nothing in this section is
+part of draft 0.1 until the user has decided; the items are written as
+specification text so that the decision is about something concrete. None is
+a new method (see `highdim_literature.md`).
+
+### 17.1 Reference floor
+
+`reference_floor(B = 10)`: draw B samples of n rows from one Gaussian with the
+mean and the covariance of the input; fit each with the K, m and k_graph of
+the fit and with `dim` fixed to its D̂; the value is the largest finite
+prominence over the B fits. It is reported next to the noise floor τ₀ in
+`summary` and in the report. `threshold = "reference"` means
+`max(τ₀, reference floor)`.
+
+* Why: τ₀ accounts for the variance of one density estimate. From about ten
+  dimensions the prominences of peaks that come from sampling alone exceed
+  it — one 20-dimensional Gaussian (n = 20 000) is split in nine cases of ten
+  at τ₀, in one of ten at the reference floor (report, section 3).
+* What it is not: a test with a stated level (the data are compared with B
+  draws of one null model), or a gain in resolution — it removes clusters
+  that a population without structure also produces, including true ones
+  whose prominence has sunk to that level.
+* Open for decision: whether `threshold = "auto"` should mean the reference
+  floor when D̂ > 5 (below that the reference stays under τ₀ and nothing
+  changes; above it the default partition would otherwise contain false
+  clusters). Cost: B more fits.
+* Random numbers: each language uses its own generator, so the value agrees
+  between R and Python in distribution only. The conformance data carry the
+  reference samples; with them the two prototypes agree to 4·10⁻¹².
+
+### 17.2 What `summary` says about the dimension
+
+* D̂ is always printed.
+* 5 < D̂ ≤ 10: note — "the tree is reliable up to an intrinsic dimension of
+  about 5; shallow clusters may be lost; see `reduce`".
+* D̂ > 10: warning — "at this intrinsic dimension the default partition is
+  not reliable: reduce the dimension first, and use the reference floor".
+* reference floor > τ₀ (when computed): "peaks with prominence below … also
+  occur in a single Gaussian of this size and dimension".
+
+### 17.3 Reduction helper
+
+A separate, explicit step; never applied inside the fit.
+
+`reduce(X, n_components = "auto")` returns the principal component scores,
+the eigenvalues, the number q of eigenvalues above the Marchenko–Pastur edge
+of the bulk (`median(eigenvalue) · (1 + sqrt(d / n))²`), and whether the data
+were changed. With `"auto"` the data are returned unchanged when q = 0 or
+q = d (no bulk to cut). The object prints the eigenvalues around the cut, so
+that the user sees whether a bulk exists.
+
+* Recommended use, as evaluated in the report: fit the raw data; if D̂ > 5,
+  reduce and fit again; report both.
+* Both languages compute the scores from a singular value decomposition of
+  the centred data (`prcomp`, NumPy). The sign of a column is arbitrary and
+  has no effect on distances, densities or the tree; the two prototypes
+  agree to 2·10⁻¹⁴ in the scores and give identical labels.
+* The documentation states what the rule assumes (most directions are noise
+  of one common variance, and the structure has more variance than that
+  noise) and shows its two failures: structure quieter than the noise (the
+  leading components are noise), and data without a bulk (sentence
+  embeddings: 154 of 384 eigenvalues above the edge).
+
+### 17.4 Considered and not proposed
+
+| Item | Finding (report section) | Decision proposed |
+|---|---|---|
+| Mutual kNN, shared-neighbour, locally scaled graphs; midpoint check | no gain; the mutual graph falls apart (1) | not offered |
+| Other vertex values: K, distance to measure, kernel, per-point dimension, PAk | no gain at the best threshold; per-point dimension is not comparable between vertices (1) | not offered |
+| Whitening, standardising inside the package | destroys the structure when noise columns have the smaller variance (2) | not offered; the existing warning "column scale ratio > 100" must not recommend standardising as a default |
+| Least-Gaussian directions (FastICA) | recovers structure that is quieter than Gaussian noise, where PCA fails; fails on curved or noise-free data; the two languages agree only up to a few degrees (2, 11) | documented as an example outside the conformance tests |
+| Local PCA projection | repairs a curved sheet with moderate noise; needs neighbours of all rows and the local dimension as input; changes the density (5) | not in 0.1; documented as an option if the user wants it |
+| UMAP before the tree | usable partitions for text embeddings, wrong for the cell data; density not preserved; not reproducible between R and Python (7) | user-side preparation with the caveats in the documentation |
+
 ## References
 
 Chazal, Guibas, Oudot, Skraba (2013) JACM 60(6). Jang & Jiang (2019) ICML.

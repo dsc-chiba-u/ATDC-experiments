@@ -367,3 +367,43 @@ true ones. (3) A larger K lowers small true peaks and spurious ones alike.
 (4) Threshold tuning helps up to about D = 20 for clear clusters and D = 10
 for shallow ones. (5) Stable thresholds are more often correct, but the rule
 "finest stable threshold" is conservative and silent from D = 20.
+
+## 4. More rows (`29_hd_sample_size.py`)
+
+Kind I (three clusters and the shallow hierarchy, noise at the cluster
+scale), n = 5 000 … 320 000, three seeds. The graph of the estimator lives on
+the vertices, so m is varied as well. ARI at the noise floor / at the best
+threshold; last column: median distance to the 100th neighbour.
+
+| D | vertices | n = 5 000 | 20 000 | 80 000 | 320 000 | kNN radius, n = 5 000 → 320 000 |
+|---|---|---|---|---|---|---|
+| 10 | 4 000 | 0.68 / 0.78 | 0.75 / 0.83 | 0.81 / 0.83 | 0.87 / 0.88 | 3.02 → 1.86 |
+| 10 | 16 000 | | 0.88 / 0.88 | 0.90 / 0.90 | 0.91 / 0.91 | |
+| 10 | 64 000 | | | 0.94 / 0.94 | 0.93 / 0.93 | |
+| 20 | 4 000 | 0.60 / 0.69 | 0.56 / 0.66 | 0.61 / 0.70 | 0.63 / 0.70 | 4.90 → 3.66 |
+| 20 | 16 000 | | 0.61 / 0.70 | 0.57 / 0.72 | 0.57 / 0.73 | |
+| 20 | 64 000 | | | 0.56 / 0.75 | 0.54 / 0.74 | |
+| 50 | 4 000 | 0.36 / 0.45 | 0.40 / 0.46 | 0.32 / 0.41 | 0.36 / 0.44 | 8.57 → 7.31 |
+| 50 | 64 000 | | | 0.26 / 0.48 | 0.24 / 0.46 | |
+
+![sample size](../results/figures/H_29_sample_size.png)
+
+* In ten dimensions more data help, slowly: 64 times the rows and 16 times
+  the vertices bring 0.68 to 0.93–0.94 (the hierarchy alone: 0.58 → 0.88 at
+  the best threshold).
+* In 20 and 50 dimensions 320 000 rows change nothing, with the estimate
+  (table) or with the exact density (`H_29_mean.csv`: 0.72–0.82 and
+  0.44–0.55 at the best threshold for every n). More vertices only add
+  spurious clusters at the default threshold (18 at D = 20 and 38 at D = 50
+  with 64 000 vertices).
+* The reason is in the last column. The neighbourhood radius shrinks like
+  n^(−1/D): by a factor 0.62 in ten dimensions, 0.75 in twenty and 0.85 in
+  fifty for 64 times the data. Halving it takes 2^D times the rows — a
+  thousand-fold in ten dimensions, a million-fold in twenty. This is the
+  sample complexity of cluster tree estimation (Chaudhuri et al. 2014: the
+  number of rows grows like (2/σ)^d for clusters separated by σ; lower bound
+  of the same order), measured.
+
+Cause 6 of the directive is therefore real and decisive from about twenty
+dimensions: at any sample size that can be collected, the D-dimensional
+density of such data cannot be resolved, whatever the estimator.
