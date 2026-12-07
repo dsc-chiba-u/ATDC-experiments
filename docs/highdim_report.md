@@ -268,3 +268,102 @@ density is a marginal of the data's. Where the structure has an intrinsic
 dimension of about 20 and no bulk, nothing linear helps; a nonlinear
 embedding gives a usable partition that belongs to the embedding. Neither
 case is a density cluster tree of data with an intrinsic dimension of 20.
+
+## 3. Bandwidth and threshold (`27_hd_threshold.py`)
+
+**The bandwidth does not matter; the threshold does.** Kind I, noise at the
+cluster scale, mean of the four structures: ARI at the noise floor of each K /
+at the best threshold in hindsight, and (third line) the ratio of the weakest
+true to the strongest spurious prominence.
+
+| K | noise floor | D = 5 | D = 10 | D = 20 | D = 50 |
+|---|---|---|---|---|---|
+| 20 | 1.12 | 0.90 / 0.97 | 0.79 / 0.91 | 0.63 / 0.77 | 0.34 / 0.45 |
+| 50 | 0.70 | 0.94 / 0.97 | 0.74 / 0.91 | 0.59 / 0.76 | 0.35 / 0.44 |
+| 100 | 0.50 | 0.88 / 0.96 | 0.71 / 0.90 | 0.53 / 0.75 | 0.32 / 0.44 |
+| 200 | 0.35 | 0.84 / 0.96 | 0.66 / 0.89 | 0.48 / 0.75 | 0.30 / 0.44 |
+| 400 | 0.25 | 0.82 / 0.96 | 0.64 / 0.89 | 0.45 / 0.72 | 0.28 / 0.42 |
+| ratio true / spurious, K = 20 … 400 | | 3.3–6.2 | 2.3–2.6 | 1.1–1.4 | 0.6–0.7 |
+
+At the best threshold all K agree to within 0.03. Small K looks better at its
+own noise floor only because that floor is higher. A larger K suppresses
+spurious peaks (0.73 → 0.42 at D = 10) and shrinks the true ones by about the
+same factor (1.68 → 1.06): the ratio, which decides whether any threshold can
+work, does not move. It falls below 1 between D = 20 and D = 50.
+
+**The noise floor is not calibrated above about ten dimensions.** One
+Gaussian, n = 20 000, K = 100, ten seeds:
+
+| D | clusters at the noise floor (more than one in … of 10) | at the reference floor | finest stable threshold |
+|---|---|---|---|
+| 2, 5, 10 | 1.0 (0) | 1.0 (0) | 1.0 (0) |
+| 20 | 2.5 (9) | 1.1 (1) | 1.0 (0) |
+| 50 | 3.7 (9) | 1.2 (2) | 1.0 (0) |
+
+The default threshold of Phase A splits a single 20-dimensional Gaussian in
+nine cases of ten. With K = 200 or 400 it does so in every case, with K = 400
+already in half of the cases at D = 10 (`H_27_one_gaussian.csv`).
+
+**Reference floor** (a rule written for this study on the development seeds;
+`atdc.highdim.reference_prominence`): the largest prominence that the same
+estimator finds on ten samples of one Gaussian with the mean and covariance
+of the data (same n, K, m and unit); the threshold is the larger of this and
+the noise floor. It is the reference-distribution idea of the gap statistic
+with the Gaussian null of SigClust, applied to prominences; it costs ten
+more fits.
+
+| D | noise floor | reference floor | finest stable threshold (Phase A rule) | best in hindsight | count exactly right: noise floor → reference |
+|---|---|---|---|---|---|
+| 2 | 0.98 | 0.98 | 0.99 | 0.99 | 98 % → 98 % |
+| 5 | 0.88 | 0.88 | 0.91 | 0.96 | 78 % → 78 % |
+| 10 | 0.71 | 0.78 | 0.81 | 0.90 | 48 % → 55 % |
+| 20 | 0.53 | 0.60 | 0.38 | 0.75 | 3 % → 38 % |
+| 50 | 0.32 | 0.23 | 0.04 | 0.44 | 0 % → 10 % |
+
+![thresholds](../results/figures/H_27_threshold.png)
+
+* The reference follows the spurious peaks (right panel) and is never below
+  them on average: 0.31 / 0.22 / 0.47 / 0.94 / 1.42 at D = 2 … 50 against a
+  strongest spurious peak of 0.26 / 0.13 / 0.30 / 0.64 / 0.98 in one Gaussian.
+  Below D = 10 it stays under the noise floor and changes nothing.
+* What it buys is the removal of false clusters, not resolution: at D = 20
+  the number of clusters is right in 38 % of the runs instead of 3 %, the
+  mean ARI rises by 0.07. Thin or noisy shapes gain most (two moons at
+  D = 10: 0.33 → 0.73; the sheet with noise 0.3 at D = 20, three clusters:
+  0.75 → 0.97).
+* It can remove true clusters whose prominence has sunk to the level of the
+  reference: the shallow hierarchy at D = 10 goes from 4.2 to 3.0 clusters
+  and from 0.65 to 0.52. That answer is the correct statement about what
+  n = 20 000 can show in ten dimensions, and a worse ARI.
+* At D = 50 it reports one or two clusters where the noise floor reports six
+  to eleven wrong ones. No threshold recovers the partition there (best in
+  hindsight 0.44).
+* The stability rule of the specification draft is right up to D = 10
+  (0.81) and silent from D = 20 ("no stable partition" in most runs: 0.38,
+  0.04). It never reports a cluster in one Gaussian.
+
+**Is a stable threshold a correct one?** All thresholds of the stability
+grid with at least two clusters (K = 100, all data sets of this section):
+
+| stability | thresholds | mean ARI | 10 % quantile | right number of clusters |
+|---|---|---|---|---|
+| ≤ 0.5 | 2 877 | 0.32 | 0.00 | 7 % |
+| 0.5–0.7 | 1 279 | 0.56 | 0.28 | 16 % |
+| 0.7–0.8 | 629 | 0.65 | 0.36 | 26 % |
+| 0.8–0.9 | 618 | 0.84 | 0.52 | 61 % |
+| 0.9–0.95 | 384 | 0.90 | 0.74 | 82 % |
+| > 0.95 | 2 361 | 0.82 | 0.38 | 72 % |
+
+Instability is a reliable sign of a wrong partition; stability is necessary
+and not sufficient — the most stable thresholds include the coarse ones that
+merge true clusters (Phase A: "stable is not complete"). From D = 20 a
+stability above 0.95 goes with the right number of clusters in 65 % of the
+cases.
+
+**Answers to the five questions of the directive.** (1) At D = 10–20 peaks
+and saddles are still there and the threshold is what is wrong; from D = 50
+they are not. (2) A different K does not suppress spurious peaks relative to
+true ones. (3) A larger K lowers small true peaks and spurious ones alike.
+(4) Threshold tuning helps up to about D = 20 for clear clusters and D = 10
+for shallow ones. (5) Stable thresholds are more often correct, but the rule
+"finest stable threshold" is conservative and silent from D = 20.
