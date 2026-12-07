@@ -416,6 +416,50 @@ if df is not None:
     g["runs"] = df.groupby(["data", "n", "d", "pipeline"], sort=False).size()
     out(g, "30_cost")
 
+# ------------------------------------------------------------------ accuracy against end-to-end time
+cost, cmp_ = read("30_hd_cost", "main"), read("32_hd_compare")
+if cost is not None and cmp_ is not None:
+    pairs = {"type1_D50": "gauss3_D50_iso1", "type1_D20": "hier_D20_iso1", "sheet_D20": "hier_sheet20_eps0.3"}
+    title = {"type1_D50": "3 clusters + 48 noise coordinates", "type1_D20": "5 clusters + 18 noise coordinates",
+             "sheet_D20": "5 clusters on a rolled sheet, D = 20"}
+
+    def acc(dataset, pipe):
+        parts = pipe.split("+")
+        if ":" in parts[0]:
+            method, rep = parts[0].split(":")
+        else:
+            method, rep = ("atdc_ref" if "ref" in parts[1:] else "atdc"), parts[0]
+        d = cmp_[(cmp_.dataset == dataset) & (cmp_.rep == rep) & (cmp_.method == method)]
+        if method == "hdbscan":                     # the setting timed in 30: min_cluster_size n/100, min_samples 10
+            d = d[d.param == "mcs=200,single=0"]
+        elif method == "leiden":
+            d = d[d.param == "res=1.0"]
+        return d.ari.mean() if len(d) else np.nan
+    rows = []
+    c20 = cost[cost.n == 20000].groupby(["data", "pipeline"], sort=False)[["wall", "rss_peak_mb"]].mean().reset_index()
+    for _, r in c20.iterrows():
+        if r.data in pairs:
+            rows.append(dict(data=r.data, pipeline=r.pipeline, wall=r.wall, rss_peak_mb=r.rss_peak_mb,
+                             ari=acc(pairs[r.data], r.pipeline)))
+    pf = pd.DataFrame(rows).dropna(subset=["ari"])
+    pf["frontier"] = [not ((pf.data == r.data) & (pf.wall < r.wall) & (pf.ari >= r.ari)).any() for r in pf.itertuples()]
+    out(pf, "30_accuracy_time", index=False)
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+    for ax, data in zip(axes, pairs):
+        t = pf[pf.data == data].sort_values("wall")
+        own = ~t.pipeline.str.contains(":")
+        ax.scatter(t.wall[own], t.ari[own], s=42, color=BLUE, zorder=3, edgecolor=SURF, linewidth=1.2, label="subsample tree after …")
+        ax.scatter(t.wall[~own], t.ari[~own], s=42, color=GREY, marker="s", zorder=3, edgecolor=SURF, linewidth=1.2,
+                   label="reference method : input")
+        fr = t[t.frontier]
+        ax.step(fr.wall, fr.ari, where="post", color=ORANGE, lw=1.2, zorder=2, label="frontier")
+        for r in t.itertuples():
+            ax.annotate(r.pipeline, (r.wall, r.ari), xytext=(4, 4), textcoords="offset points", fontsize=7, color=INK2)
+        ax.set_xscale("log"); ax.set_xlabel("wall time, preparation included [s]"); ax.set_title(title[data])
+        ax.set_ylim(-0.03, 1.05)
+    axes[0].set_ylabel("ARI with the true partition"); axes[0].legend(fontsize=7, loc="lower right")
+    fig.tight_layout(); fig.savefig(FIG / f"{PRE}30_accuracy_time.png", dpi=150); plt.close(fig)
+
 # ------------------------------------------------------------------ 34: R and Python
 df = read("34_hd_cross_language", "main")
 if df is not None:

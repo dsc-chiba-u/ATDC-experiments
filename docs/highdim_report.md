@@ -407,3 +407,83 @@ threshold; last column: median distance to the 100th neighbour.
 Cause 6 of the directive is therefore real and decisive from about twenty
 dimensions: at any sample size that can be collected, the D-dimensional
 density of such data cannot be resolved, whatever the estimator.
+
+## 10. Relation to prior work and software
+
+Sources, with what was verified, are in `highdim_literature.md`. Nothing in
+this study is a new method.
+
+| Finding or technique | Already known as |
+|---|---|
+| The tree needs a number of rows that grows exponentially with the dimension of the support (section 4) | Chaudhuri, Dasgupta, Kpotufe & von Luxburg 2014 (upper and lower bound of order (2/σ)^d); Wang, Lu & Rinaldo 2019 |
+| The ambient dimension is irrelevant, the intrinsic one counts (sheet without noise) | Balakrishnan et al. 2013, "Cluster trees on manifolds" |
+| Noise off the sheet brings the ambient dimension back | The same paper proves recovery only for bounded noise of size about ρε/(24 d) and leaves general additive noise open; Genovese et al. 2012 give a logarithmic rate for manifold estimation under Gaussian noise |
+| Density-peak methods stop at an intrinsic dimension of 10–20 | stated by the authors of PAk / DPA (d'Errico et al. 2021) |
+| Distances concentrate, hubs appear | Beyer et al. 1999; Radovanović et al. 2010 |
+| Mutual kNN, shared neighbours, local scaling | Brito et al. 1997, Maier et al. 2009; Jarvis & Patrick 1973, Ertöz et al. 2003 (`dbscan::sNNclust`); Zelnik-Manor & Perona 2004, Schnitzer et al. 2012. No study was found that shows them to help a density tree; here they do not. |
+| Distance to measure; point-adaptive density with intrinsic dimension | Chazal et al. 2011 (GUDHI's default); PAk and k*NN in DADApy |
+| Leading principal components need not carry the clusters; standardising and whitening can hide them | Chang 1983; Yeung & Ruzzo 2001; the scikit-learn documentation on whitening |
+| Least-Gaussian directions for cluster structure | projection pursuit (Friedman & Tukey 1974), kurtosis directions (Peña & Prieto 2001), invariant coordinate selection (Tyler et al. 2009; R `ICS`, `ICSClust`) |
+| A threshold calibrated on a reference distribution | gap statistic (Tibshirani, Walther & Hastie 2001), SigClust's Gaussian null (Liu et al. 2008), confidence sets for persistence diagrams (Fasy et al. 2014), AuToMATo's bootstrap |
+| Denoising a noisy sample of a manifold before clustering; neighbour averaging | Hein & Maier 2006; MAGIC (van Dijk et al. 2018); blurring mean shift (Fukunaga & Hostetler 1975) |
+| UMAP before density clustering, and its caveats | UMAP documentation ("does not completely preserve density", "false tears"); BERTopic's default pipeline; densMAP; Herrmann et al. (in favour); Chari & Pachter 2023 (against) |
+| PCA on 10–50 components, then a neighbour graph and Leiden, for expression data | Luecken & Theis 2019 and the single-cell best-practice guides |
+
+What the study adds is a measurement of each of these on data with a known
+tree, in one setting and against oracle references: which ingredient costs
+how much, and where each remedy stops.
+
+## 5. Local geometry before the tree (`31_hd_local.py`)
+
+Run because sections 1–2 leave one case open: structure on a curved sheet
+with noise around it, which no linear map can flatten. Two existing ideas,
+each followed by the unchanged estimator (seeds 1200–1209):
+
+* **local PCA projection** — every row is projected onto the q-dimensional
+  affine space spanned by the leading principal directions of its 100
+  nearest neighbours (a plain relative of manifold denoising);
+* **kNN mean** — every row is replaced by the mean of its 15 nearest
+  neighbours (one step of a blurring mean shift).
+
+ARI at the noise floor (`H_31_by_dataset.csv`):
+
+| Data | D | observed | local PCA, q = 2: 1 / 2 / 3 passes | q = 5, 2 passes | kNN mean, 1 / 2 passes | signal coordinates |
+|---|---|---|---|---|---|---|
+| sheet, noise 0.3 | 20 | 0.76 | 0.55 / **0.98** / 0.98 | 0.94 | 0.60 / 0.64 | 0.98 |
+| sheet, noise 0.3 | 100 | 0.62 | 0.45 / **0.97** / 0.98 | 0.91 | 0.54 / 0.60 | 0.98 |
+| sheet, noise 1.0 | 20 | 0.47 | 0.66 / **0.86** / 0.69 | 0.86 | 0.65 / 0.78 | 0.98 |
+| tight sheet, noise 0.1 | 20 | 0.66 | 0.98 / **0.98** / 0.98 | 0.97 | 0.87 / 0.88 | 0.98 |
+| tight sheet, noise 0.3 | 20 | 0.73 | 0.54 / **0.96** / 0.97 | 0.92 | 0.60 / 0.62 | 0.98 |
+| tight sheet, noise 0.3 | 100 | 0.45 | 0.48 / **0.93** / 0.94 | 0.86 | 0.50 / 0.60 | 0.98 |
+| kind I, 3 clusters | 20 / 50 | 0.74 / 0.33 | 2 passes: 0.89 / 0.66 | 0.97 / 0.86 | 2 passes: 0.77 / 0.77 | 0.99 |
+| kind I, shallow hierarchy | 20 / 50 | 0.42 / 0.32 | 2 passes: 0.88 / 0.79 | 0.89 / 0.78 | 2 passes: 0.83 / 0.79 | 0.97 |
+| kind I, two moons | 20 / 50 | 0.24 / 0.25 | 2 passes: 0.27 / 0.18 | 0.26 / 0.14 | 2 passes: 0.20 / 0.20 | 0.97 |
+| five unequal Gaussians | 20 | 0.74 | 2 passes: 0.97 | 0.99 | 0.84 / 0.88 | – |
+| 5-cube, 32 clusters | 5 | 0.93 | 2 passes: 0.95 | 0.93 | 0.96 / 0.97 | – |
+
+* Two passes of the local projection bring the sheet with moderate noise to
+  the accuracy of the signal coordinates, in 20 and in 100 ambient
+  dimensions, also when the sheet is rolled twice as tightly: the number of
+  clusters is exactly right in 96 % of the sheet runs (observed data: 2 %).
+* It is not a general repair. One pass is not enough at the default
+  threshold; a third pass makes the noisier sheet worse (0.86 → 0.69); thin
+  curved clusters with noise (the moons) are not recovered at all; where a
+  linear reduction applies (kind I), it does better (0.99, section 2).
+* It changes the object. The projection moves rows towards their
+  neighbours' flat, which sharpens the density: the saddle depths come out
+  0.1 (q = 2) to 1.2 (q = 5) log units too deep on the sheets and 0.6 too
+  deep for kind I. The partition is that of the data; the prominences are
+  not.
+* It is not a subsample operation: it needs the 100 nearest neighbours and
+  one small eigenproblem for **every** row and pass. The local dimension is
+  an input (a wrong q = 5 costs 0.04–0.07 on the sheets).
+* The kNN mean gains little at the default threshold and reaches the same
+  level only at the best threshold in hindsight (0.94–0.98 on the sheets):
+  it removes less of the normal noise per pass and leaves the spurious
+  peaks.
+
+Of the list in the directive (local intrinsic dimension, local PCA, local
+metric, local scaling, adaptive neighbourhood size, graph reliability), the
+entries that concern the density or the graph were tested in section 1 and
+did not help; the local projection of the data is the one that does, for
+the one kind of data it is made for.
