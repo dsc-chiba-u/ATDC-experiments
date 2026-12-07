@@ -70,3 +70,119 @@ recommended from them.
 
 **Machine.** Xeon Gold 6226R, 16 cores. Accuracy runs in parallel, one thread
 per process; cost runs alone, one process per run.
+
+## 1. What fails first (`26_hd_decompose.py`, `26b_hd_pak.py`)
+
+One vertex draw per data set; the tree is rebuilt with one ingredient
+replaced at a time. Kind I, noise at the cluster scale, mean of the four
+structures, seeds 1200–1209. ARI with the true partition.
+
+| D | estimator (noise floor) | + best threshold | + exact density | + values of the signal density | + graph in the signal coordinates |
+|---|---|---|---|---|---|
+| 2 | 0.98 | 0.99 | 0.99 | 0.99 | 0.99 |
+| 5 | 0.88 | 0.96 | 0.97 | 0.97 | 0.99 |
+| 10 | 0.71 | 0.90 | 0.93 | 0.93 | 0.99 |
+| 20 | 0.53 | 0.75 | 0.77 | 0.81 | 0.99 |
+| 50 | 0.32 | 0.44 | 0.49 | 0.43 | 0.99 |
+| 100 | 0.23 | 0.33 | 0.33 | 0.10 | 0.99 |
+
+Columns 3–5 are at the best threshold in hindsight. The unchanged estimator
+on the two signal coordinates gives 0.98 at every D
+(`H_26_ladder.csv`; per structure in the figure).
+
+![decomposition](../results/figures/H_26_decompose.png)
+
+**The six candidate causes, in the order of the directive.**
+
+1. *The distance.* Yes, and it is the root. Median distance to a random row
+   over the distance to the 100th neighbour falls from 18 (D = 2) to 2.7
+   (10), 1.9 (20), 1.4 (50), 1.3 (100). Of the ten nearest vertices in the
+   signal coordinates, 12 % are among the ten nearest in the observed space at
+   D = 5 and 3 % at D = 20. The share of graph edges that join two true
+   clusters grows from 0.7 % to 5 % (D = 20) and 16 % (D = 100).
+2. *The density estimate.* No. The kNN estimate ranks the vertices almost
+   exactly as the true D-dimensional density does (rank correlation 0.97–0.99
+   at every D), and giving the vertices the exact density changes the ARI by
+   at most 0.05 in the table (0.09 for the shallow saddles at D = 10). What is wrong is the target: the true D-dimensional
+   log-density at the data points is dominated by the noise coordinates —
+   its rank correlation with the density of the signal coordinates is 0.56 at
+   D = 5, 0.26 at D = 20 and 0.12 at D = 100.
+3. *The graph.* Yes, as a consequence of 1; no variant repairs it. With ideal
+   vertex values (the signal density itself) on the observed-space graph, the
+   saddle between the three clusters keeps 1.87 of its true depth of 2.39 at
+   D = 5, 1.16 at D = 10, 0.55 at D = 20 and 0.14 at D = 50: edges jump over
+   the valleys.
+4. *The threshold.* Yes, and it is the first thing to fail (D ≈ 10). Peaks
+   that exist only because a D-dimensional density is sampled at n points
+   reach a prominence of 0.5 at D = 10, 1.2 at D = 20, 2.1 at D = 50 and 3.7
+   at D = 100 **with the exact density** (lower panels), against a noise floor
+   of 0.5 that accounts for the variance of the estimate only. A threshold
+   chosen in hindsight recovers 0.71 → 0.90 at D = 10 and 0.53 → 0.75 at
+   D = 20, and little beyond.
+5. *The subsample.* No. With all 20 000 rows as vertices the ARI at the noise
+   floor is 0.51 at D = 20 (4 000 vertices: 0.53) and the number of clusters
+   found rises from 7.4 to 11.1; at the best threshold all rows give 0.82
+   against 0.75.
+6. *The sample size.* Yes, in the sense of section 4: the spurious
+   prominence of point 4 is a property of n points in D dimensions and
+   crosses the true prominence between D = 20 and 50 for clear clusters
+   (2.4) and between D = 10 and 20 for shallow ones (0.9).
+
+So: first the threshold (from D ≈ 10), then the graph (from D ≈ 20), both
+because the D-dimensional density is the wrong object to estimate when most
+coordinates carry no structure. Neither the estimator of that density nor
+the subsample is at fault.
+
+**Vertex values and graph must come from the same space.** Estimated or exact
+D-dimensional values on the graph of the signal coordinates give 217–262
+clusters at D = 20: neighbours in the signal coordinates have unrelated noise
+coordinates, and with them unrelated densities. Attaching the rows to their
+vertices in the signal coordinates instead of the observed space changes
+nothing (0.76 against 0.74 for three clusters at D = 20).
+
+**Graph variants** (C1; estimated values; `H_26_graphs_type1.csv`).
+
+| Graph on the observed space | D = 10 | D = 20 | D = 50 | D = 100 | note |
+|---|---|---|---|---|---|
+| 10-NN (the estimator) | 0.71 / 0.90 | 0.53 / 0.75 | 0.32 / 0.44 | 0.23 / 0.33 | |
+| 20-NN | 0.74 / 0.92 | 0.62 / 0.79 | 0.34 / 0.44 | 0.23 / 0.31 | fewer spurious peaks |
+| 40-NN | 0.73 / 0.91 | 0.64 / 0.77 | 0.31 / 0.41 | 0.24 / 0.29 | |
+| mutual 10-NN | 0.62 / 0.85 | 0.38 / 0.67 | 0.20 / 0.37 | 0.14 / 0.28 | 382 components at D = 20 |
+| mutual 40-NN | 0.74 / 0.91 | 0.64 / 0.78 | 0.30 / 0.42 | 0.23 / 0.30 | 35 components at D = 20 |
+| shared neighbours (50 → 10) | 0.54 / 0.89 | 0.26 / 0.79 | 0.21 / 0.58 | 0.18 / 0.44 | |
+| local scaling (30 → 10) | 0.65 / 0.88 | 0.33 / 0.70 | 0.19 / 0.40 | 0.12 / 0.29 | |
+| 10-NN with midpoint check | 0.71 / 0.90 | 0.54 / 0.76 | 0.32 / 0.44 | 0.23 / 0.33 | binds on 9 % of the edges at D = 2, none from D = 10 |
+
+ARI at the noise floor / at the best threshold. The mutual graph falls apart
+(every component is a cluster at any threshold). Shared neighbours cut the
+share of cross-cluster edges from 10 % to 5 % at D = 50 and are the only
+variant ahead at the best threshold there (0.58 against 0.44), far from 0.99
+and behind at the default threshold. The midpoint check of Phase A cannot
+bind: the midpoint of two points on a shell lies inside the shell, where the
+estimated density is higher than at both ends.
+
+**Density variants** (C2; 10-NN graph; `H_26_densities_type1.csv`). kNN with
+K = 20 … 400, distance to measure, mean log distance and a Gaussian kernel
+all give 0.73–0.78 at the best threshold at D = 20 and 0.43–0.46 at D = 50.
+At the noise floor small K looks better (0.62 at K = 20 against 0.44 at
+K = 400, D = 20) only because its floor is higher (1.12 against 0.25). A
+dimension estimated per point makes values that cannot be compared: 48
+clusters instead of 3.5 in two dimensions; averaged over the graph
+neighbours it is level with the reference and never ahead by more than 0.06.
+DADApy's PAk and k*NN densities: see the end of this section.
+
+**The other two kinds.**
+
+* *Curved sheet (II).* Without noise the estimator is exact at ambient
+  dimension 4, 20 and 100 (0.97–0.99): the ambient dimension is irrelevant,
+  the intrinsic one counts (`dim = "auto"` returns 2.0). Noise normal to the
+  sheet at 0.3 cluster scales brings it to 0.75–0.78 at D = 20 and 0.59–0.65
+  at D = 100, where the best threshold still reaches 0.87–0.97 and 0.72–0.96;
+  at 1.0 cluster scales it behaves like kind I (0.36–0.58 and 0.08).
+* *Structure in every coordinate (III).* Five clusters of unequal scale:
+  0.99, 0.97, 0.74, 0.32 at D = 5, 10, 20, 50, and the exact density does no
+  better (0.99, 0.98, 0.87, 0.37 at the best threshold). The 128 clusters of
+  the 7-cube (156 rows each) are a different failure: 0.25 with the estimate,
+  0.81 with the exact density — the bandwidth (K = 100 of 156 rows) and the
+  31 vertices per cluster, the resolution limits of Phase A section 1.1, not
+  the dimension.

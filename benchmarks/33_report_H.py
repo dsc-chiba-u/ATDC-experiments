@@ -130,6 +130,14 @@ if df is not None:
     fig.suptitle("What each replacement recovers (top) and why a threshold stops working (bottom)", x=0.01, ha="left")
     fig.tight_layout(); fig.savefig(FIG / f"{PRE}26_decompose.png", dpi=150); plt.close(fig)
 
+# ------------------------------------------------------------------ 26b: densities of an existing package
+df = read("26b_hd_pak")
+if df is not None:
+    cols = ["n_est", "ari", "best_ari", "separable", "prom_true_min", "prom_spur_max", "rho_full", "rho_core", "id_2nn",
+            "kstar_median", "t_dadapy"]
+    out(df.groupby(["kind", "dataset", "D", "values"], sort=False)[cols].mean(), "26b_dadapy_by_dataset")
+    out(df[df.kind == "I"].groupby(["D", "values"], sort=False)[cols].mean(), "26b_dadapy_type1")
+
 # ------------------------------------------------------------------ 25: representations
 df = read("25_hd_subspace")
 if df is not None:
