@@ -1,0 +1,42 @@
+group,rep,atdc,atdc_ref,full,hdbscan,kmeans,leiden,tomato
+full-dimensional,ica,0.55,0.75,0.5,0.3,1.0,1.0,0.5
+full-dimensional,lpca,0.7,0.9,0.55,0.0,1.0,0.5,0.0
+full-dimensional,pca,1.0,1.0,1.0,0.25,1.0,0.5,1.0
+full-dimensional,raw,0.5,0.75,0.5,0.35,1.0,1.0,0.5
+full-dimensional,umap,0.7,0.7,0.8,0.85,1.0,0.5,0.2
+noise 1x,ica,0.9667,0.9667,0.9583,0.1,1.0,0.0,0.875
+noise 1x,lpca,0.25,0.5333,0.15,0.2333,1.0,0.0,0.0
+noise 1x,pca,1.0,1.0,0.975,0.0417,1.0,0.0,0.8917
+noise 1x,raw,0.2083,0.3583,0.1917,0.325,1.0,0.6583,0.1417
+noise 1x,umap,0.4417,0.4583,0.4583,0.7417,1.0,0.0,0.225
+noise 1x,oracle,0.975,0.975,,,,,
+correlated noise,ica,0.95,0.95,0.95,0.0,1.0,0.0,1.0
+correlated noise,lpca,0.5,0.5,0.5,0.1,1.0,0.0,0.0
+correlated noise,pca,0.5,0.5,0.5,0.1,1.0,0.0,0.5
+correlated noise,raw,0.05,0.15,0.05,0.1,1.0,0.0,0.0
+correlated noise,umap,0.0,0.0,0.0,0.5,1.0,0.0,0.0
+correlated noise,oracle,1.0,1.0,,,,,
+noise 4x,ica,1.0,1.0,1.0,0.05,1.0,0.0,1.0
+noise 4x,lpca,0.0,0.0,0.15,0.0,1.0,0.0,0.0
+noise 4x,pca,0.3,0.1,0.25,0.1,1.0,0.0,0.0
+noise 4x,raw,0.35,0.0,0.35,0.1,1.0,0.1,0.05
+noise 4x,umap,0.0,0.0,0.0,0.1,1.0,0.0,0.25
+noise 4x,oracle,1.0,1.0,,,,,
+one Gaussian,ica,0.1,0.9,0.0,0.0,1.0,0.0,0.0
+one Gaussian,lpca,0.3,0.8,0.1,0.0,1.0,0.0,0.0
+one Gaussian,pca,0.1,0.8,0.0,0.0,1.0,0.0,0.0
+one Gaussian,raw,0.1,0.9,0.0,0.0,1.0,0.0,0.0
+one Gaussian,umap,0.3,0.3,0.2,0.0,1.0,0.0,0.0
+one Gaussian,oracle,1.0,1.0,,,,,
+sheet,ica,0.6167,0.6167,0.6,0.15,1.0,0.0,0.75
+sheet,lpca,0.9333,1.0,0.8,0.1333,1.0,0.0,0.0
+sheet,pca,0.9167,0.9167,0.9333,0.05,1.0,0.0,0.9167
+sheet,raw,0.0833,0.3833,0.0167,0.15,1.0,0.6,0.0
+sheet,umap,0.35,0.3667,0.3167,0.4333,1.0,0.0,0.1667
+sheet,oracle,1.0,1.0,,,,,
+tight sheet,ica,1.0,1.0,0.95,0.1,1.0,0.0,0.9
+tight sheet,lpca,0.95,0.95,0.9,0.05,1.0,0.0,0.0
+tight sheet,pca,0.85,0.85,1.0,0.15,1.0,0.0,0.75
+tight sheet,raw,0.0,0.7,0.0,0.3,1.0,0.0,0.0
+tight sheet,umap,0.1,0.1,0.0,0.5,1.0,0.0,0.0
+tight sheet,oracle,1.0,1.0,,,,,

@@ -169,7 +169,15 @@ K = 400, D = 20) only because its floor is higher (1.12 against 0.25). A
 dimension estimated per point makes values that cannot be compared: 48
 clusters instead of 3.5 in two dimensions; averaged over the graph
 neighbours it is level with the reference and never ahead by more than 0.06.
-DADApy's PAk and k*NN densities: see the end of this section.
+The densities of an existing package built for this purpose — DADApy's PAk
+(point-adaptive neighbourhood size, intrinsic dimension by TWO-NN) and its
+k*NN variant, on the same graph and vertices (`26b_hd_pak.py`; three clusters
+and the hierarchy, five seeds) — give 0.78 / 0.68 / 0.39 and 0.84 / 0.70 / 0.43
+at the best threshold at D = 10 / 20 / 50, against 0.83 / 0.70 / 0.40 for the
+kNN estimate and 0.87 / 0.73 / 0.46 for the exact density. They choose small
+neighbourhoods in high dimension (median 14, 8 and 6 neighbours) and follow
+the true density less closely (rank correlation 0.85–0.92 for PAk against
+0.99).
 
 **The other two kinds.**
 
@@ -757,3 +765,111 @@ Phase A (purpose, repository, name, licence):
    the default partition otherwise contains false clusters).
 6. Confirm that no further remedies for high dimension are pursued.
 7. Whether the expression-data example goes into the paper.
+
+## 8. Next to existing tools (`32_hd_compare.py`)
+
+Same data, seeds 1200–1209 (not used for any choice), every method through
+its own package on every representation. Truth: the basins of the true
+density — the target of the tree methods, not of k-means or Leiden. The
+subsample tree is run at fixed settings; for HDBSCAN and Leiden the package
+defaults are given and, after the slash, the member of a small grid that is
+closest to the truth (hindsight, in their favour). k-means is given the true
+number of clusters. "PCA" is the rule of section 2.
+
+**Kind I, noise at the cluster scale** (12 data sets: four structures,
+D = 10, 20, 50), mean ARI:
+
+| Input | subsample tree | same, reference floor | tree, all rows | GUDHI ToMATo | HDBSCAN | k-means (true k) | Leiden |
+|---|---|---|---|---|---|---|---|
+| observed data | 0.52 | 0.54 | 0.52 | 0.45 | 0.04 / 0.05 | 0.79 | 0.76 / 0.93 |
+| PCA rule | **0.99** | 0.99 | 0.98 | 0.96 | 0.23 / 0.79 | 0.79 | 0.12 / 0.55 |
+| least-Gaussian rule | 0.96 | 0.96 | 0.96 | 0.95 | 0.16 / 0.76 | 0.72 | 0.13 / 0.52 |
+| local PCA projection | 0.69 | 0.81 | 0.68 | 0.21 | 0.18 / 0.51 | 0.78 | 0.50 / 0.78 |
+| UMAP, 5-d | 0.71 | 0.71 | 0.72 | 0.56 | 0.83 / 0.88 | 0.97 | 0.26 / 0.78 |
+
+![comparison](../results/figures/H_32_compare.png)
+
+* **The failure on the observed data is not the subsample tree's.** The same
+  estimator on all rows (0.52), ToMATo (0.45) and HDBSCAN (0.04, and 0.05 at
+  its best setting) fail with it. Whatever estimates a density in the
+  observed space fails; section 1 says why.
+* **Methods that do not estimate a density are less affected.** k-means
+  with the true k (0.79: 0.94–1.00 on the three convex structures, 0.25 on
+  the moons) and Leiden on the 15-NN graph (0.76; 0.93 at its best
+  resolution) work on the observed data. The neighbour graph still knows
+  which cluster a point belongs to (5 % of its edges cross clusters at
+  D = 20) long after it has stopped resolving density levels. A user who
+  needs only a partition of such data, and knows k or accepts a resolution
+  parameter, does not need the tree.
+* **After the reduction the tree is the most accurate method in the table**,
+  with fixed settings: 0.99, exactly the right number of clusters in every
+  run, level with the same estimator on all rows and with ToMATo (0.96; it
+  over-counts the moons). HDBSCAN reaches 0.79 at its best setting and 0.23
+  at its defaults; k-means with the true k stays at 0.79 because of the
+  moons; Leiden at resolution 1 over-partitions two-dimensional data (0.12).
+* **UMAP as the reduction** gives 0.83 with HDBSCAN at its defaults and 0.97
+  with k-means when the true k is supplied — good partitions without any
+  rule about dimensions. With the tree it gives 0.71: the embedding's own
+  density blobs exceed the noise floor (the moons: 0.13–0.16), and HDBSCAN
+  on the same embedding merges the shallow hierarchy (0.38–0.39 on the three
+  hierarchy sets). No combination with UMAP returns a tree of the data.
+* ToMATo with GUDHI's default density takes the ambient dimension as the
+  unit of its prominences; on the locally projected data (ambient 20–50,
+  intrinsic about 5) the same threshold gives 0.21. The tree itself is the
+  same as ours (column "all rows").
+
+**The other data** (mean ARI, default settings; best representation of each
+method in bold where it matters):
+
+| Data | Input | subsample tree | ToMATo | HDBSCAN, default / best | k-means (true k) | Leiden, default / best |
+|---|---|---|---|---|---|---|
+| noise 4 × louder (2 sets) | observed | 0.02 | 0.04 | 0.00 / 0.00 | 0.11 | 0.17 / 0.18 |
+| | PCA rule | 0.24 | 0.20 | 0.00 / 0.21 | 0.29 | 0.03 / 0.08 |
+| | least-Gaussian rule | **0.95** | 0.96 | 0.21 / 0.64 | 0.76 | 0.14 / 0.53 |
+| | UMAP | 0.17 | 0.13 | 0.19 / 0.19 | 0.15 | 0.05 / 0.19 |
+| correlated noise (2 sets) | observed | 0.36 | 0.28 | 0.01 / 0.01 | 0.13 | 0.38 / 0.68 |
+| | PCA rule | 0.67 | 0.69 | 0.11 / 0.20 | 0.13 | 0.30 / 0.72 |
+| | least-Gaussian rule | **0.94** | 0.96 | 0.18 / 0.62 | 0.76 | 0.16 / 0.57 |
+| | UMAP | 0.36 | 0.17 | 0.68 / 0.68 | 0.62 | 0.15 / 0.63 |
+| sheet with noise (5 sets) | observed | 0.62 | 0.38 | 0.09 / 0.11 | **0.97** | 0.83 / 0.96 |
+| | PCA rule | 0.93 | 0.95 | 0.32 / 0.55 | 0.97 | 0.35 / 0.84 |
+| | local projection | 0.94 | 0.15 | 0.17 / 0.41 | 0.96 | 0.36 / 0.86 |
+| | UMAP | 0.78 | 0.49 | 0.68 / 0.76 | 0.96 | 0.24 / 0.86 |
+| tight sheet with noise (2 sets) | observed | 0.73 | 0.46 | 0.07 / 0.09 | 0.91 | 0.63 / 0.97 |
+| | PCA rule | 0.94 | 0.96 | 0.20 / 0.29 | 0.91 | 0.47 / 0.96 |
+| | local projection | 0.96 | 0.09 | 0.14 / 0.23 | 0.94 | 0.22 / 0.91 |
+| | UMAP | 0.75 | 0.27 | 0.70 / 0.77 | 0.97 | 0.16 / 0.74 |
+| structure in every coordinate (2 sets) | observed | 0.83 | 0.79 | 0.12 / 0.14 | 0.98 | 0.98 / 0.98 |
+| | PCA rule | 0.96 | 0.98 | 0.39 / 0.45 | 0.98 | 0.74 / 0.98 |
+| | UMAP | 0.98 | 0.88 | 0.98 / 0.98 | 0.98 | 0.73 / 0.98 |
+
+* When the noise is louder than the signal, or correlated, every method
+  fails on the observed data and after PCA or UMAP, k-means with the true k
+  included (0.11–0.29, 0.13). Only the least-Gaussian directions recover the
+  structure, for every method that is then applied to them.
+* On the sheets the structures are compact along the sheet, and k-means
+  with the true k (0.91–0.97) and Leiden at its best resolution (0.96–0.97)
+  are right on the observed data; the tree needs the reduction to reach
+  0.93–0.96.
+* HDBSCAN at its defaults is poor everywhere except on UMAP embeddings; its
+  best grid member is used in the comparison, and it is still behind the
+  tree after the reduction in every row but the last.
+
+**One Gaussian in 20 dimensions** (how often is one cluster reported?):
+subsample tree at the noise floor 1 of 10, at the reference floor 9 of 10;
+tree on all rows 0; ToMATo 0; HDBSCAN at its defaults 0 (2.4 clusters on
+the observed data, about 250 after any reduction; 5–10 of 10 at its best
+setting, which allows a single cluster); Leiden 0 (it always partitions:
+8.5 communities). After the PCA rule the answers are nearly the same (the
+reference floor: 8 of 10); the rule
+itself reduces a pure Gaussian to one component in 2 of 10 runs, because
+the largest eigenvalue of pure noise can exceed the edge by chance —
+harmless there, and a reason to give the edge a margin in a package.
+
+**What this means for differentiation.** The reduction is what repairs the
+data, and it repairs them for ToMATo as well; it is a preparation any user
+of any density tree can apply. What a package can add is the part that is
+not in the other tools: the dimension estimate that says when the
+preparation is needed, the spectrum check that says whether it can work,
+and a threshold that does not report clusters in a single Gaussian — in R
+and Python alike.
