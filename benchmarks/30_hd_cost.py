@@ -15,8 +15,9 @@ Reference methods, each through its own package on the same input, raw and
 after ``pca``: GUDHI ToMATo (all points), HDBSCAN (min_cluster_size n/100,
 min_samples 10), k-means (number of annotated or true classes), Leiden (15-NN).
 
-Columns: t_rep (preparation), t_tree (the estimator incl. labels), t_ref,
-wall (everything), cpu, rss_peak_mb, load_before.
+Columns: t_rep (preparation), t_estimator (the estimator incl. labels) and its stages
+t_index_full, t_query, t_graph, t_tree, t_label, t_ref (reference fits), wall (everything),
+cpu, rss_peak_mb, load_before.
 
 usage: 30_hd_cost.py [--tag main] [--seeds 3]          # driver
        30_hd_cost.py --worker pipeline data n seed
@@ -83,7 +84,7 @@ def worker(pipe, data, n, seed):
         t = SubsampleTree(R, m=M, K=K, seed=seed, dim="auto", backend=be)
         est = t.estimate(noise_floor(K))
         t2 = time.perf_counter()
-        out.update(t_tree=t2 - t1, n_est=len(est.peak_idx), **{"t_" + k: v for k, v in est.times.items()})
+        out.update(t_estimator=t2 - t1, n_est=len(est.peak_idx), **{"t_" + k: v for k, v in est.times.items()})
         if "ref" in parts[1:]:
             def fit_fn(X0, b):
                 return SubsampleTree(X0, m=M, K=K, seed=[seed, 100 + b], dim=t.d_hat, backend=be).tree.persistence

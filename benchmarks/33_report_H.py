@@ -411,7 +411,8 @@ if df is not None:
 # ------------------------------------------------------------------ 30: cost
 df = read("30_hd_cost", "main")
 if df is not None:
-    cols = [c for c in ["q", "t_rep", "t_tree", "t_ref", "wall", "cpu", "rss_peak_mb", "n_est", "load_before"] if c in df.columns]
+    cols = [c for c in ["q", "t_rep", "t_estimator", "t_index_full", "t_query", "t_graph", "t_tree", "t_label", "t_ref",
+                          "wall", "cpu", "rss_peak_mb", "n_est", "load_before"] if c in df.columns]
     g = df.groupby(["data", "n", "d", "pipeline"], sort=False)[cols].mean()
     g["runs"] = df.groupby(["data", "n", "d", "pipeline"], sort=False).size()
     out(g, "30_cost")
