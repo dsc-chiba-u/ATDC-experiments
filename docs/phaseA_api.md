@@ -237,3 +237,46 @@ implementation.
 `conformance.yml` installs both packages, runs both test suites against the
 same files and additionally runs each example of `examples/` in both languages
 and compares the exported CSV files.
+
+## 6. Additions proposed by the high-dimension study — not yet accepted
+
+API shapes for the three items of `phaseA_spec_draft.md`, section 17
+(findings: `highdim_report.md`). Written out so that the decision is about
+something concrete; nothing here is part of the proposal above until decided.
+
+```python
+from atdc import ATDC, reduce
+
+model = ATDC(random_state=0).fit(X)
+model.dim_                                   # intrinsic dimension estimate (already there); summary() comments on it
+model.reference_floor(n_samples=10)          # float: largest prominence on Gaussian reference samples (10 more fits)
+model.get_labels(threshold="reference")      # partition at max(noise floor, reference floor)
+
+red = reduce(X)                              # principal components above the noise bulk; never applied inside fit
+red.n_components_, red.eigenvalues_, red.reduced_      # reduced_ is False when there is no bulk to cut
+red.plot()                                   # eigenvalues with the edge of the bulk
+model2 = ATDC(random_state=0).fit(red.scores_)
+```
+
+```r
+fit <- atdc(x)
+summary(fit)                                 # prints the intrinsic dimension, with a note above 5 and a warning above 10
+reference_floor(fit, B = 10)                 # 10 more fits; uses R's generator (set.seed)
+clusters(fit, threshold = "reference")
+
+red <- atdc_reduce(x)                        # class "atdc_reduction": scores, eigenvalues, n.components, reduced
+plot(red)
+fit2 <- atdc(red$scores)
+```
+
+| Task | Python | R |
+|---|---|---|
+| reference floor | `model.reference_floor()` | `reference_floor(fit)` |
+| partition at the reference floor | `model.get_labels(threshold="reference")` | `clusters(fit, threshold = "reference")` |
+| reduce, then fit | `ATDC().fit(reduce(X).scores_)` | `atdc(atdc_reduce(x)$scores)` |
+| same reference samples in both (conformance) | `model.reference_floor(samples=list_of_arrays)` | `reference_floor(fit, samples = list_of_matrices)` |
+
+The reduction is a function of its own on purpose: a fit that silently
+changed its input would report a tree of something the user did not pass.
+The scores of the two languages can differ in the sign of a column; the
+tree does not depend on it (measured: identical labels).
