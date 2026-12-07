@@ -15,6 +15,19 @@ ten dimensions or fewer; **not as a validator of k-means analyses**. The
 decision is pending with the maintainers. No package exists yet; when built, the packages will live in their own
 repository and this one remains the research record.
 
+**High-dimension study (December 2026).** A follow-up asked why the tree
+fails in high dimension and whether existing techniques repair it
+([`docs/highdim_report.md`](docs/highdim_report.md)). The density estimate
+and the subsample are not at fault; the threshold fails first, then the
+neighbour graph, because a density in many irrelevant coordinates is the
+wrong object at any attainable sample size. Where the structure lies in a
+few directions that stand above a bulk of noise, principal components bring
+the tree back to its low-dimensional accuracy; where the structure itself
+has an intrinsic dimension of about twenty (text embeddings) nothing does.
+Recommendation: the plan stands, with three additions to the specification
+(a reference floor for the threshold, a statement about the dimension, a
+reduction helper) and no new algorithm.
+
 ## Question
 
 > Accurate recovery of density cluster hierarchies may not require uniformly
@@ -101,13 +114,57 @@ by nearest vertex.
   graph, peaks and labels) at 1.0–1.3 times the Python time in 2-D and two to
   three times from ten dimensions.
 
+## High-dimension study in brief
+
+Data with known signal coordinates (2-D structure plus noise coordinates; the
+same structure on a rolled-up sheet; structure in every coordinate), oracle
+references, development seeds 1100–1104 and report seeds 1200–1209.
+
+* **What fails first.** With noise coordinates at the cluster scale the ARI
+  at the default threshold is 0.71 / 0.53 / 0.32 at D = 10 / 20 / 50. The best
+  threshold in hindsight gives 0.90 / 0.75 / 0.44, the exact D-dimensional
+  density on top of that 0.93 / 0.77 / 0.49, and the estimator on the two
+  signal coordinates 0.98 at every D. The kNN estimate ranks the vertices as
+  the true density does (0.98); that density is dominated by the noise
+  coordinates (rank correlation with the signal density 0.26 at D = 20).
+* **No graph or density variant helps** (mutual kNN, shared neighbours, local
+  scaling, midpoint check; K = 20–400, distance to measure, kernel, per-point
+  dimension, PAk), nor do more vertices.
+* **The default threshold is not calibrated above ten dimensions**: one
+  20-dimensional Gaussian is split in nine cases of ten. A reference floor
+  (largest prominence on samples of one Gaussian with the covariance of the
+  data) reduces that to one in ten and gains 0.07 ARI at D = 10–20; it does
+  not restore resolution.
+* **More rows** help slowly at D = 10 (0.68 → 0.87 for 64 times the data)
+  and not at D = 20 or 50: the neighbourhood radius shrinks like n^(−1/D).
+* **Principal components above the noise bulk** give 0.98–0.99 at every
+  dimension up to 100 when the signal has the larger variance — the tree of
+  the signal coordinates, not only a partition. Keeping too many components
+  (10: 0.70), whitening or standardising (0.04 at D = 20) undo it. When the
+  noise is louder than the signal PCA fails (0.24) and least-Gaussian
+  directions (FastICA) still find the structure (0.88–0.96).
+* **Curved sheet.** Exact without noise at any ambient dimension; with noise
+  around the sheet PCA (0.87–0.97) or a local PCA projection (0.93–0.98)
+  repair it; UMAP tears a noise-free sheet into 25 clusters.
+* **Real data.** Cells (50 principal components, a visible bulk): reduction
+  and the reference floor take the agreement with five major cell classes
+  from 0.39 to 0.76; the eleven annotated types stay at 0.24. Documents (384-d
+  embeddings, no bulk, intrinsic dimension 22): nothing linear helps; UMAP
+  gives reproducible partitions (ARI 0.38–0.41) that belong to the embedding.
+* **R and Python.** PCA, the reference floor on shared samples and the local
+  projection agree to 10⁻¹² with identical labels; FastICA agrees to a few
+  degrees; UMAP cannot be made identical.
+
 ## Documents
 
 | File | Content |
 |---|---|
+| [`docs/highdim_report.md`](docs/highdim_report.md) | High-dimension study: what fails first, what repairs it, consequences |
+| [`docs/highdim_memo_ja.md`](docs/highdim_memo_ja.md) | The same in Japanese: a self-contained summary |
+| [`docs/highdim_literature.md`](docs/highdim_literature.md) | prior work and software for the high-dimension study |
 | [`docs/phaseA_report.md`](docs/phaseA_report.md) | Phase A: measurements, judgement, decisions needed |
 | [`docs/phaseA_memo_ja.md`](docs/phaseA_memo_ja.md) | Phase A in Japanese: a self-contained summary of the report |
-| [`docs/phaseA_spec_draft.md`](docs/phaseA_spec_draft.md) | common specification for both languages, draft 0.1 |
+| [`docs/phaseA_spec_draft.md`](docs/phaseA_spec_draft.md) | common specification for both languages, draft 0.1; section 17: additions proposed by the high-dimension study |
 | [`docs/phaseA_api.md`](docs/phaseA_api.md) | architecture, R and Python APIs, conformance plan (proposal) |
 | [`docs/phaseA_software_survey.md`](docs/phaseA_software_survey.md) | existing software, literature, SoftwareX requirements |
 | [`docs/literature_review.md`](docs/literature_review.md) | competing methods, what is not new, the remaining claim |
@@ -134,6 +191,8 @@ by nearest vertex.
 | AuToMATo | Phase 1 (n = 5 000) and Phase A (n = 20 000): 16 of 18 data sets; the two ten-dimensional ones were stopped (about three hours per fit) |
 | Nested multi-level refinement, adaptive bandwidth, stratified vertex selection | **not implemented** (see design documents) |
 | Real data | Phase A: 16 public tables, 68 579 cells (PCA-50), 18 221 documents (384-d and 768-d embeddings) |
+| High-dimension study utilities (`src/atdc/highdim.py`): data with known signal coordinates, representations, graph and density variants, reference floor, local projection | study code, tested (`tests/test_highdim.py`); not package code |
+| R versions of the candidate preparations (`benchmarks/r/hd_cross_language.R`) | done; used only to measure agreement with Python |
 | R and Python packages, manuscript | **not started** — waits for the decision on the Phase A report |
 
 ## Running
@@ -197,6 +256,19 @@ $PY benchmarks/16_cost.py --tag automato --only automato --timeout 3600
 $PY benchmarks/24_automato_bootstrap.py              # one bootstrap fit of AuToMATo in 2, 5, 10 dimensions
 $PY benchmarks/finish_partial.py NAME --reason TEXT  # metadata for a run stopped by hand
 $PY benchmarks/18_report_A.py                       # results/summary/A_*, results/figures/A_*
+
+# High-dimension study (development seeds 1100-1104: --tag dev; report seeds: as below)
+$PY benchmarks/26_hd_decompose.py --tag final --seed0 1200 --seeds 10     # values, graph, labels apart (oracle references)
+$PY benchmarks/26b_hd_pak.py --tag final                                  # DADApy densities on the same graph
+$PY benchmarks/25_hd_subspace.py --tag final --seed0 1200 --seeds 10 --skip "pca3|pcaw5|pcaw20|rp5"   # representations
+$PY benchmarks/27_hd_threshold.py --tag final --seed0 1200 --seeds 10 --Ks_rules 100   # bandwidth, threshold rules
+$PY benchmarks/28_hd_embeddings.py --tag main                             # the two real data sets
+$PY benchmarks/29_hd_sample_size.py --tag main                            # n up to 320 000 (seeds 1300-1302)
+$PY benchmarks/31_hd_local.py --design final --tag final --seed0 1200 --seeds 10   # local projection, kNN mean
+$PY benchmarks/32_hd_compare.py --tag final                               # next to ToMATo, HDBSCAN, k-means, Leiden
+$PY benchmarks/34_hd_cross_language.py --tag main                         # R against Python
+$PY benchmarks/30_hd_cost.py --tag main                                   # end-to-end time and memory (run alone)
+$PY benchmarks/33_report_H.py                                             # results/summary/H_*, results/figures/H_*
 ```
 
 All methods run single-threaded. Seeds: Phase 1 reported on 0–9 with Stage B
@@ -204,7 +276,9 @@ parameters chosen on 100–104; Phase 2 developed on 200–214 and reported on
 300–309; Phase A developed on 400–404 and reported on 500–519, with 700–702
 for cost, 800 and 810 for the public tables, 811–815 for the controlled cases
 of the detectability check, 820–829 for small clusters by dimension and 900
-for the real data. `results/raw/01_ablation_v1.csv` is the first Phase-1 run, made before
+for the real data; the high-dimension study developed on 1100–1104 and reported on
+1200–1209, with 1300–1302 for the sample size, 1400–1402 for cost, 1500 for the R
+comparison and 910–912 for the real-data vertex draws. `results/raw/01_ablation_v1.csv` is the first Phase-1 run, made before
 its parameter choice. The development rounds 07 and 07b were run as four
 processes and concatenated.
 
@@ -213,12 +287,13 @@ processes and concatenated.
 ```
 src/atdc/      mergetree.py  core.py (v1)  v2.py  density.py  datasets.py  truth.py  metrics.py  baselines.py
                subsample.py  truth_gmm.py  diagnostics.py                      (Phase A)
+               highdim.py                                                      (high-dimension study)
 tests/         correctness of the tree, the estimators and the ground truth
 benchmarks/    numbered scripts; each writes results/raw/NN_*.csv
 benchmarks/r/  R prototype, Rcpp loop used for timing only, densityCut runner, checks of existing R packages
 data/          real data prepared by data_prep.py (not in git; provenance in data/*.json)
 results/raw/       one row per run
-results/summary/   tables built by 06_report.py, 11_report_v2.py, 18_report_A.py
+results/summary/   tables built by 06_report.py, 11_report_v2.py, 18_report_A.py, 33_report_H.py
 results/figures/   figures built by the same scripts
 docs/          literature review, design, evaluations, Phase A report and proposals
 ```

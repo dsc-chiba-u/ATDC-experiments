@@ -10,7 +10,10 @@ research software for SoftwareX, R and Python) measured whether the uniform
 subsample tree is a sound basis for a package. This repository stays an
 experiment repository; packages, when built, go into their own repository.
 
-Read first: `docs/phaseA_report.md` (Phase A measurements and judgement:
+Read first: `docs/highdim_report.md` (December 2026: why the tree fails in
+high dimension and what repairs it; **the plan stands, three additions to the
+specification proposed, the high-dimension line is closed**),
+`docs/phaseA_report.md` (Phase A measurements and judgement:
 **GO as a density cluster tree toolkit, not as a validator of k-means
 analyses**; decisions pending), `docs/phaseA_spec_draft.md`
 and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
@@ -88,6 +91,57 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   Phase A report and decided the repository layout, name, organisation,
   visibility and licence. Creating a GitHub repository is the user's decision.
 
+## State after the high-dimension study (December 2026)
+
+- Question of the director: which ingredient fails first in high dimension,
+  and can existing techniques repair it. Scripts `benchmarks/25`–`34`, study
+  code `src/atdc/highdim.py` (not package code), report
+  `docs/highdim_report.md`, Japanese summary `docs/highdim_memo_ja.md`.
+- Not at fault: the kNN density estimate (rank correlation with the true
+  D-dimensional density 0.98; the exact density does no better), the
+  subsample, the choice of graph or of K. Never propose another graph or
+  density estimate as a remedy: mutual kNN, shared neighbours, local scaling,
+  distance to measure, kernel, PAk and per-point dimensions were measured
+  and do not help (per-point dimensions make values incomparable).
+- At fault: first the threshold (the noise floor ignores peaks that come
+  from sampling a D-dimensional density; one 20-D Gaussian is split in 9 of
+  10 cases), then the neighbour graph (edges jump over valleys). Root: with
+  irrelevant coordinates the D-dimensional density is the wrong object, and
+  from about 20 dimensions no sample size resolves it (radius ~ n^(-1/D)).
+- Three kinds of high dimension must be kept apart in every statement:
+  (I) low-dimensional signal plus irrelevant coordinates — repaired by
+  principal components above the noise bulk when the signal has the larger
+  variance (0.98–0.99 up to D = 100; the tree, not only the partition);
+  (II) structure on a curved sheet — exact without noise at any ambient
+  dimension, repaired by PCA or a local PCA projection when there is
+  moderate noise around the sheet; (III) structure in every coordinate —
+  no repair that keeps the density.
+- Harmful and never to be recommended as a default: standardising columns,
+  whitening, keeping "enough" components (10 of them already lose the tree).
+- The reference floor (largest prominence on samples of one Gaussian with
+  the covariance of the data) removes false clusters and does not restore
+  resolution; it can remove true shallow clusters. It is the gap-statistic /
+  SigClust idea applied to prominences — not new.
+- Least-Gaussian directions (FastICA) find structure that is quieter than
+  Gaussian noise, fail on curved or noise-free data, and agree between R and
+  Python only to a few degrees. UMAP gives usable partitions for the text
+  embeddings and wrong ones for the cell data; a tree of a UMAP embedding
+  describes the embedding (a fifth of the partition changes with the seed)
+  and cannot be reproduced across the two languages. Neither belongs in a
+  conformance-tested package.
+- Real data: the cells are kind I (bulk from the 21st component; major cell
+  classes after reduction, ARI 0.76 with five classes, 0.24 with the eleven
+  annotated types); the text embeddings are kind III (154 of 384 eigenvalues
+  above the bulk, intrinsic dimension 22). Never present embeddings as a
+  success of the density tree.
+- Proposed, pending the user's decision (`docs/phaseA_spec_draft.md`,
+  section 17): reference floor, a statement about the dimension in
+  `summary`, a PCA reduction helper. No further remedies are to be explored
+  unless the user asks; there is no "v2" of this study.
+- The directive that started this study reached the session with its
+  sections 14, 15 and the first items of 16 cut off; the report covers items
+  4–10 of section 16 and infers the first three.
+
 ## Positioning (keep consistent in code comments and docs)
 
 - Peaks, prominence, union-find merging are ToMATo; peak-vs-saddle significance
@@ -114,9 +168,13 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   not seen before: Phase 1 dev 100–104 / final 0–9; Phase 2 dev 200–214 / final
   300–309; Phase A dev 400–404 / final 500–519, cost 700–702, public tables
   800 and 810, detectability controls 811–815, small clusters by dimension
-  820–829, real-data vertex draws 900. A new design needs new final seeds.
+  820–829, real-data vertex draws 900; high-dimension study dev 1100–1104 /
+  final 1200–1209, sample size 1300–1302, cost 1400–1402, R comparison 1500,
+  real-data vertex draws 910–912. A new design needs new final seeds.
   The 16 public tables were looked at while the stability rule was changed:
   they are development data for that rule.
+  The two real data sets were looked at while representations were compared
+  in the high-dimension study: development data for any recommendation.
 - Never seed a method with the plain integer that generated the data
   (`default_rng(seed)` twice gives correlated streams); use seed sequences.
 - Wall time is the criterion for cost; run timing benchmarks alone.
@@ -141,7 +199,7 @@ DADApy needs numpy < 2 and lives in `./.conda-env-dadapy` (see README). R
 `./.conda-env-r/bin` on `PATH`. Data preparation (scanpy, sentence-transformers)
 lives in `./.conda-env-data`; `data/` is not in git. Recipes are in
 `environment.yml`. All benchmarks run single-threaded; never run anything else
-while a timing benchmark (`14`, `16`) runs. The machine is shared with other
+while a timing benchmark (`14`, `16`, `30`) runs. The machine is shared with other
 sessions of the user: check `uptime` before a timing run and do not touch
 jobs that are not ours. `16_cost.py` stores the load before each run and the
 CPU seconds; rows measured under load (the `automato` tag) are upper bounds
@@ -155,10 +213,15 @@ and are reported as such.
 - `src/atdc/v2.py` — v2: uniform refinement, graph refinement, held-out test
 - `src/atdc/subsample.py` — Phase A reference estimator; `diagnostics.py` —
   default rules, stability path, stable thresholds (prototype)
+- `src/atdc/highdim.py` — high-dimension study: data with known signal
+  coordinates, representations, graph and density variants, reference floor,
+  local projection (study code); helpers in `benchmarks/hd_common.py`, which
+  must be imported before numpy (it sets the thread limits)
 - `src/atdc/truth.py`, `truth_gmm.py`, `datasets.py`, `metrics.py` — true trees
   (2-D grid; Gaussian mixtures in any dimension), exact densities, evaluation
 - `src/atdc/baselines.py` — wrappers around existing implementations
 - `benchmarks/NN_*.py` — numbered, each writes `results/raw/NN_*.csv`;
-  `06_report.py` (Phase 1), `11_report_v2.py` (Phase 2) and `18_report_A.py`
-  (Phase A, files `A_*`) build `results/summary/` and `results/figures/`
+  `06_report.py` (Phase 1), `11_report_v2.py` (Phase 2), `18_report_A.py`
+  (Phase A, files `A_*`) and `33_report_H.py` (high-dimension study, files
+  `H_*`) build `results/summary/` and `results/figures/`
 - `benchmarks/r/` — R prototype and densityCut runner (called by `14`, `15`, `16`)

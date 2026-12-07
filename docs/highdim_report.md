@@ -650,3 +650,110 @@ Marchenko–Pastur edge of the bulk, keep those components and fit again. Its
 threshold of 5 is Phase A's ("right up to d ≈ 5"), not tuned here; its two
 failure modes are the rows "noise louder than the signal" and the real text
 embeddings (154 components above the edge: there is no bulk to cut).
+
+## 6. Three kinds of "high-dimensional", and where repair is possible
+
+"High dimension" is three different situations; the estimator, and every
+remedy, behaves differently in each.
+
+| | I: low-dimensional signal + irrelevant coordinates | II: structure on a curved sheet | III: structure in every coordinate |
+|---|---|---|---|
+| The estimator on the data as given | fails from D ≈ 10 (shallow) to 20 (clear); false clusters first | exact without noise at any ambient dimension; fails like I with noise around the sheet, already at a tenth of the cluster scale when the sheet is tight | follows the intrinsic dimension: right at 5, usable at 10, wrong from 20 |
+| Is the information there? | yes: 0.98 in the signal coordinates at every D | yes: 0.98 in the sheet coordinates | no smaller space exists |
+| What repairs it | PCA above the bulk when the signal has the larger variance (0.98–0.99); least-Gaussian directions when it has not and the noise is Gaussian (0.88–0.96) | PCA above the bulk for moderate noise (0.87–0.97); local projection (0.93–0.98) | nothing that keeps the density; PCA can still give the partition when the cluster means span few dimensions (0.99 at D = 20) |
+| What does not | another graph, another density estimate, another K, more vertices, 16 times more rows from D = 20 | UMAP when there is no noise (it tears the sheet); least-Gaussian directions | more rows (2^D per halving of the bandwidth) |
+| Is the result the density tree of the data? | yes (the projection is the density that carries the structure) | approximately for PCA; no for the local projection (sharpened) and for UMAP | no (a marginal: right clusters, other depths) |
+| How to tell from the data | a bulk of equal eigenvalues below a few large ones; intrinsic dimension estimate well below the ambient one after reduction | intrinsic dimension estimate far below the ambient dimension; grows with the scale when there is noise | no bulk; intrinsic dimension estimate above 10 that reduction does not lower |
+| Real example | the expression data: bulk from the 21st component; major cell classes recovered after reduction (section 7) | – | the text embeddings: 154 of 384 eigenvalues above the edge, intrinsic dimension 22 (section 7) |
+
+The boundary between "can be improved" and "cannot" is therefore not a
+number of columns. It is whether a space of intrinsic dimension up to
+about five to ten exists in which the structure lives, and whether a
+criterion exists that finds it: variance (PCA), non-Gaussianity, or local
+flatness. Where the structure itself needs twenty dimensions, the limit is
+the sample size of section 4, and no estimator of this family passes it.
+
+## 12. What follows for the software and for the SoftwareX plan
+
+**In the terms of the directive.** Four outcomes were named as possible.
+The measurements say:
+
+| Outcome | Verdict | Evidence |
+|---|---|---|
+| A. Simple preparation repairs the tree | **Yes, for one kind of data**: structure in a few linear directions that stand above a bulk of noise (and, mostly, a sheet with moderate noise around it) | section 2: 0.98–0.99 at every dimension up to 100, equal to the signal coordinates |
+| B. A better graph or density estimate repairs it | **No** | section 1: no variant gains at the best threshold; the exact density does not either |
+| C. A better threshold repairs it | **Partly**: false clusters go, resolution does not come back | section 3: one Gaussian split in 9 of 10 cases at the default threshold, in 1 of 10 at the reference floor; +0.07 ARI at D = 10–20 |
+| D. An intrinsic limit dominates | **Yes, from an intrinsic dimension of about 20** | section 4: 16 times the rows change nothing at D = 20; section 7: the text embeddings |
+
+**Recommendation: GO — the SoftwareX plan of Phase A stands, with three
+additions to the specification and no new algorithm. The high-dimension
+line of work ends here.** Nothing found changes what the software is (not
+PIVOT), and nothing found undermines its low-dimensional core (not STOP).
+The study replaces the sentence "the tree fails from about 20 dimensions"
+by a statement of which data can be brought back into its regime, how, and
+how the software says so.
+
+**Proposed for the specification** (text in `phaseA_spec_draft.md`,
+section 17; nothing is adopted until decided):
+
+1. *Reference floor* — the prominence that the same fit produces on samples
+   of one Gaussian with the covariance of the data; reported always when
+   computed, and usable as the threshold. It is what keeps the default
+   partition honest above ten dimensions.
+2. *The dimension in `summary`* — the intrinsic dimension estimate with a
+   note above 5 and a warning above 10.
+3. *A reduction helper* — principal components above the bulk, explicit,
+   never applied silently, with the spectrum shown so that the user sees
+   whether a bulk exists.
+
+All three are identical in R and Python on shared inputs (section 11) and
+need no compiled code.
+
+**Not proposed**: other graphs, other density estimates, per-point
+dimensions (no gain); whitening or standardising inside the package
+(harmful — and the existing warning on unequal column scales must not
+suggest standardising as a default); least-Gaussian directions, the local
+projection and UMAP as parts of the package (useful for particular data,
+but respectively not reproducible between the languages, not a subsample
+operation, and not a density of the data). They can be shown in the
+documentation as preparations a user may choose.
+
+**What changes in the claims of the paper** (Phase A report, section 8):
+
+* Unchanged: the contribution is the R and Python pair from one
+  specification, the diagnostic workflow and the stated limits — not the
+  estimator, and none of the diagnostics as an object.
+* Scope, more precisely than "ten dimensions or fewer": data whose structure
+  has an intrinsic dimension of up to about five to ten — low-dimensional
+  tables, or high-dimensional tables in which a few principal directions
+  stand above a bulk of noise, analysed as "reduce, then tree".
+* Limits, stated with numbers: the three kinds of section 6; the default
+  threshold above ten dimensions and what the reference floor does about
+  it; standardising and whitening; more rows do not help from twenty
+  dimensions.
+* A candidate example: the expression data, where the reduction and the
+  reference floor take the agreement with the five major cell classes from
+  0.39 to 0.76 — shown together with the agreement with the eleven
+  annotated types (0.24, below k-means at 0.31), not instead of it.
+* Not to be claimed: text or other embeddings (reachable only through
+  UMAP, whose partition belongs to the embedding and cannot be reproduced
+  across the two languages); "works in high dimension"; novelty of the
+  reference floor or of the reduction rule.
+
+**Effect on the judgement of Phase A.** The case for the submission gains a
+defensible answer to the obvious question about dimension and a modest
+widening of the range of use (tables of kind I). The case against is
+unchanged in its main points: nothing is new, and the regime remains
+narrow. The hope stated in the directive — that text embeddings and
+expression data would become a selling point — is met for the coarse
+structure of the expression data and not for the embeddings.
+
+**Decisions for the maintainers**, in addition to the four still open from
+Phase A (purpose, repository, name, licence):
+
+5. Accept or reject the three additions, and decide whether
+   `threshold = "auto"` should mean the reference floor when the intrinsic
+   dimension estimate exceeds 5 (ten more fits in exactly the regime where
+   the default partition otherwise contains false clusters).
+6. Confirm that no further remedies for high dimension are pursued.
+7. Whether the expression-data example goes into the paper.
