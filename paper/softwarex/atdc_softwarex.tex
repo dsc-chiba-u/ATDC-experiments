@@ -1,0 +1,340 @@
+%% Manuscript for SoftwareX, written in the journal's template
+%% (SoftwareX article template Version 6, March 2026; softwarex-osp-template.tex).
+%% DRAFT: author list, affiliations and support address are to be completed by the authors.
+\documentclass[preprint,12pt, a4paper]{elsarticle}
+
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, showstringspaces=false,
+        frame=single, framesep=3pt, aboveskip=6pt, belowskip=6pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\journal{SoftwareX}
+
+\begin{document}
+\renewcommand{\labelenumii}{\arabic{enumi}.\arabic{enumii}}
+
+\begin{frontmatter}
+
+\title{ATDC: density cluster trees for large tables, with diagnostics, in R and Python}
+
+%% TO BE COMPLETED BY THE AUTHORS: names, affiliations, addresses, e-mail.
+\author{Koki Tsuyuzaki}
+\address{Affiliation and address to be completed}
+
+\begin{abstract}
+ATDC (A Toolkit for Density Clustering) estimates the density cluster tree
+of tabular data and provides the tools to read it: the merge tree of the
+density peaks, the number of clusters as a function of a prominence
+threshold, and reports that can be attached to a publication. The tree is
+built on a uniform subsample with densities estimated against all rows, so
+that tables with a million rows are analysed in about a minute. The R and
+the Python package implement one specification and are tested against the
+same conformance data. Diagnostics state when a result should not be
+trusted: small groups, sampling peaks, and high intrinsic dimension.
+\end{abstract}
+
+\begin{keyword}
+density-based clustering \sep cluster tree \sep merge tree \sep prominence \sep R \sep Python
+\end{keyword}
+
+\end{frontmatter}
+
+\section*{Required Metadata}
+\label{sec:metadata}
+
+\section*{Current code version}
+\label{sec:codeversion}
+
+\begin{table}[!h]
+\begin{tabular}{|l|p{6.5cm}|p{6.5cm}|}
+\hline
+\textbf{Nr.} & \textbf{Code metadata description} & \textbf{Metadata} \\
+\hline
+C1 & Current code version & 0.9.0 (both packages; common specification 1.0) \\
+\hline
+C2 & Permanent GitHub link to code/repository used for this code version &
+\url{https://github.com/dsc-chiba-u/ATDC-py} (Python), \url{https://github.com/dsc-chiba-u/ATDC-r} (R) \\
+\hline
+C3 & Legal Code License & MIT License \\
+\hline
+C4 & Code versioning system used & git \\
+\hline
+C5 & Software code languages, tools, and services used & Python, R; GitHub Actions \\
+\hline
+C6 & Compilation requirements, operating environments \& dependencies &
+No compilation. Python $\geq$ 3.10 with numpy, scipy, scikit-learn, pandas, matplotlib. R $\geq$ 4.1 with RANN,
+jsonlite, withr. Linux, macOS, Windows. \\
+\hline
+C7 & If available Link to developer documentation/manual &
+\url{https://github.com/dsc-chiba-u/ATDC-py/tree/main/docs}; R: vignettes of the package \\
+\hline
+C8 & Support email for questions & To be completed by the authors \\
+\hline
+\end{tabular}
+\caption{Code metadata (mandatory)}
+\label{tab:metadata}
+\end{table}
+
+\section{Motivation and significance}
+\label{sec:motivation}
+
+Many clustering questions in the sciences are questions about density: are
+there groups of observations that are separated from one another by regions
+where observations are rare, how many, and are some of them parts of larger
+groups? The object that answers them is the \emph{density cluster tree}
+\cite{hartigan1975,chaudhuri2010}: the hierarchy of the connected components
+of the level sets of the density. Its leaves are the modes of the density;
+two branches join at the level of the pass between them. A mode that stands
+far above its pass --- a mode of large \emph{prominence} --- is a cluster in
+the sense that most practitioners have in mind.
+
+Good estimators of this tree exist. ToMATo \cite{chazal2013} computes the
+0-dimensional persistence of a density estimate on a neighbourhood graph
+and merges modes whose prominence is below a threshold; HDBSCAN
+\cite{campello2013,mcinnes2017} builds the hierarchy of density-connected
+sets and selects stable ones; density peak methods
+\cite{derrico2021,ding2016} test peaks against their saddles. Implementations
+are available in GUDHI \cite{maria2014}, in the \texttt{hdbscan} package and in
+DADApy \cite{glielmo2022}. What a researcher who wants to \emph{use} a
+density tree finds, however, is less convenient:
+
+\begin{itemize}
+\item \textbf{Cost.} The estimators work on all observations. For tables
+  with $10^5$--$10^6$ rows, time and memory become the limiting factor,
+  although a tree that distinguishes a few dozen clusters does not need a
+  million vertices.
+\item \textbf{One language.} ToMATo with a prominence threshold is available
+  in Python; in R the method itself is missing. Analyses that are moved
+  between the two languages --- common in bioinformatics --- change methods
+  on the way.
+\item \textbf{Reading the result.} The tree is the result, yet most
+  interfaces return one partition. Which clusters would merge first, at
+  which density, and whether the number of clusters depends on the exact
+  threshold, has to be reconstructed by the user.
+\item \textbf{Silent failure.} A density estimate degrades in high dimension
+  and misses groups below its resolution. Nothing in the output of the
+  existing tools says so.
+\end{itemize}
+
+ATDC addresses these four points. It is \emph{not} a new clustering method:
+the tree and the partition rule are those of ToMATo; estimating the density
+of a subsample against all observations is the idea of DBSCAN++
+\cite{jang2019}; the auxiliary steps are established techniques, cited where
+they are described. The contribution is the software: an estimator that
+scales to large tables by building the tree on a uniform subsample; one
+specification implemented in R and in Python with the same arguments,
+defaults and results; tables and figures that expose the hierarchy; and
+diagnostics that report the conditions under which the result is not
+reliable. These limits were measured before the packages were written and
+are part of the documentation \cite{atdcexperiments}.
+
+A user supplies a numeric table with one row per observation. One call
+estimates the tree and returns a partition at a default prominence
+threshold; further calls return other partitions of the same tree, the
+table of density peaks, the figures and a report with a Methods paragraph
+and a parameter file from which the analysis can be repeated in either
+language. The software is intended for exploratory analysis of tables with
+about a thousand rows or more and an intrinsic dimension up to about ten:
+flow and mass cytometry, single-cell expression after dimension reduction,
+low-dimensional physical and geographical measurements, and embeddings whose
+structure lies in a few directions.
+
+\section{Software description}
+\label{sec:description}
+
+\subsection{Software architecture}
+\label{sec:architecture}
+
+The estimator has five steps (Fig.~\ref{fig:architecture}). (i) $m$ rows,
+the \emph{vertices}, are drawn uniformly without replacement (default
+$m = \min(n, 4000)$). (ii) The log-density at each vertex is estimated from
+the distance $r_K$ to its $K$-th nearest neighbour among \emph{all} $n$ rows,
+$f = \psi(K) - \log(n-1) - \log V_D - D \log r_K$, where $V_D$ is the volume
+of the unit ball and $D$ the dimension used in the formula. (iii) The
+vertices are joined to their $k$ nearest vertices ($k = 10$). (iv) The merge
+tree of $f$ on this graph is computed with a union--find pass over the edges
+in decreasing order of their lower endpoint. (v) Peaks whose prominence ---
+log-density at the peak minus log-density at its pass --- is below a
+threshold are merged into their neighbour (the rule of ToMATo), and every
+row receives the cluster of its nearest vertex. The cost is dominated by the
+neighbour searches, $O(n)$ distance evaluations per vertex in the worst case
+and far fewer with a k-d tree in low dimension; the tree itself has $m$
+vertices whatever the size of the table.
+
+Both packages are written in the high-level language only. The Python
+package (\texttt{atdc}) uses NumPy, SciPy and scikit-learn
+\cite{pedregosa2011} and follows the scikit-learn estimator interface; the R
+package (\texttt{atdc}) uses RANN \cite{arya1998} for k-d tree searches and
+base R otherwise, with S3 classes and methods. Neither needs a compiler and
+neither depends on the other language.
+
+Agreement between the two is a property of the architecture, not of a
+translation. A \emph{common specification} fixes every definition that two
+implementations could otherwise decide differently: the order of vertices
+and edges under ties, the numbering of clusters, the handling of duplicate
+rows, the wording of every error and warning, the names and columns of every
+exported file. The specification, the table of messages, and the
+\emph{conformance data} --- inputs with expected outputs for the tree on
+given graphs, for the whole pipeline on given data and vertices, for the
+principal component step and for the reference threshold --- are identical
+files in both repositories, and both test suites run against them in
+continuous integration. The expected trees were produced by a third, literal
+transcription of the specification that shares no code with either package.
+Random number generators differ between the languages; every fit records
+its seed and its vertices, and passing the vertices of a fit to the other
+language reproduces it exactly.
+
+\subsection{Software functionalities}
+\label{sec:functionalities}
+
+\textbf{Tree and partitions.} The fitted object holds the table of density
+peaks (height, saddle level, prominence, parent, size) and the tree. The
+partition at any threshold, or with any number of clusters, is read from the
+tree without a new fit; partitions for increasing thresholds are nested, and
+a \emph{cut table} shows which clusters are united from one to the next.
+
+\textbf{Thresholds.} The default threshold is a \emph{noise floor},
+$3.5\sqrt{2\psi'(K)}$: 3.5 standard errors of the difference of two
+$K$-nearest-neighbour log-density estimates (0.50 for $K = 100$). The
+\emph{reference threshold} calibrates against sampling peaks: the same
+estimator is applied to samples of a single Gaussian with the size and
+covariance of the data, and the largest prominence found there replaces the
+noise floor if it is larger --- the idea of the gap statistic
+\cite{tibshirani2001} and of SigClust \cite{liu2008} applied to prominences.
+It is a calibration against one reference model, documented as such, and not
+a guarantee for unimodal distributions in general. A threshold or a number
+of clusters can also be given directly.
+
+\textbf{Diagnostics.} Every fit records the intrinsic dimension of the data
+(the estimator of Levina and Bickel \cite{levina2005}, from the neighbour
+distances already computed), a note above a value of about 5 and a warning
+above about 10, the empirical limits found in simulation; a fit is never
+refused. The summary states the \emph{resolution} of the fit: a cluster is
+found only if clearly more than $k$ vertices fall into it, about
+$3k/m$ of the rows. Notes and warnings are stored apart from the results. An
+optional \emph{stability path} refits on resampled rows \cite{hennig2007}.
+
+\textbf{Principal components.} Dimension reduction is never applied unless
+requested. The argument \texttt{pca} has four values: \texttt{"none"};
+\texttt{"parallel"}, parallel analysis in its permutation form
+\cite{horn1965,buja1992}; \texttt{"mle"}, the evidence of probabilistic PCA
+\cite{minka2000}; and \texttt{"manual"}. Columns are centred and not
+standardised unless asked. The mode, the number of components, eigenvalues,
+explained variance and the diagnostics of the selection are recorded, and
+the transformation is reused for new rows. When an automatic rule cannot
+select a number, the fit stops with an explanatory error rather than
+continue with a number that was not selected.
+
+\textbf{Figures and report.} Static figures --- the merge tree, the
+prominence path, the clusters, the eigenvalues --- are drawn with the same
+layout in both languages. A report directory contains an HTML and a Markdown
+summary, the tables as CSV files with identical names and columns in both
+languages, a parameter file with everything needed to repeat the fit, and a
+generated Methods paragraph.
+
+\subsection{Sample code snippets analysis}
+\label{sec:snippets}
+
+The same analysis in Python and in R:
+
+\begin{lstlisting}[language=Python]
+from atdc import ATDC, load_example
+X = load_example()                      # 3000 rows, 2 columns
+model = ATDC(random_state=0).fit(X)
+model.n_clusters_; model.labels_        # partition at the noise floor
+model.peaks_                            # peaks: height, saddle, prominence
+model.get_labels(n_clusters=2)          # another partition, same tree
+model.plot_tree(); model.plot_path()
+model.report("atdc_report")
+ATDC(pca="mle", threshold="reference").fit(load_example("noisy"))
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+library(atdc)
+x <- load_example()
+fit <- atdc(x, seed = 0)
+fit$n_clusters; fit$labels
+fit$peaks
+get_labels(fit, n_clusters = 2)
+plot_tree(fit); plot_path(fit)
+report(fit, "atdc_report")
+atdc(load_example("noisy"), pca = "mle", threshold = "reference")
+\end{lstlisting}
+
+Argument names and defaults are identical; a fitted attribute
+\texttt{model.name\_} in Python is the element \texttt{fit\$name} in R, and a
+method \texttt{model.verb()} is a function \texttt{verb(fit)}.
+
+%%SECTION3%%
+
+\section{Impact}
+\label{sec:impact}
+
+\textbf{What the software makes possible.} Exploring a density hierarchy has
+required either all observations in memory of a quadratic or near-quadratic
+method, or giving up the hierarchy for a single partition. With the tree
+built on a subsample, a density cluster tree of a table with a million rows
+is a matter of a minute on one core, and the cost of looking at other
+granularities is nil. Questions that are usually settled by convention ---
+how many clusters, at which resolution --- can instead be answered by
+inspection of the prominence path: partitions that persist over a wide range
+of thresholds are properties of the data, and a short step is a warning.
+The merge tree adds what a flat partition cannot show: which groups are
+close to merging, and in which order.
+
+\textbf{For whom.} The intended users are researchers who analyse tabular
+measurements with clear density structure and who work in R, in Python, or
+in groups that use both. For them the two packages remove a practical
+obstacle: an analysis prototyped in one language can be rerun in the other
+with the same arguments and --- given the recorded vertices --- the same
+result, and the exported files of the two can be compared byte by byte. The
+report and the generated Methods paragraph are designed to be attached to a
+publication as supplementary material.
+
+\textbf{Stated limits as a feature.} Density-based methods fail quietly, and
+their failures are easily mistaken for findings: a single cloud in twenty
+dimensions is split into clusters by sampling noise; a group below the
+resolution of the estimate disappears, reproducibly. ATDC reports the
+intrinsic dimension, the resolution of the fit and the threshold in use,
+and its documentation gives, for each kind of structure, the measured
+accuracy next to that of existing methods, including the cases in which
+another method is the better choice. The software does not claim to be more
+accurate than ToMATo, whose tree it estimates, nor than HDBSCAN on the
+structures for which HDBSCAN was designed.
+
+\textbf{Reproducible implementation in two languages.} The specification
+with shared conformance data is itself reusable: it documents a way to keep
+two implementations of a statistical method in agreement without a shared
+compiled core, and the low-level entry points allow other density estimates
+or graphs to be combined with the same tree code.
+
+The packages are new; there are no usage figures to report. Both are
+released under the MIT licence with continuous integration on Linux, macOS
+and Windows.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+ATDC makes the density cluster tree a practical object of analysis for large
+tables: it is estimated on a uniform subsample at a cost that grows linearly
+with the number of rows, it is presented as a tree and a prominence path
+rather than as a single partition, and it comes with diagnostics that mark
+the limits of density estimation. The R and the Python package implement one
+specification and are verified against the same conformance data. The
+method is established; the software makes it usable, comparable across
+languages, and honest about when not to use it.
+
+\section*{Acknowledgements}
+\label{sec:ack}
+
+To be completed by the authors.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
+\endinput

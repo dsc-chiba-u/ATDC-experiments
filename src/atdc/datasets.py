@@ -191,6 +191,11 @@ def make(name: str):
         means[np.arange(5), np.arange(5)] = 4.5       # pairwise distance 6.36
         return GMM(means, np.array([1.0, 0.8, 1.2, 0.9, 1.1]) ** 2, [0.3, 0.15, 0.25, 0.1, 0.2],
                    name=name)
+    # ---- software phase additions (benchmarks by structure)
+    if name == "sizes3":          # the geometry of gauss3 with very unequal sizes: 85 %, 12 %, 3 %
+        return GMM([[0, 0], [5, 0], [2.5, 4.5]], 1.0, [0.85, 0.12, 0.03], name=name)
+    if name == "density2":        # two groups of equal size, standard deviations 0.3 and 1.2: peak densities 16 : 1
+        return GMM([[0, 0], [3.6, 0]], np.array([0.09, 1.44]), [0.5, 0.5], name=name)
     if name.startswith("gauss3_noise"):   # e.g. gauss3_noise8 -> 2 + 8 dims
         return add_noise_dims(make("gauss3"), int(name[len("gauss3_noise"):]), 1.0)
     if name.startswith("hier_noise"):
