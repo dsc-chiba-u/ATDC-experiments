@@ -121,18 +121,18 @@ def figure3():
             ("hdbscan:rule", "HDBSCAN, min. cluster size n/100", VERMILLION, "^"),
             ("hdbscan:best", "HDBSCAN, best of grid (hindsight)", ORANGE, "v"),
             ("kmeans:true_k", "k-means, true k given", GREEN, "D"), ("kmeans:silhouette_k", "k-means, k by silhouette", PINK, "X")]
-    structures = sorted(t.index, key=lambda s: int(s.split()[0]))
+    structures = sorted(t.index, key=lambda s: (int(s.split()[0].rstrip("b")), s))
     fig, ax = plt.subplots(figsize=(7.4, 3.3), constrained_layout=True)
     for j, (key, label, color, marker) in enumerate(show):
         ax.plot(np.arange(len(structures)) + (j - 2.5) * 0.12, t.loc[structures, key], marker, color=color, ms=6,
                 label=label, markeredgecolor="white", markeredgewidth=0.5, clip_on=False)
     for k in range(1, len(structures)):
         ax.axvline(k - 0.5, color="#e3e3e3", lw=0.6)
-    names = {"1": "spherical,\nequal density", "2": "non-convex", "3": "unequal\ndensity", "4": "unequal\nsize",
-             "5": "small\ngroup", "6": "several peaks\nand passes", "7": "hierarchy", "8": "unimodal",
-             "9": "noise only", "10": "signal +\nnoise columns"}
+    names = {"1": "spherical,\nequal\ndensity", "2": "non-\nconvex", "3": "unequal\ndensity", "4": "unequal\nsize",
+             "5": "small\ngroup", "6": "sixteen\ngroups", "6b": "modes just\nbelow the\nreference", "7": "hierarchy",
+             "8": "unimodal", "9": "noise\nonly", "10": "signal +\nnoise\ncolumns"}
     ax.set_xticks(range(len(structures)))
-    ax.set_xticklabels([names[s.split()[0]] for s in structures], fontsize=7)
+    ax.set_xticklabels([names[s.split()[0]] for s in structures], fontsize=6.6)
     ax.set_xlim(-0.5, len(structures) - 0.5)
     ax.set_ylim(-0.03, 1.03)
     ax.set_ylabel("adjusted Rand index with the\ntrue density clusters (mean)")

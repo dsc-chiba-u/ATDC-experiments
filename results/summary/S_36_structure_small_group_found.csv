@@ -1,0 +1,7 @@
+structure,dataset,atdc:default,atdc_ref:default,tomato:default,tomato:best,hdbscan:default,hdbscan:rule,hdbscan:best,dbscan:rule,dbscan:best,kmeans:true_k,kmeans:silhouette_k
+3 unequal density,hetero,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+4 unequal size,sizes3,1.0,1.0,1.0,1.0,0.4,1.0,1.0,0.0,0.0,0.0,0.0
+5 small group,rare05,1.0,1.0,1.0,1.0,1.0,0.0,0.8,0.0,0.0,0.0,0.0
+5 small group,rare1,1.0,1.0,1.0,1.0,1.0,0.3,1.0,1.0,0.5,1.0,1.0
+5 small group,rare2,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8,1.0,1.0
+5 small group,rare5,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0

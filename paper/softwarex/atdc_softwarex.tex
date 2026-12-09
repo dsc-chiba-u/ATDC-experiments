@@ -13,6 +13,7 @@
 \setlength{\parskip}{4pt}
 
 \journal{SoftwareX}
+\input{numbers}
 
 \begin{document}
 \renewcommand{\labelenumii}{\arabic{enumi}.\arabic{enumii}}
@@ -107,10 +108,10 @@ density tree finds, however, is less convenient:
   with $10^5$--$10^6$ rows, time and memory become the limiting factor,
   although a tree that distinguishes a few dozen clusters does not need a
   million vertices.
-\item \textbf{One language.} ToMATo with a prominence threshold is available
-  in Python; in R the method itself is missing. Analyses that are moved
-  between the two languages --- common in bioinformatics --- change methods
-  on the way.
+\item \textbf{One language.} A density tree pruned by prominence is available
+  in Python (GUDHI); R offers cluster trees and density-based partitions,
+  but not this method. An analysis that moves between the two languages ---
+  common in bioinformatics --- changes method on the way.
 \item \textbf{Reading the result.} The tree is the result, yet most
   interfaces return one partition. Which clusters would merge first, at
   which density, and whether the number of clusters depends on the exact
@@ -137,11 +138,11 @@ estimates the tree and returns a partition at a default prominence
 threshold; further calls return other partitions of the same tree, the
 table of density peaks, the figures and a report with a Methods paragraph
 and a parameter file from which the analysis can be repeated in either
-language. The software is intended for exploratory analysis of tables with
-about a thousand rows or more and an intrinsic dimension up to about ten:
-flow and mass cytometry, single-cell expression after dimension reduction,
-low-dimensional physical and geographical measurements, and embeddings whose
-structure lies in a few directions.
+language. The software is intended for exploratory analysis of tables of
+continuous measurements with about a thousand rows or more and an intrinsic
+dimension up to about ten, including data whose structure lies in a few
+directions of a higher-dimensional space, such as single-cell expression
+profiles after dimension reduction.
 
 \section{Software description}
 \label{sec:description}
@@ -269,17 +270,130 @@ Argument names and defaults are identical; a fitted attribute
 \texttt{model.name\_} in Python is the element \texttt{fit\$name} in R, and a
 method \texttt{model.verb()} is a function \texttt{verb(fit)}.
 
-%%SECTION3%%
+\section{Illustrative examples}
+\label{sec:examples}
+
+All numbers in this section are computed by scripts in the public
+benchmark repository \cite{atdcexperiments} from runs on seeds that were not
+used for any design decision. The reference partition of a synthetic data
+set is the tree of its \emph{true} density, pruned at a prominence of 0.5 ---
+the density clusters --- and not the output of any method. Agreement is
+measured by the adjusted Rand index (ARI) \cite{hubert1985}.
+
+\subsection{A complete analysis}
+\label{sec:complete}
+
+The example data shipped with both packages have 3\,000 rows in two columns:
+three groups close to one another and two more at a distance. The default fit
+(listings in Section~\ref{sec:snippets}) reports five clusters
+(Fig.~\ref{fig:example}). The merge tree shows the two levels of structure:
+clusters 3 and 4 join cluster 1 at shallow passes, cluster 5 joins cluster 2,
+and the two groups join at the lowest pass. In the prominence path, five
+clusters hold for every threshold between the noise floor (0.50) and 1.2,
+and two clusters between 1.6 and 2.5; \texttt{get\_labels(n\_clusters=2)}
+returns that coarser partition without a new fit. The same calls in R give
+the same result: for this and three other analyses, with principal
+components and with other thresholds, the tables written by the two
+packages (peaks, prominence path, labels, vertices, eigenvalues) are
+identical byte for byte, which is checked in continuous integration.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_example}
+\caption{The example data analysed with the default settings: (a) merge tree
+of the density peaks, (b) number of clusters against the prominence
+threshold, (c) the partition at the default threshold.}
+\label{fig:example}
+\end{figure}
+
+\subsection{Recovery of known structure}
+\label{sec:structure}
+
+\nDatasets{} data sets with 20\,000 rows cover ten kinds of structure
+(Fig.~\ref{fig:structures}); each was drawn \nSeeds{} times. ATDC was run
+with its defaults. For scale, ToMATo \cite{chazal2013,maria2014} was run on
+all rows with the same threshold; HDBSCAN \cite{mcinnes2017} with a minimum
+cluster size of 1\,\% of the rows and, as an upper bound that no user has,
+with the best of 24 settings chosen in hindsight; and k-means
+\cite{lloyd1982} with the true number of clusters and with the number chosen
+by the silhouette \cite{rousseeuw1987}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_structures}
+\caption{Agreement with the true density clusters by kind of structure
+(mean adjusted Rand index over data sets and \nSeeds{} repetitions; 20\,000
+rows).}
+\label{fig:structures}
+\end{figure}
+
+On compact groups --- equal or unequal in size and density, with a small
+group of 0.5--5\,\%, sixteen at once, or nested in a hierarchy --- ATDC
+reaches an ARI of \compactMinAtdc--\compactMaxAtdc{} per data set, the same
+as ToMATo on all rows (\compactMinTomato--\compactMaxTomato): 4\,000 vertices
+lose nothing. The estimated tree has exactly the true peaks in
+\compactTreeExact\,\% of these runs; in the hierarchical data the order of
+the merges is recovered with a recall of \hierMergeOrder, and saddle depths
+are estimated with a mean absolute error of \compactDepthErr{} in log-density.
+A single Gaussian, a curved unimodal band and uniform noise are reported as
+one cluster in \oneClusterAtdc\,\% of the runs; HDBSCAN at the fixed setting
+and the silhouette rule never report one cluster for them. The group of
+0.5\,\% is found by ATDC in every run and, by construction, not by HDBSCAN
+with a larger minimum cluster size.
+
+The comparison also shows where other methods are the better choice. Two
+concentric rings are recovered exactly by HDBSCAN and with an ARI of
+\circlesAtdc{} by ATDC at its default threshold: along a curved band the
+estimated density has peaks of its own, which the prominence path reveals
+and a larger threshold removes (ARI \circlesAtdcBest). k-means with the true
+number of clusters is as accurate as any method on compact Gaussian groups
+and needs that number; with groups of very unequal size it splits the large
+one (\sizesThreeKmTrue), and the silhouette rule selects two clusters for
+the five-group hierarchy (\hierKmSil). HDBSCAN merges overlapping groups and
+selects the enclosing groups of the hierarchy (\hierHdbRule; best setting
+\hierHdbBest). Finally, three modes whose true prominence (0.40--0.45) lies
+just below the reference level are reported as clusters by ATDC and by
+ToMATo alike: differences of 0.1 in prominence are below the resolution of
+the estimate. Two fits with different random vertices agree with an ARI of
+\repeatAtdc.
+
+%%SECTION33%%
+
+%%SECTION34%%
+
+\subsection{Two real data sets}
+\label{sec:real}
+
+Two data sets from earlier stages of the project illustrate the diagnostics
+on real measurements; both were examined during development, so the numbers
+describe behaviour and are not an independent evaluation. For 68\,579 blood
+cells \cite{zheng2017}, given as 50 principal components of their
+expression, the default fit warns (estimated intrinsic dimension
+\realCellsDefaultDim) and is dominated by one cluster. Because the columns
+are principal components and therefore uncorrelated, \texttt{pca="parallel"}
+stops with the message that the columns show no dependence; \texttt{pca="mle"}
+keeps \realCellsMleQ{} components. With five components
+(\texttt{pca="manual"}) the fit carries no warning and agrees between seeds
+(ARI \realCellsManFiveSeeds). Its clusters correspond to T cells, NK cells,
+B cells and two groups of monocytes (ARI \realCellsManFiveGrouped{} with
+five annotated classes); the annotated T-cell subtypes share one cluster,
+which also holds a third of the B cells and most progenitor cells, and the
+tree shows that NK cells separate from it last. For 18\,221 sentence embeddings with 384 columns the estimated
+intrinsic dimension is \realPostsDefaultDim, the fit warns, partitions
+change with the seed (ARI \realPostsDefaultSeeds) and no principal component
+mode changes this: data whose structure itself fills many dimensions are
+outside the range of the method, and the software says so.
+
 
 \section{Impact}
 \label{sec:impact}
 
 \textbf{What the software makes possible.} Exploring a density hierarchy has
-required either all observations in memory of a quadratic or near-quadratic
-method, or giving up the hierarchy for a single partition. With the tree
-built on a subsample, a density cluster tree of a table with a million rows
-is a matter of a minute on one core, and the cost of looking at other
-granularities is nil. Questions that are usually settled by convention ---
+meant running an estimator on every observation, or giving up the hierarchy
+for a single partition. With the tree built on a subsample, the density
+cluster tree of a large table is obtained at a cost that grows linearly
+with the number of rows (Section~\ref{sec:cost}), and the cost of looking at
+other granularities is nil. Questions that are usually settled by convention ---
 how many clusters, at which resolution --- can instead be answered by
 inspection of the prominence path: partitions that persist over a wide range
 of thresholds are properties of the data, and a short step is a warning.

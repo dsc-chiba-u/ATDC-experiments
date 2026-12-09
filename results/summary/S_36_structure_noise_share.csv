@@ -1,0 +1,24 @@
+structure,dataset,atdc:default,atdc_ref:default,atdc_pca_parallel:default,atdc_pca_mle:default,atdc_pca_manual:default,tomato:default,hdbscan:default,hdbscan:rule,dbscan:rule,kmeans:true_k,kmeans:silhouette_k
+"1 spherical, equal density",gauss3,0.0,0.0,,,,0.0,0.501,0.069,0.052,0.0,0.0
+"1 spherical, equal density",gauss3_close,0.0,0.0,,,,0.0,0.435,0.38,0.058,0.0,0.0
+10 signal + noise columns,gauss3_D10,0.0,0.0,0.0,0.0,0.0,0.0,0.715,0.751,0.013,0.0,0.0
+10 signal + noise columns,gauss3_D20,0.0,0.0,0.0,0.0,0.0,0.0,0.918,0.928,,0.0,0.0
+10 signal + noise columns,gauss3_D50,0.0,0.0,0.0,0.0,0.0,0.0,0.99,1.0,,0.0,0.0
+10 signal + noise columns,hier_D10,0.0,0.0,0.0,0.0,0.0,0.0,0.305,0.262,0.013,0.0,0.0
+10 signal + noise columns,hier_D20,0.0,0.0,0.0,0.0,0.0,0.0,0.692,0.673,,0.0,0.0
+10 signal + noise columns,hier_D50,0.0,0.0,0.0,0.0,0.0,0.0,0.952,0.946,,0.0,0.0
+2 non-convex,circles,0.0,0.0,,,,0.0,0.0,0.0,0.039,0.0,0.0
+2 non-convex,moons,0.0,0.0,,,,0.0,0.466,0.033,0.048,0.0,0.0
+3 unequal density,density2,0.0,0.0,,,,0.0,0.468,0.057,0.059,0.0,0.0
+3 unequal density,hetero,0.0,0.0,,,,0.0,0.284,0.069,0.054,0.0,0.0
+4 unequal size,sizes3,0.0,0.0,,,,0.0,0.48,0.036,0.062,0.0,0.0
+5 small group,rare05,0.0,0.0,,,,0.0,0.0,0.079,0.052,0.0,0.0
+5 small group,rare1,0.0,0.0,,,,0.0,0.0,0.077,0.051,0.0,0.0
+5 small group,rare2,0.0,0.0,,,,0.0,0.0,0.072,0.051,0.0,0.0
+5 small group,rare5,0.0,0.0,,,,0.0,0.0,0.058,0.051,0.0,0.0
+6 several peaks and passes,many16,0.0,0.0,,,,0.0,0.462,0.209,0.038,0.0,0.0
+6b modes just below the reference level,gauss3_border,0.0,0.0,,,,0.0,0.432,0.622,0.06,0.0,0.0
+7 hierarchy,hier,0.0,0.0,,,,0.0,0.052,0.005,0.055,0.0,0.0
+8 unimodal,banana,0.0,0.0,,,,0.0,0.445,0.538,0.057,0.0,0.0
+8 unimodal,unimodal,0.0,0.0,,,,0.0,0.43,0.787,0.061,0.0,0.0
+9 noise only,uniform,0.0,0.0,,,,0.0,0.438,0.489,0.001,0.0,0.0

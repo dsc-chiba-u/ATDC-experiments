@@ -63,6 +63,11 @@ d = read("36_structure_final")
 if d is not None:
     d["m"] = setting_name(d)
     d = d[d.m.isin(ORDER)].copy()
+    # In the tables by structure the data set whose three modes have a true prominence (0.40-0.45) just
+    # below the reference level 0.5 is shown on its own: its reference partition is ONE cluster, while
+    # its density does have three shallow modes.  Averaging it with the sixteen-cluster data set would
+    # describe neither.
+    d["structure"] = d.structure.mask(d.dataset == "gauss3_border", "6b modes just below the reference level")
     d["right"] = d.n_est == d.n_true
     d["over"] = d.n_est > d.n_true
     d["under"] = d.n_est < d.n_true
@@ -112,7 +117,7 @@ if d is not None:
             ("kmeans:true_k", "k-means (true k given)", "#009E73", "D"),
             ("kmeans:silhouette_k", "k-means (k by silhouette)", "#CC79A7", "X")]
     t = d.groupby(["structure", "m"])["ari"].mean().unstack()
-    structures = sorted(t.index, key=lambda s: int(s.split()[0]))
+    structures = sorted(t.index, key=lambda s: (int(s.split()[0].rstrip("b")), s))
     fig, ax = plt.subplots(figsize=(9.6, 4.4), constrained_layout=True)
     for j, (key, label, color, marker) in enumerate(show):
         if key in t.columns:

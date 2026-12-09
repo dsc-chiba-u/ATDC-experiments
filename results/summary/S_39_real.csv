@@ -1,0 +1,23 @@
+data,fit,status,q,intrinsic_dim,threshold,reference_floor,n_clusters,ari_fine,ari_grouped,nmi_grouped,largest_cluster_share,ari_between_seeds,wall,diagnostics
+ng20,default,ok,,21.828,0.496,,10.0,0.147,0.262,0.349,0.418,0.545,17.717,scale_ratio intrinsic_dim_high
+ng20,pca_manual_10,ok,10.0,7.426,0.496,,6.0,0.077,0.161,0.354,0.588,0.387,6.486,scale_ratio intrinsic_dim_moderate
+ng20,pca_manual_10_reference,ok,10.0,7.426,0.496,0.463,6.0,0.077,0.161,0.354,0.588,0.387,39.523,scale_ratio intrinsic_dim_moderate
+ng20,pca_manual_50,ok,50.0,13.646,0.496,,17.0,0.201,0.186,0.374,0.205,0.278,6.772,scale_ratio intrinsic_dim_high
+ng20,pca_manual_50_reference,ok,50.0,13.646,0.595,0.595,13.0,0.199,0.223,0.385,0.227,0.313,48.104,scale_ratio intrinsic_dim_high reference_above_noise
+ng20,pca_mle,pca_failed,,,,,,,,,,,1.117,
+ng20,pca_mle_reference,pca_failed,,,,,,,,,,,0.669,
+ng20,pca_parallel,ok,102.0,16.956,0.496,,15.0,0.197,0.23,0.388,0.258,0.333,48.561,scale_ratio intrinsic_dim_high
+ng20,pca_parallel_reference,ok,102.0,16.956,0.545,0.545,14.0,0.18,0.22,0.381,0.289,0.335,100.626,scale_ratio intrinsic_dim_high reference_above_noise
+ng20,reference,ok,,21.828,0.531,0.531,10.0,0.147,0.262,0.349,0.418,0.545,131.546,scale_ratio intrinsic_dim_high reference_above_noise
+pbmc68k,default,ok,,16.595,0.496,,11.0,0.094,0.383,0.408,0.829,0.483,19.069,intrinsic_dim_high
+pbmc68k,pca_manual_10,ok,10.0,7.97,0.496,,11.0,0.227,0.559,0.573,0.6,0.666,14.726,intrinsic_dim_moderate
+pbmc68k,pca_manual_10_reference,ok,10.0,7.97,0.597,0.572,10.0,0.228,0.559,0.576,0.6,0.668,114.856,intrinsic_dim_moderate reference_above_noise
+pbmc68k,pca_manual_20,ok,20.0,11.989,0.496,,13.0,0.176,0.364,0.479,0.477,0.298,15.076,intrinsic_dim_high
+pbmc68k,pca_manual_20_reference,ok,20.0,11.989,0.871,0.871,9.0,0.187,0.655,0.593,0.735,0.631,121.042,intrinsic_dim_high reference_above_noise
+pbmc68k,pca_manual_5,ok,5.0,4.831,0.496,,7.0,0.235,0.757,0.676,0.71,0.934,2.76,
+pbmc68k,pca_manual_5_reference,ok,5.0,4.831,0.496,0.277,7.0,0.235,0.757,0.676,0.71,0.934,26.068,
+pbmc68k,pca_mle,ok,21.0,12.345,0.496,,11.0,0.19,0.537,0.555,0.567,0.537,15.965,intrinsic_dim_high
+pbmc68k,pca_mle_reference,ok,21.0,12.345,0.947,0.947,7.0,0.18,0.67,0.617,0.784,0.745,123.886,intrinsic_dim_high reference_above_noise
+pbmc68k,pca_parallel,pca_failed,,,,,,,,,,,15.009,
+pbmc68k,pca_parallel_reference,pca_failed,,,,,,,,,,,16.36,
+pbmc68k,reference,ok,,16.595,0.909,0.909,8.0,0.076,0.316,0.362,0.87,0.706,144.41,intrinsic_dim_high reference_above_noise
