@@ -199,8 +199,9 @@ calls the installed packages in processes of their own.
   labels (66 of 66 fits); the report files of four analyses are identical
   byte for byte.
 * **Cost** (one core, measured alone). A million rows take about 1 s in two
-  columns, 23 s (Python) and 44 s (R) in ten, 47 s and 95 s in fifty; ten
-  times the rows cost 5 to 9 times the time. For 100 000 rows in fifty
+  columns, 23 s (Python) and 44 s (R) in ten, 47 s and 95 s in fifty; from
+  100 000 to a million rows the time grows by a factor of 5 to 9. For
+  100 000 rows in fifty
   columns ToMATo on all rows needs 22 minutes, HDBSCAN 7 minutes, ATDC 5 s
   and 12 s. k-means is faster than ATDC in many columns.
 

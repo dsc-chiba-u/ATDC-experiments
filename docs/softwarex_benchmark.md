@@ -34,8 +34,8 @@ k) for compact Gaussian groups in many columns, and nothing density-based
 works when the structure fills many dimensions.
 
 Cost (section 4, one core): a million rows take about 1 s in two columns,
-23 s (Python) and 44 s (R) in ten and 47 s and 95 s in fifty; ten times the
-rows cost 5 to 9 times the time. For 100 000 rows in fifty columns ToMATo on
+23 s (Python) and 44 s (R) in ten and 47 s and 95 s in fifty; from 100 000
+to a million rows the time grows by a factor of 5 to 9. For 100 000 rows in fifty columns ToMATo on
 all rows needs 22 minutes and HDBSCAN 7 minutes, ATDC 5 s (Python) and 12 s
 (R). k-means is faster than ATDC in many columns. The cost run exposed a
 term in the matrix search that grew with the square of the number of rows;
@@ -299,8 +299,9 @@ Peak memory in GB:
 | 1 000 000 | 10 | 0.41 | 0.61 | – | 0.37 | 0.37 | 0.50 | – | – | 0.38 |
 | 1 000 000 | 50 | 1.26 | 2.66 | – | 1.26 | 1.26 | 2.46 | – | – | 1.27 |
 
-* **Rows.** Ten times the rows cost 5 to 9 times the time, in both packages
-  and for 2, 10 and 50 columns. A million rows take about 1 s in two
+* **Rows.** From 100 000 to a million rows the time grows by a factor of 5
+  to 9, in both packages and for 2, 10 and 50 columns (from 10 000 to
+  100 000 rows: 2 to 7). A million rows take about 1 s in two
   columns, 23 s (Python) and 44 s (R) in ten, and 47 s and 95 s in fifty.
   For a million rows in 50 columns — a table of 0.4 GB — the peak memory is
   1.3 GB in Python and 2.7 GB in R.

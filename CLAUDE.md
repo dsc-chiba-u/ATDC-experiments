@@ -208,7 +208,8 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
 - The cost run found a term in the matrix search of both packages that grew
   with the square of the number of rows (the table was read once per block
   of queries); 0.9.1 reads it once, in blocks of rows, with unchanged
-  results. Measured: ten times the rows cost 5 to 9 times the time; a
+  results. Measured: from 100 000 to a million rows the time grows by a
+  factor of 5 to 9; a
   million rows in 50 columns take 47 s (Python) and 95 s (R) on one core.
   ATDC is not faster than k-means; say so when times are quoted.
 - Out of scope for the first release (do not start them): new density

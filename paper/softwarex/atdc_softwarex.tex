@@ -422,8 +422,9 @@ processor (Fig.~\ref{fig:cost}; \costCondition). With the Python package a
 million rows take \wallMillionTwoPy\,s in two columns, \wallMillionTenPy\,s
 in ten and \wallMillionFiftyPy\,s in fifty, with a peak memory of
 \memMillionFiftyPy\,GB for the 0.4\,GB table; the R package takes
-\wallMillionTwoR, \wallMillionTenR{} and \wallMillionFiftyR\,s. Ten times
-the rows cost \growthMin{} to \growthMax{} times the time. For 100\,000 rows
+\wallMillionTwoR, \wallMillionTenR{} and \wallMillionFiftyR\,s. From
+100\,000 to a million rows the time grows by a factor of \growthMin{} to
+\growthMax. For 100\,000 rows
 in ten columns ATDC needs \wallHundredKTenPy\,s (R: \wallHundredKTenR\,s),
 ToMATo on all rows \wallHundredKTenTomato\,s and HDBSCAN
 \wallHundredKTenHdb\,s; in fifty columns the tree on all rows takes
