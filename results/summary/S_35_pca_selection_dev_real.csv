@@ -1,0 +1,17 @@
+dataset,D,n,rule,q,t_select
+ng20_minilm384,384,18221,mle,383,0.1
+ng20_minilm384,384,18221,mp,154,0.09
+ng20_minilm384,384,18221,none,384,0.0
+ng20_minilm384,384,18221,pa_corr,109,4.83
+ng20_minilm384,384,18221,pa_iso,108,3.72
+ng20_minilm384,384,18221,pa_mean,103,4.59
+ng20_minilm384,384,18221,pa_norm,102,3.86
+ng20_minilm384,384,18221,pa_perm,102,4.6
+pbmc68k_pca50,50,68579,mle,21,0.02
+pbmc68k_pca50,50,68579,mp,20,0.02
+pbmc68k_pca50,50,68579,none,50,0.0
+pbmc68k_pca50,50,68579,pa_corr,0,1.35
+pbmc68k_pca50,50,68579,pa_iso,8,1.32
+pbmc68k_pca50,50,68579,pa_mean,0,1.33
+pbmc68k_pca50,50,68579,pa_norm,0,1.37
+pbmc68k_pca50,50,68579,pa_perm,0,1.33

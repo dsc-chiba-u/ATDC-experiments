@@ -10,7 +10,8 @@ research software for SoftwareX, R and Python) measured whether the uniform
 subsample tree is a sound basis for a package. This repository stays an
 experiment repository; packages, when built, go into their own repository.
 
-Read first: `docs/highdim_report.md` (December 2026: why the tree fails in
+Read first: `docs/softwarex_progress_ja.md` (state of the software phase:
+the two packages ATDC-py and ATDC-r, Japanese), `docs/highdim_report.md` (December 2026: why the tree fails in
 high dimension and what repairs it; **the plan stands, three additions to the
 specification proposed, the high-dimension line is closed**),
 `docs/phaseA_report.md` (Phase A measurements and judgement:
@@ -142,6 +143,49 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   sections 14, 15 and the first items of 16 cut off; the report covers items
   4–10 of section 16 and infers the first three.
 
+## State of the software phase (from 9 December 2026)
+
+- Decision of the director, passed on by the user: research on new
+  algorithms and on high dimension is **closed**; the uniform subsample tree
+  is built as two packages, `../ATDC-py` and `../ATDC-r` (both named `atdc`,
+  "A Toolkit for Density Clustering", MIT, public on GitHub under
+  dsc-chiba-u), and a SoftwareX manuscript is written. Both packages are
+  first-class; neither is a reference implementation of the other.
+- The common specification (version 1.0) lives in the package repositories
+  as identical files; the drafts `docs/phaseA_spec_draft.md` and
+  `docs/phaseA_api.md` here are superseded records. Read the `CLAUDE.md` of
+  each package repository before touching it.
+- Adopted from the high-dimension study: the reference threshold, the
+  intrinsic-dimension note and warning, and a principal component step with
+  exactly four modes — `none` (default), `parallel`, `mle`, `manual`. Not
+  adopted: the Marchenko–Pastur rule of the study, a `stability` mode for
+  the number of components (a possible separate study, not part of this
+  work), any other graph, density estimate, distance or non-linear
+  reduction.
+- `pca="parallel"` is the permutation form of parallel analysis on the
+  matrix that is decomposed; `pca="mle"` is Minka's evidence as in
+  scikit-learn. Measured on development seeds
+  (`benchmarks/35_pca_selection_dev.py`, tables `S_35_*`): the permutation
+  form detects dependence between columns, selects nothing for a signal in
+  uncorrelated columns and loses a second direction after a dominant one
+  (right number in 56 % of the rotated cases); the evidence selects the right
+  number whenever the noise is isotropic and not larger than the signal
+  (100 %), and neither works when the structure has the smaller variance.
+  Never call either "optimal for clustering".
+- Phases of the plan: 1 specification, 2 core in both languages, 3 the three
+  additions, 4 plots and documents, 5 benchmarks by structure and a small
+  comparison of the PCA rules, 6 cross-language checks and release
+  preparation, 7 manuscript. Progress and the report of each phase:
+  `docs/softwarex_progress_ja.md` (Japanese, self-contained).
+- Benchmarks of the packages are written here (scripts `36`–`39`, report
+  script `40_report_S.py`, tables `S_*`) and use the **installed packages**,
+  not `src/atdc`. The success criterion is recovery of the density structure
+  of data with a known generating process, not agreement with k-means.
+- Out of scope for the first release (do not start them): new density
+  estimates or graphs, work on embeddings, selection of a representation by
+  stability, automatic UMAP tuning, interactive interfaces, distributed
+  computation, constrained clustering, unverified theoretical claims.
+
 ## Positioning (keep consistent in code comments and docs)
 
 - Peaks, prominence, union-find merging are ToMATo; peak-vs-saddle significance
@@ -170,7 +214,9 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   800 and 810, detectability controls 811–815, small clusters by dimension
   820–829, real-data vertex draws 900; high-dimension study dev 1100–1104 /
   final 1200–1209, sample size 1300–1302, cost 1400–1402, R comparison 1500,
-  real-data vertex draws 910–912. A new design needs new final seeds.
+  real-data vertex draws 910–912; software phase: PCA rules dev 1600–1602 /
+  final 1700–1709, benchmarks by structure dev 1800–1802 / final 1900–1909,
+  cost 2000–2002. A new design needs new final seeds.
   The 16 public tables were looked at while the stability rule was changed:
   they are development data for that rule.
   The two real data sets were looked at while representations were compared
@@ -179,9 +225,9 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   (`default_rng(seed)` twice gives correlated streams); use seed sequences.
 - Wall time is the criterion for cost; run timing benchmarks alone.
 - Existing result files are not overwritten; new evaluations get new names.
-- No package implementation or manuscript before the user's decision on the
-  Phase A report. R and Python are equals: neither is a port of the other, and
-  the R side must not require Python.
+- Packages and manuscript are being written (decision of 9 December 2026).
+  R and Python are equals: neither is a port of the other, and the R side
+  must not require Python.
 - Do not add features or select results for the sake of the submission.
 - Progress reports to the user are in Japanese; code, comments and docs in
   English.
@@ -222,6 +268,7 @@ and are reported as such.
 - `src/atdc/baselines.py` — wrappers around existing implementations
 - `benchmarks/NN_*.py` — numbered, each writes `results/raw/NN_*.csv`;
   `06_report.py` (Phase 1), `11_report_v2.py` (Phase 2), `18_report_A.py`
-  (Phase A, files `A_*`) and `33_report_H.py` (high-dimension study, files
-  `H_*`) build `results/summary/` and `results/figures/`
+  (Phase A, files `A_*`), `33_report_H.py` (high-dimension study, files
+  `H_*`) and `40_report_S.py` (software phase, files `S_*`) build
+  `results/summary/` and `results/figures/`
 - `benchmarks/r/` — R prototype and densityCut runner (called by `14`, `15`, `16`)

@@ -12,8 +12,17 @@ Phase A measured that before any package was written. Its report is
 is sound, the purpose first stated for it is not supported — **GO as a density
 cluster tree toolkit** for data with at least about a thousand rows and about
 ten dimensions or fewer; **not as a validator of k-means analyses**. The
-decision is pending with the maintainers. No package exists yet; when built, the packages will live in their own
-repository and this one remains the research record.
+decision was taken in December 2026 (next paragraph); the packages live in
+their own repositories and this one remains the research record.
+
+**Software phase (from 9 December 2026).** The maintainers decided: research
+on new algorithms and on high dimension is closed, and the uniform subsample
+tree is built as research software for SoftwareX — a Python package
+([ATDC-py](https://github.com/dsc-chiba-u/ATDC-py)) and an R package
+([ATDC-r](https://github.com/dsc-chiba-u/ATDC-r)), both named `atdc`
+("A Toolkit for Density Clustering"), from one specification. This
+repository keeps the research record and the benchmarks of the packages.
+Progress, in Japanese: [`docs/softwarex_progress_ja.md`](docs/softwarex_progress_ja.md).
 
 **High-dimension study (December 2026).** A follow-up asked why the tree
 fails in high dimension and whether existing techniques repair it
