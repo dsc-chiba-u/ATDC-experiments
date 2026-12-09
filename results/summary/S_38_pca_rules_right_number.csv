@@ -1,0 +1,13 @@
+row,parallel,parallel_std,mle
+noise sd 0.5 x cluster scale,0.625,1.0,1.0
+"noise sd 0.5 x cluster scale, axis-aligned",0.0,0.05,1.0
+noise sd 1 x,0.562,1.0,1.0
+"noise sd 1 x, axis-aligned",0.0,0.075,1.0
+noise sd 2 x,0.5,0.6,0.5
+"noise sd 2 x, axis-aligned",0.0,0.05,0.5
+"noise sd 4 x (structure has
+the smaller variance)",0.05,0.0,0.0
+"noise sd 4 x (structure has
+the smaller variance), axis-aligned",0.0,0.05,0.0
+strong noise factors,0.0,0.0,0.0
+curved sheet,0.25,0.0,0.0

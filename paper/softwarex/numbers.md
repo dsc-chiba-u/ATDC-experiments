@@ -131,6 +131,54 @@
 | `\colsFiftyKmTrue` | 0.98 | mean ARI of kmeans:true_k with 50 columns (2 carry structure) |
 | `\colsFiftyFlagged` | 100 | % of raw fits with 50 columns that carry a dimension note or warning |
 | `\colsFiftyDim` | 27.3 | mean estimated intrinsic dimension, 50 columns |
+| `\pcaRightHalfPar` | 62 | % of runs with the true number of components, parallel, noise sd x0.5, rotated |
+| `\pcaAriHalfPar` | 0.81 | mean ARI after parallel, noise sd x0.5, rotated (failed selections excluded) |
+| `\pcaRightHalfParStd` | 100 | % of runs with the true number of components, parallel_std, noise sd x0.5, rotated |
+| `\pcaAriHalfParStd` | 0.94 | mean ARI after parallel_std, noise sd x0.5, rotated (failed selections excluded) |
+| `\pcaRightHalfMle` | 100 | % of runs with the true number of components, mle, noise sd x0.5, rotated |
+| `\pcaAriHalfMle` | 0.98 | mean ARI after mle, noise sd x0.5, rotated (failed selections excluded) |
+| `\pcaAriHalfNone` | 0.73 | mean ARI without reduction, noise sd x0.5, rotated |
+| `\pcaAriHalfManual` | 0.98 | mean ARI with the true number, noise sd x0.5, rotated |
+| `\pcaRightOnePar` | 56 | % of runs with the true number of components, parallel, noise sd x1, rotated |
+| `\pcaAriOnePar` | 0.80 | mean ARI after parallel, noise sd x1, rotated (failed selections excluded) |
+| `\pcaRightOneParStd` | 100 | % of runs with the true number of components, parallel_std, noise sd x1, rotated |
+| `\pcaAriOneParStd` | 0.88 | mean ARI after parallel_std, noise sd x1, rotated (failed selections excluded) |
+| `\pcaRightOneMle` | 100 | % of runs with the true number of components, mle, noise sd x1, rotated |
+| `\pcaAriOneMle` | 0.98 | mean ARI after mle, noise sd x1, rotated (failed selections excluded) |
+| `\pcaAriOneNone` | 0.52 | mean ARI without reduction, noise sd x1, rotated |
+| `\pcaAriOneManual` | 0.98 | mean ARI with the true number, noise sd x1, rotated |
+| `\pcaRightTwoPar` | 50 | % of runs with the true number of components, parallel, noise sd x2.0, rotated |
+| `\pcaAriTwoPar` | 0.75 | mean ARI after parallel, noise sd x2.0, rotated (failed selections excluded) |
+| `\pcaRightTwoParStd` | 60 | % of runs with the true number of components, parallel_std, noise sd x2.0, rotated |
+| `\pcaAriTwoParStd` | 0.70 | mean ARI after parallel_std, noise sd x2.0, rotated (failed selections excluded) |
+| `\pcaRightTwoMle` | 50 | % of runs with the true number of components, mle, noise sd x2.0, rotated |
+| `\pcaAriTwoMle` | 0.58 | mean ARI after mle, noise sd x2.0, rotated (failed selections excluded) |
+| `\pcaAriTwoNone` | 0.13 | mean ARI without reduction, noise sd x2.0, rotated |
+| `\pcaAriTwoManual` | 0.71 | mean ARI with the true number, noise sd x2.0, rotated |
+| `\pcaRightFourPar` | 5 | % of runs with the true number of components, parallel, noise sd x4.0, rotated |
+| `\pcaAriFourPar` | 0.11 | mean ARI after parallel, noise sd x4.0, rotated (failed selections excluded) |
+| `\pcaRightFourParStd` | 0 | % of runs with the true number of components, parallel_std, noise sd x4.0, rotated |
+| `\pcaAriFourParStd` | 0.01 | mean ARI after parallel_std, noise sd x4.0, rotated (failed selections excluded) |
+| `\pcaRightFourMle` | 0 | % of runs with the true number of components, mle, noise sd x4.0, rotated |
+| `\pcaAriFourMle` | 0.01 | mean ARI after mle, noise sd x4.0, rotated (failed selections excluded) |
+| `\pcaAriFourNone` | 0.01 | mean ARI without reduction, noise sd x4.0, rotated |
+| `\pcaAriFourManual` | 0.19 | mean ARI with the true number, noise sd x4.0, rotated |
+| `\pcaAxisParFailed` | 51 | % of runs in which parallel analysis selects nothing: structure in two uncorrelated columns |
+| `\pcaAxisMleRight` | 100 | % right, mle, structure in two uncorrelated columns, noise sd <= cluster scale |
+| `\pcaOneParFailed` | 90 | % of one-Gaussian runs in which parallel selects nothing |
+| `\pcaOneMleQ` | 1 | median number selected by mle on one Gaussian |
+| `\pcaSecondsPar` | 1.3 | median seconds of parallel analysis, 20000 x 50 (under load) |
+| `\pcaSecondsMle` | 0.02 | median seconds of the mle step, 20000 x 50 (under load) |
+| `\xlFits` | 66 | fits compared with the same vertices (defaults and the three PCA modes) |
+| `\xlIdentical` | 66 | of them with identical labels |
+| `\xlDatasets` | 21 | data sets in that comparison |
+| `\xlDensity` | 2e-12 | largest difference of a vertex density |
+| `\xlSameQ` | 66 | fits with the same number of components |
+| `\xlRefFits` | 17 | fits with the reference threshold and the same vertices |
+| `\xlRefIdentical` | 12 | of them with identical labels |
+| `\xlOwnBetween` | 0.86 | mean ARI between the languages, own generators |
+| `\xlOwnWithinPy` | 0.87 | mean ARI between two seeds, Python |
+| `\xlOwnWithinR` | 0.87 | mean ARI between two seeds, R |
 | `\realCellsDefaultClusters` | 10 | mean number of clusters, pbmc68k, default |
 | `\realCellsDefaultGrouped` | 0.38 | ARI with the grouped annotation, pbmc68k, default |
 | `\realCellsDefaultFine` | 0.09 | ARI with the fine annotation, pbmc68k, default |

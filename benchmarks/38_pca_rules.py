@@ -103,7 +103,13 @@ def task(job):
             s = score(vtree(arr), truth, L, K=rec["n_neighbors"], tau0=rec["threshold"], data=data)
             r.update({k: s[k] for k in ("ari", "nmi", "f1", "exact", "fp", "fn", "triplet_recall", "depth_mae",
                                         "best_ari") if k in s})
-            assert abs(label_scores(arr["labels"], L)["ari"] - s["ari"]) < 1e-9
+            # the package's own partition against the partition that the research tree code derives from
+            # the package's vertex densities and graph (two implementations of the same specification)
+            r["ari_package_labels"] = label_scores(arr["labels"], L)["ari"]
+            r["tree_codes_agree"] = bool(np.array_equal(
+                arr["labels"], vtree(arr).vertex_labels(rec["threshold"])[0][arr["nearest"]])) or float(
+                __import__("sklearn.metrics").metrics.adjusted_rand_score(
+                    arr["labels"], vtree(arr).vertex_labels(rec["threshold"])[0][arr["nearest"]])) == 1.0
         rows.append(r)
     worker.close()
     return rows

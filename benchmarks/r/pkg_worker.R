@@ -17,9 +17,11 @@ save <- isTRUE(args$save); args$save <- NULL
 if (!is.null(args$vertices)) args$vertices <- as.integer(args$vertices)
 rec <- list(status = "ok", language = "R", version = as.character(utils::packageVersion("atdc")))
 t0 <- proc.time()[["elapsed"]]
+c0 <- sum(proc.time()[c("user.self", "sys.self")])
 fit <- tryCatch(withCallingHandlers(do.call(atdc, c(list(x), args)), warning = function(w) invokeRestart("muffleWarning")),
                 atdc_pca_selection_error = function(e) e, error = function(e) e)
 rec$wall <- proc.time()[["elapsed"]] - t0
+rec$cpu <- sum(proc.time()[c("user.self", "sys.self")]) - c0    # CPU seconds of the fit
 if (inherits(fit, "condition")) {
   rec$status <- if (inherits(fit, "atdc_pca_selection_error")) "pca_failed" else "error"
   rec$reason <- substr(conditionMessage(fit), 1, 300)

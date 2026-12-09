@@ -161,13 +161,18 @@ def figure4():
     g = pd.read_csv(SUMMARY / "S_38_pca_rules_right_number.csv", index_col=0)
     ax = axes[1]
     order = list(g.index)
+    short = {}
+    for row in order:
+        s = row.replace("\n", " ").replace("noise sd ", "noise ").replace(" x cluster scale", "×").replace(" x", "×")
+        s = s.replace(" (structure has the smaller variance)", "").replace(", axis-aligned", ", aligned")
+        short[row] = s.replace("strong noise factors", "3 noise factors")
     y = np.arange(len(order))[::-1]
     for off, (mode, (label, color, _)) in zip((0.17, -0.17), [(m, styles[m]) for m in ("parallel", "mle")]):
         ax.barh(y + off, g.loc[order, mode], height=0.3, color=color, label=label)
     ax.set_yticks(y)
-    ax.set_yticklabels(order, fontsize=6.8)
+    ax.set_yticklabels([short[r] for r in order], fontsize=7)
     ax.set_xlim(0, 1)
-    ax.set_xlabel("share of runs with the true number of components")
+    ax.set_xlabel("runs in which the true number is selected (share)")
     ax.set_title("(b) what the two rules select", loc="left")
     ax.legend(frameon=False, fontsize=7, loc="lower right")
     save(fig, "fig4_columns")

@@ -1,0 +1,6 @@
+option,fits,ari_between_languages,ari_within_python,ari_within_r,same_clusters,same_q,py_reference,r_reference
+default,27,0.779,0.763,0.765,0.704,1.0,,
+pca_manual,13,0.981,0.979,0.979,1.0,1.0,,
+pca_mle,13,0.981,0.979,0.979,1.0,1.0,,
+pca_parallel,13,0.958,0.953,0.984,0.692,1.0,,
+reference,17,0.726,0.792,0.79,0.647,1.0,0.856,0.881

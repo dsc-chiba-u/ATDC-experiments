@@ -1,0 +1,6 @@
+option,fits,labels_identical,ari_min,max_density_diff,max_prominence_diff,same_clusters,same_q
+default,27,1.0,1.0,0.0,0.0,1.0,1.0
+pca_manual,13,1.0,1.0,0.0,0.0,1.0,1.0
+pca_mle,13,1.0,1.0,0.0,0.0,1.0,1.0
+pca_parallel,13,1.0,1.0,2e-12,2e-12,1.0,1.0
+reference,17,0.7058823529411765,0.560283856425,0.0,0.0,0.705882352941,1.0

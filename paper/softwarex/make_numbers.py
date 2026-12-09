@@ -95,6 +95,7 @@ if d is not None:
 d = read("38_pca_rules_final")
 if d is not None:
     d["failed"] = d.status != "ok"
+    d["ari"] = d.ari_package_labels                       # the package's own partition
     d["right"] = (d.q == d.q_true) & ~d.failed
     known = d[d.q_true.notna()]
 
@@ -152,9 +153,15 @@ if d is not None:
 d = read("41_cross_language_main")
 if d is not None:
     same = d[(d.comparison == "same vertices") & (d.py_status == "ok") & (d.r_status == "ok")]
-    add("xlFits", len(same), "fits compared with the same vertices", "{}")
-    add("xlIdentical", int(same.labels_identical.sum()), "of them with identical labels", "{}")
-    add("xlDensity", float(same.max_density_diff.max()), "largest difference of a vertex density", "{:.1e}")
+    det = same[same.option != "reference"]            # nothing random is left once the vertices are given
+    ref = same[same.option == "reference"]            # the reference samples come from each language's generator
+    add("xlFits", len(det), "fits compared with the same vertices (defaults and the three PCA modes)", "{}")
+    add("xlIdentical", int(det.labels_identical.sum()), "of them with identical labels", "{}")
+    add("xlDatasets", det.dataset.nunique(), "data sets in that comparison", "{}")
+    add("xlDensity", float(det.max_density_diff.max()), "largest difference of a vertex density", "{:.0e}")
+    add("xlSameQ", int((det.py_q.fillna(-1) == det.r_q.fillna(-1)).sum()), "fits with the same number of components", "{}")
+    add("xlRefFits", len(ref), "fits with the reference threshold and the same vertices", "{}")
+    add("xlRefIdentical", int(ref.labels_identical.sum()), "of them with identical labels", "{}")
     own = d[(d.comparison == "own seeds") & d.ari.notna()]
     add("xlOwnBetween", float(own.ari.mean()), "mean ARI between the languages, own generators")
     add("xlOwnWithinPy", float(own.ari_within_py.mean()), "mean ARI between two seeds, Python")

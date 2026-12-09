@@ -142,6 +142,14 @@ if d is not None:
 d = read("38_pca_rules_final")
 if d is not None:
     d["failed"] = d.status != "ok"
+    # the partition is the package's own; the column ari came from the research tree code applied to the
+    # package's densities and graph, which differs in the assignment of a merged peak in rare cases
+    # (softwarex_benchmark.md, section 5)
+    out(pd.DataFrame({"fits": [int(d.tree_codes_agree.notna().sum())],
+                      "identical_partitions": [int((d.tree_codes_agree == True).sum())],              # noqa: E712
+                      "largest_ari_difference": [float((d.ari - d.ari_package_labels).abs().max())]}),
+        "38_two_tree_codes", index=False)
+    d["ari"] = d.ari_package_labels
     d["q_right"] = np.where(d.q_true.notna() & ~d.failed, d.q == d.q_true, np.nan)
     d["q_error"] = np.where(d.q_true.notna() & ~d.failed, (d.q - d.q_true).abs(), np.nan)
     d["group"] = d.condition

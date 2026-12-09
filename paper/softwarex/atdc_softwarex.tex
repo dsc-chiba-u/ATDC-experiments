@@ -166,6 +166,14 @@ neighbour searches, $O(n)$ distance evaluations per vertex in the worst case
 and far fewer with a k-d tree in low dimension; the tree itself has $m$
 vertices whatever the size of the table.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture}
+\caption{The estimator, the results of one fit, and the two packages with
+the files they share.}
+\label{fig:architecture}
+\end{figure}
+
 Both packages are written in the high-level language only. The Python
 package (\texttt{atdc}) uses NumPy, SciPy and scikit-learn
 \cite{pedregosa2011} and follows the scikit-learn estimator interface; the R
@@ -329,9 +337,11 @@ rows).}
 
 On compact groups --- equal or unequal in size and density, with a small
 group of 0.5--5\,\%, sixteen at once, or nested in a hierarchy --- ATDC
-reaches an ARI of \compactMinAtdc--\compactMaxAtdc{} per data set, the same
-as ToMATo on all rows (\compactMinTomato--\compactMaxTomato): 4\,000 vertices
-lose nothing. The estimated tree has exactly the true peaks in
+reaches an ARI of \compactMinAtdc--\compactMaxAtdc{} per data set, against
+\compactMinTomato--\compactMaxTomato{} for ToMATo on all rows. The 4\,000
+vertices cost accuracy in one case only: among sixteen groups the shallowest
+is missed more often (\manySixteenAtdc{} against \manySixteenTomato). The
+estimated tree has exactly the true peaks in
 \compactTreeExact\,\% of these runs; in the hierarchical data the order of
 the merges is recovered with a recall of \hierMergeOrder, and saddle depths
 are estimated with a mean absolute error of \compactDepthErr{} in log-density.
@@ -357,9 +367,65 @@ ToMATo alike: differences of 0.1 in prominence are below the resolution of
 the estimate. Two fits with different random vertices agree with an ARI of
 \repeatAtdc.
 
-%%SECTION33%%
+\subsection{Many columns}
+\label{sec:columns}
 
-%%SECTION34%%
+Two of the structures above were embedded in 10, 20 and 50 columns: noise
+columns with the standard deviation of the groups were added and all columns
+rotated. Every default fit is flagged (estimated intrinsic dimension
+\colsTenDim, \colsTwentyDim{} and \colsFiftyDim), and its ARI falls to
+\colsTenRaw, \colsTwentyRaw{} and \colsFiftyRaw; ToMATo on all rows falls in
+the same way (\colsTenTomato, \colsTwentyTomato, \colsFiftyTomato), while
+k-means with the true number of clusters is unaffected (\colsTenKmTrue),
+because these groups are spherical. The reference threshold removes sampling
+peaks but also shallow true clusters and does not raise the ARI
+(\colsTenRef, \colsTwentyRef, \colsFiftyRef). With \texttt{pca="mle"} the
+ARI is \colsTenMle{} for all three widths (Fig.~\ref{fig:columns}a).
+
+A second experiment recorded what the two automatic rules select
+(Fig.~\ref{fig:columns}b). With isotropic noise not larger than the scale of
+the groups, the evidence of probabilistic PCA selects the two structured
+directions in \pcaRightOneMle\,\% of the runs. Parallel analysis on the
+covariance matrix selects them in \pcaRightOnePar\,\%: it is conservative
+after a dominant first component, and with \texttt{standardize=True}, its
+classical form, it selects them in \pcaRightOneParStd\,\%. When the structure
+lies in two uncorrelated columns, parallel analysis finds no dependence
+between columns and stops with an error in \pcaAxisParFailed\,\% of the runs.
+When the noise has twice the scale of the groups, both rules are right in
+half of the runs, and at four times --- the structure then has the smaller
+variance --- both keep noise directions and the tree of the reduced data
+shows no clusters (ARI \pcaAriFourMle). The last case is a limit of
+principal components, not of the rules, and the documentation states it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_columns}
+\caption{Two structured directions among many columns. (a) Agreement with
+the true density clusters without reduction and with the PCA modes (noise
+with the scale of the groups, all columns rotated). (b) Share of runs in
+which each automatic rule selects the two structured directions, by scale of
+the noise relative to the groups (``aligned'': the structure lies in two
+uncorrelated columns).}
+\label{fig:columns}
+\end{figure}
+
+
+\subsection{Cost, and agreement between the two packages}
+\label{sec:cost}
+
+%%COST%%
+
+The two packages were compared on \xlDatasets{} data sets with 20\,000 rows.
+When the R package is given the vertices drawn by the Python package, the
+labels of all rows are identical in \xlIdentical{} of \xlFits{} fits (defaults
+and the three PCA modes; the same number of components in every fit), and
+vertex densities differ by at most \xlDensity. The reference threshold uses
+each language's own random reference samples and therefore agrees in
+distribution only (identical partitions in \xlRefIdentical{} of \xlRefFits{}
+fits). When each language draws its own vertices, the ARI between the two
+languages (\xlOwnBetween) equals the ARI between two seeds of one language
+(\xlOwnWithinPy{} in Python, \xlOwnWithinR{} in R).
+
 
 \subsection{Two real data sets}
 \label{sec:real}

@@ -130,6 +130,54 @@
 \newcommand{\colsFiftyKmTrue}{0.98}  % mean ARI of kmeans:true_k with 50 columns (2 carry structure)
 \newcommand{\colsFiftyFlagged}{100}  % % of raw fits with 50 columns that carry a dimension note or warning
 \newcommand{\colsFiftyDim}{27.3}  % mean estimated intrinsic dimension, 50 columns
+\newcommand{\pcaRightHalfPar}{62}  % % of runs with the true number of components, parallel, noise sd x0.5, rotated
+\newcommand{\pcaAriHalfPar}{0.81}  % mean ARI after parallel, noise sd x0.5, rotated (failed selections excluded)
+\newcommand{\pcaRightHalfParStd}{100}  % % of runs with the true number of components, parallel_std, noise sd x0.5, rotated
+\newcommand{\pcaAriHalfParStd}{0.94}  % mean ARI after parallel_std, noise sd x0.5, rotated (failed selections excluded)
+\newcommand{\pcaRightHalfMle}{100}  % % of runs with the true number of components, mle, noise sd x0.5, rotated
+\newcommand{\pcaAriHalfMle}{0.98}  % mean ARI after mle, noise sd x0.5, rotated (failed selections excluded)
+\newcommand{\pcaAriHalfNone}{0.73}  % mean ARI without reduction, noise sd x0.5, rotated
+\newcommand{\pcaAriHalfManual}{0.98}  % mean ARI with the true number, noise sd x0.5, rotated
+\newcommand{\pcaRightOnePar}{56}  % % of runs with the true number of components, parallel, noise sd x1, rotated
+\newcommand{\pcaAriOnePar}{0.80}  % mean ARI after parallel, noise sd x1, rotated (failed selections excluded)
+\newcommand{\pcaRightOneParStd}{100}  % % of runs with the true number of components, parallel_std, noise sd x1, rotated
+\newcommand{\pcaAriOneParStd}{0.88}  % mean ARI after parallel_std, noise sd x1, rotated (failed selections excluded)
+\newcommand{\pcaRightOneMle}{100}  % % of runs with the true number of components, mle, noise sd x1, rotated
+\newcommand{\pcaAriOneMle}{0.98}  % mean ARI after mle, noise sd x1, rotated (failed selections excluded)
+\newcommand{\pcaAriOneNone}{0.52}  % mean ARI without reduction, noise sd x1, rotated
+\newcommand{\pcaAriOneManual}{0.98}  % mean ARI with the true number, noise sd x1, rotated
+\newcommand{\pcaRightTwoPar}{50}  % % of runs with the true number of components, parallel, noise sd x2.0, rotated
+\newcommand{\pcaAriTwoPar}{0.75}  % mean ARI after parallel, noise sd x2.0, rotated (failed selections excluded)
+\newcommand{\pcaRightTwoParStd}{60}  % % of runs with the true number of components, parallel_std, noise sd x2.0, rotated
+\newcommand{\pcaAriTwoParStd}{0.70}  % mean ARI after parallel_std, noise sd x2.0, rotated (failed selections excluded)
+\newcommand{\pcaRightTwoMle}{50}  % % of runs with the true number of components, mle, noise sd x2.0, rotated
+\newcommand{\pcaAriTwoMle}{0.58}  % mean ARI after mle, noise sd x2.0, rotated (failed selections excluded)
+\newcommand{\pcaAriTwoNone}{0.13}  % mean ARI without reduction, noise sd x2.0, rotated
+\newcommand{\pcaAriTwoManual}{0.71}  % mean ARI with the true number, noise sd x2.0, rotated
+\newcommand{\pcaRightFourPar}{5}  % % of runs with the true number of components, parallel, noise sd x4.0, rotated
+\newcommand{\pcaAriFourPar}{0.11}  % mean ARI after parallel, noise sd x4.0, rotated (failed selections excluded)
+\newcommand{\pcaRightFourParStd}{0}  % % of runs with the true number of components, parallel_std, noise sd x4.0, rotated
+\newcommand{\pcaAriFourParStd}{0.01}  % mean ARI after parallel_std, noise sd x4.0, rotated (failed selections excluded)
+\newcommand{\pcaRightFourMle}{0}  % % of runs with the true number of components, mle, noise sd x4.0, rotated
+\newcommand{\pcaAriFourMle}{0.01}  % mean ARI after mle, noise sd x4.0, rotated (failed selections excluded)
+\newcommand{\pcaAriFourNone}{0.01}  % mean ARI without reduction, noise sd x4.0, rotated
+\newcommand{\pcaAriFourManual}{0.19}  % mean ARI with the true number, noise sd x4.0, rotated
+\newcommand{\pcaAxisParFailed}{51}  % % of runs in which parallel analysis selects nothing: structure in two uncorrelated columns
+\newcommand{\pcaAxisMleRight}{100}  % % right, mle, structure in two uncorrelated columns, noise sd <= cluster scale
+\newcommand{\pcaOneParFailed}{90}  % % of one-Gaussian runs in which parallel selects nothing
+\newcommand{\pcaOneMleQ}{1}  % median number selected by mle on one Gaussian
+\newcommand{\pcaSecondsPar}{1.3}  % median seconds of parallel analysis, 20000 x 50 (under load)
+\newcommand{\pcaSecondsMle}{0.02}  % median seconds of the mle step, 20000 x 50 (under load)
+\newcommand{\xlFits}{66}  % fits compared with the same vertices (defaults and the three PCA modes)
+\newcommand{\xlIdentical}{66}  % of them with identical labels
+\newcommand{\xlDatasets}{21}  % data sets in that comparison
+\newcommand{\xlDensity}{2e-12}  % largest difference of a vertex density
+\newcommand{\xlSameQ}{66}  % fits with the same number of components
+\newcommand{\xlRefFits}{17}  % fits with the reference threshold and the same vertices
+\newcommand{\xlRefIdentical}{12}  % of them with identical labels
+\newcommand{\xlOwnBetween}{0.86}  % mean ARI between the languages, own generators
+\newcommand{\xlOwnWithinPy}{0.87}  % mean ARI between two seeds, Python
+\newcommand{\xlOwnWithinR}{0.87}  % mean ARI between two seeds, R
 \newcommand{\realCellsDefaultClusters}{10}  % mean number of clusters, pbmc68k, default
 \newcommand{\realCellsDefaultGrouped}{0.38}  % ARI with the grouped annotation, pbmc68k, default
 \newcommand{\realCellsDefaultFine}{0.09}  % ARI with the fine annotation, pbmc68k, default

@@ -4,8 +4,10 @@ existing methods for scale, by number of rows and columns.
 Every fit runs in a fresh process, one at a time, single-threaded, on an
 otherwise idle machine (the load before each run is recorded).  ``wall`` is
 the fit alone (reading the data and starting the interpreter are not
-counted; they are in ``process_wall``).  ``rss_peak_mb`` is the peak resident
-memory of the process, the data included.
+counted; they are in ``process_wall``); ``cpu`` is the CPU time of the fit,
+which equals the wall time on an idle machine for these single-threaded fits
+and is the less distorted of the two when other jobs run.  ``rss_peak_mb`` is
+the peak resident memory of the process, the data included.
 
 Data: three Gaussians in 2 columns; for more columns, noise columns of the
 same scale are added and all columns rotated.
@@ -49,7 +51,7 @@ if args.worker:                                            # ---- one competitor
     method, path, n, d, out = args.worker
     n, d = int(n), int(d)
     X = np.ascontiguousarray(np.fromfile(path, dtype=np.float64).reshape((n, d), order="F"))
-    t0 = time.perf_counter()
+    t0, c0 = time.perf_counter(), time.process_time()
     if method == "kmeans":
         from sklearn.cluster import KMeans
         labels = KMeans(3, n_init=10, random_state=0).fit_predict(X)
@@ -65,7 +67,8 @@ if args.worker:                                            # ---- one competitor
         raise SystemExit(method)
     wall = time.perf_counter() - t0
     hwm = [line for line in open("/proc/self/status") if line.startswith("VmHWM")][0]
-    json.dump({"status": "ok", "wall": wall, "n_clusters": int(len(set(labels.tolist()) - {-1})),
+    json.dump({"status": "ok", "wall": wall, "cpu": time.process_time() - c0,
+               "n_clusters": int(len(set(labels.tolist()) - {-1})),
                "rss_peak_mb": int("".join(c for c in hwm if c.isdigit())) / 1024.0}, open(out, "w"))
     sys.exit(0)
 
@@ -122,7 +125,7 @@ for n, d in SIZES:
                     language, extra = PKG[method]
                     rec, _ = run_once(language, X, dict(extra, seed=seed), timeout=args.limit, workdir=wd,
                                       data_file=data_file)
-                    r = dict(base, **{k: rec.get(k) for k in ("status", "reason", "wall", "process_wall",
+                    r = dict(base, **{k: rec.get(k) for k in ("status", "reason", "wall", "cpu", "process_wall",
                                                                 "rss_peak_mb", "n_clusters", "intrinsic_dim", "q",
                                                                 "pca_time", "reference_time", "t_read")})
                     for k, v in (rec.get("timings") or {}).items():

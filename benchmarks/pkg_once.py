@@ -27,7 +27,7 @@ if "seed" in args:
     args["random_state"] = args.pop("seed")
 rec = {"status": "ok", "language": "Python", "version": atdc.__version__}
 warnings.simplefilter("ignore")
-t0 = time.perf_counter()
+t0, c0 = time.perf_counter(), time.process_time()
 try:
     model = ATDC(**args).fit(X)
 except PCASelectionError as e:
@@ -37,6 +37,7 @@ except Exception as e:                                   # recorded by the calle
     rec.update(status="error", reason=repr(e)[:300])
     model = None
 rec["wall"] = time.perf_counter() - t0
+rec["cpu"] = time.process_time() - c0            # CPU seconds of the fit (less sensitive to a loaded machine)
 if model is not None:
     hwm = [line for line in open("/proc/self/status") if line.startswith("VmHWM")][0]
     tree = model.tree_

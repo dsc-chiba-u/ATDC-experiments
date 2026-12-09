@@ -1,0 +1,521 @@
+{
+ "args": {
+  "n": 20000,
+  "seed0": 1700,
+  "seeds": 10,
+  "jobs": 28,
+  "tag": "final"
+ },
+ "env": {
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "machine": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "threads": "1"
+ },
+ "specs": [
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 10,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 100,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 10,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 100,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "sigma": 0.5,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "sigma": 2.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "sigma": 4.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "sigma": 0.5,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "sigma": 2.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "sigma": 4.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "sigma": 0.5,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "sigma": 2.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "sigma": 4.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "sigma": 0.5,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "sigma": 2.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "sigma": 4.0,
+    "rotate": true
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 10,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 100,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 10,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 1",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 100,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "sigma": 0.5,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "sigma": 2.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "sigma": 4.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "sigma": 0.5,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "sigma": 2.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "sigma": 4.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "sigma": 0.5,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "sigma": 2.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "sigma": 4.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 0.5",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "sigma": 0.5,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 2.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "sigma": 2.0,
+    "rotate": false
+   }
+  ],
+  [
+   "gap 4.0",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "sigma": 4.0,
+    "rotate": false
+   }
+  ],
+  [
+   "noise factors",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 20,
+    "noise": "factor",
+    "rotate": true
+   }
+  ],
+  [
+   "noise factors",
+   {
+    "family": "type1",
+    "core": "gauss3",
+    "D": 50,
+    "noise": "factor",
+    "rotate": true
+   }
+  ],
+  [
+   "noise factors",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 20,
+    "noise": "factor",
+    "rotate": true
+   }
+  ],
+  [
+   "noise factors",
+   {
+    "family": "type1",
+    "core": "hier",
+    "D": 50,
+    "noise": "factor",
+    "rotate": true
+   }
+  ],
+  [
+   "curved sheet",
+   {
+    "family": "type2",
+    "core": "gauss3",
+    "J": 5,
+    "eps": 0.3
+   }
+  ],
+  [
+   "curved sheet",
+   {
+    "family": "type2",
+    "core": "gauss3",
+    "J": 25,
+    "eps": 0.3
+   }
+  ],
+  [
+   "curved sheet",
+   {
+    "family": "type2",
+    "core": "hier",
+    "J": 5,
+    "eps": 0.3
+   }
+  ],
+  [
+   "curved sheet",
+   {
+    "family": "type2",
+    "core": "hier",
+    "J": 25,
+    "eps": 0.3
+   }
+  ],
+  [
+   "structure in every column",
+   {
+    "family": "cube",
+    "k": 5
+   }
+  ],
+  [
+   "structure in every column",
+   {
+    "family": "blobs",
+    "D": 20
+   }
+  ],
+  [
+   "structure in every column",
+   {
+    "family": "blobs",
+    "D": 50
+   }
+  ],
+  [
+   "one Gaussian",
+   {
+    "family": "gauss1",
+    "D": 5
+   }
+  ],
+  [
+   "one Gaussian",
+   {
+    "family": "gauss1",
+    "D": 20
+   }
+  ],
+  [
+   "one Gaussian",
+   {
+    "family": "gauss1",
+    "D": 50
+   }
+  ]
+ ]
+}
