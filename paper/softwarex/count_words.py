@@ -16,7 +16,7 @@ body = re.sub(r"\\begin\{(table|figure)\*?\}.*?\\end\{\1\*?\}", " ", body, flags
 
 
 def words(s):
-    s = re.sub(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}", " ", s, flags=re.S)       # code listings: counted separately
+    s = re.sub(r"\\begin\{verbatim\}.*?\\end\{verbatim\}", " ", s, flags=re.S)           # code listings: counted separately
     s = re.sub(r"\\(cite|ref|label|url)\{[^}]*\}", " ", s)
     s = re.sub(r"\$[^$]*\$", " x ", s)
     s = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?", " ", s)
@@ -24,7 +24,7 @@ def words(s):
     return len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'./-]*", s))
 
 
-code = sum(len(c.split()) for c in re.findall(r"\\begin\{lstlisting\}.*?\n(.*?)\\end\{lstlisting\}", body, re.S))
+code = sum(len(c.split()) for c in re.findall(r"\\begin\{verbatim\}\n(.*?)\\end\{verbatim\}", body, re.S))
 parts = {"abstract": words(abstract), "sections 1-5": words(body), "captions": words(captions), "code listings": code}
 for k, v in parts.items():
     print(f"{k:14s} {v}")

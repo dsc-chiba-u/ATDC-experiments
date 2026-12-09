@@ -176,10 +176,37 @@ references, development seeds 1100–1104 and report seeds 1200–1209.
   projection agree to 10⁻¹² with identical labels; FastICA agrees to a few
   degrees; UMAP cannot be made identical.
 
+## Software phase in brief
+
+The packages ([ATDC-py](https://github.com/dsc-chiba-u/ATDC-py),
+[ATDC-r](https://github.com/dsc-chiba-u/ATDC-r)) implement one specification
+(version 1.0, in the package repositories). Their benchmarks are here
+([`docs/softwarex_benchmark.md`](docs/softwarex_benchmark.md)); every run
+calls the installed packages in processes of their own.
+
+* **Structures.** On compact groups, small groups, a hierarchy and unimodal
+  data (20 000 rows, ten repetitions) the package is as accurate as ToMATo on
+  all rows (adjusted Rand index 0.95–0.99; sixteen groups 0.93 against 0.96).
+  Rings are split in 3 runs of 10 at the default threshold (HDBSCAN: exact).
+  k-means with the true number of clusters is as good on compact Gaussian
+  groups, in any number of columns.
+* **Columns.** With two structured directions among 10, 20, 50 columns the
+  default fit falls to 0.79, 0.61, 0.38 and is flagged; `pca="mle"` restores
+  0.98. Parallel analysis selects the two directions in 56 % of the runs
+  (100 % on standardised columns), the evidence in 100 %; neither works when
+  the structure has the smaller variance.
+* **Two packages.** Given the same vertices, R and Python return identical
+  labels (66 of 66 fits); the report files of four analyses are identical
+  byte for byte.
+
 ## Documents
 
 | File | Content |
 |---|---|
+| [`docs/softwarex_progress_ja.md`](docs/softwarex_progress_ja.md) | Software phase: report of every phase, in Japanese (self-contained) |
+| [`docs/softwarex_benchmark.md`](docs/softwarex_benchmark.md) | Benchmarks of the packages: structures, PCA modes, cost, agreement of R and Python, real data |
+| [`docs/softwarex_requirements.md`](docs/softwarex_requirements.md) | What SoftwareX asks for (template version 6, March 2026) |
+| [`paper/softwarex/`](paper/softwarex/) | Manuscript in the journal's template; figures and numbers are generated |
 | [`docs/highdim_report.md`](docs/highdim_report.md) | High-dimension study: what fails first, what repairs it, consequences |
 | [`docs/highdim_memo_ja.md`](docs/highdim_memo_ja.md) | The same in Japanese: a self-contained summary |
 | [`docs/highdim_literature.md`](docs/highdim_literature.md) | prior work and software for the high-dimension study |
@@ -214,7 +241,8 @@ references, development seeds 1100–1104 and report seeds 1200–1209.
 | Real data | Phase A: 16 public tables, 68 579 cells (PCA-50), 18 221 documents (384-d and 768-d embeddings) |
 | High-dimension study utilities (`src/atdc/highdim.py`): data with known signal coordinates, representations, graph and density variants, reference floor, local projection | study code, tested (`tests/test_highdim.py`); not package code |
 | R versions of the candidate preparations (`benchmarks/r/hd_cross_language.R`) | done; used only to measure agreement with Python |
-| R and Python packages, manuscript | **not started** — waits for the decision on the Phase A report |
+| R and Python packages | in their own repositories (ATDC-py, ATDC-r); benchmarks here call the installed packages (`benchmarks/pkg_worker.py`, `pkg_once.py`, `r/pkg_worker.R`) |
+| Manuscript | draft in `paper/softwarex/` |
 
 ## Running
 
@@ -290,6 +318,18 @@ $PY benchmarks/32_hd_compare.py --tag final                               # next
 $PY benchmarks/34_hd_cross_language.py --tag main                         # R against Python
 $PY benchmarks/30_hd_cost.py --tag main                                   # end-to-end time and memory (run alone)
 $PY benchmarks/33_report_H.py                                             # results/summary/H_*, results/figures/H_*
+
+# Software phase: the installed packages (ATDC-py in ../ATDC-py/.venv, ATDC-r in ./.conda-env-r)
+$PY benchmarks/35_pca_selection_dev.py --tag dev                          # candidate definitions of the PCA modes (seeds 1600-1602)
+$PY benchmarks/36_structure.py --tag dev --seed0 1800 --seeds 3           # structures, development seeds
+$PY benchmarks/36_structure.py --tag final                                # structures next to ToMATo, HDBSCAN, DBSCAN, k-means (seeds 1900-1909)
+$PY benchmarks/38_pca_rules.py --tag final                                # what the PCA modes select (seeds 1700-1709)
+$PY benchmarks/39_real.py --tag main                                      # the two real data sets
+$PY benchmarks/41_cross_language.py --tag main                            # R against Python on real runs
+$PY benchmarks/37_cost.py --tag main                                      # time and memory (run alone; hours)
+$PY benchmarks/40_report_S.py                                             # results/summary/S_*, results/figures/S_*
+(cd paper/softwarex && $PY make_numbers.py && ../../../ATDC-py/.venv/bin/python make_figures.py \
+   && latexmk -pdf atdc_softwarex.tex)                                    # manuscript
 ```
 
 All methods run single-threaded. Seeds: Phase 1 reported on 0–9 with Stage B

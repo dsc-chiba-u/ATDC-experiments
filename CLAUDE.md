@@ -181,6 +181,26 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   script `40_report_S.py`, tables `S_*`) and use the **installed packages**,
   not `src/atdc`. The success criterion is recovery of the density structure
   of data with a known generating process, not agreement with k-means.
+- Measured with the packages (`docs/softwarex_benchmark.md`): as accurate as
+  ToMATo on all rows on structures made of density peaks (within 0.01;
+  sixteen groups 0.93 against 0.96 — the one case in which the subsample
+  costs accuracy); one cluster for unimodal data in two dimensions in every
+  run; rings split in 3 runs of 10 at the default threshold while HDBSCAN is
+  exact; modes within about 0.1 of the threshold are not decided; k-means
+  with the true k is as good or better on compact Gaussian groups in any
+  number of columns. Say all of this together; never quote the strengths
+  without the weaknesses.
+- Tie rule found in the benchmarks: when the component of a merged peak
+  reaches two kept clusters at one vertex, the edge order of the
+  specification (higher neighbour first) decides which receives it. The
+  packages follow it; `src/atdc/mergetree.py` (research code) does not in
+  its reduced edge list, so its partitions differ from the packages' in rare
+  cases (1 of 3255 fits) with the same peaks and prominences. Do not "fix"
+  the research code (old results depend on it); for partitions of package
+  fits use the package's labels.
+- Timing must be measured alone. On 9 December 2026 the machine was
+  saturated by other sessions (load about 100); rows of `37_cost_loaded` are
+  upper bounds. A clean run has the tag `main`.
 - Out of scope for the first release (do not start them): new density
   estimates or graphs, work on embeddings, selection of a representation by
   stability, automatic UMAP tuning, interactive interfaces, distributed

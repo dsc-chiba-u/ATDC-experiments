@@ -5,10 +5,6 @@
 
 \usepackage{amssymb}
 \usepackage{hyperref}
-\usepackage{booktabs}
-\usepackage{listings}
-\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, showstringspaces=false,
-        frame=single, framesep=3pt, aboveskip=6pt, belowskip=6pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
 
@@ -250,7 +246,8 @@ generated Methods paragraph.
 
 The same analysis in Python and in R:
 
-\begin{lstlisting}[language=Python]
+{\footnotesize
+\begin{verbatim}
 from atdc import ATDC, load_example
 X = load_example()                      # 3000 rows, 2 columns
 model = ATDC(random_state=0).fit(X)
@@ -260,9 +257,11 @@ model.get_labels(n_clusters=2)          # another partition, same tree
 model.plot_tree(); model.plot_path()
 model.report("atdc_report")
 ATDC(pca="mle", threshold="reference").fit(load_example("noisy"))
-\end{lstlisting}
+\end{verbatim}
+}
 
-\begin{lstlisting}[language=R]
+{\footnotesize
+\begin{verbatim}
 library(atdc)
 x <- load_example()
 fit <- atdc(x, seed = 0)
@@ -272,7 +271,8 @@ get_labels(fit, n_clusters = 2)
 plot_tree(fit); plot_path(fit)
 report(fit, "atdc_report")
 atdc(load_example("noisy"), pca = "mle", threshold = "reference")
-\end{lstlisting}
+\end{verbatim}
+}
 
 Argument names and defaults are identical; a fitted attribute
 \texttt{model.name\_} in Python is the element \texttt{fit\$name} in R, and a
