@@ -192,7 +192,7 @@ Phase 1（仕様の確定）、Phase 2（両言語のコア実装）、Phase 3�
 | ATDC-py | テスト（Linux で Python 3.10〜3.13、macOS、Windows、下限依存）、lint、配布物のビルド | 成功 |
 | ATDC-py / ATDC-r | 共有ファイル（仕様書・メッセージ表・適合性データ・例題データ・ガイド原稿）の同一性 | 成功 |
 | ATDC-py / ATDC-r | 両言語のレポート比較 | 成功 |
-| ATDC-r | R CMD check（Linux の devel・release・oldrel、macOS、Windows） | 実行中（結果は Phase 6 の報告に記載） |
+| ATDC-r | R CMD check（Linux の devel・release・oldrel、macOS、Windows） | 成功（5 環境すべて） |
 
 ### 5. 性能や仕様に関する判断
 
