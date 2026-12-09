@@ -25,7 +25,12 @@ exceeds the time limit is recorded as such.
 
 Seeds 2000-2002.
 
-usage: 37_cost.py [--tag main] [--reps 3] [--limit 3600]
+Runs: ``main`` (packages 0.9.0 and the existing methods, 9 December 2026);
+``v091`` (the packages alone after the change of their matrix search for
+large tables, version 0.9.1: ``--only atdc``).  The package version is
+recorded in every row.
+
+usage: 37_cost.py [--tag main] [--reps 3] [--limit 3600] [--only TEXT]
        37_cost.py --worker METHOD data.bin n d out.json      (internal)
 """
 import argparse
@@ -40,6 +45,7 @@ ap.add_argument("--tag", default="main")
 ap.add_argument("--reps", type=int, default=3)
 ap.add_argument("--limit", type=int, default=3600)
 ap.add_argument("--sizes", default="")
+ap.add_argument("--only", default="", help="run only the methods whose name contains this text")
 ap.add_argument("--worker", nargs=5, default=None)
 args = ap.parse_args()
 
@@ -116,6 +122,8 @@ for n, d in SIZES:
             data_file = os.path.join(wd, "x.bin")
             np.asfortranarray(X, dtype=np.float64).T.tofile(data_file)
             for method in [*PKG, "kmeans", "hdbscan", "tomato"]:
+                if args.only not in method:
+                    continue
                 base = dict(method=method, n=n, d=d, seed=seed, load_before=os.getloadavg()[0])
                 reason = skip_reason(method, n, d)
                 if reason:
@@ -127,7 +135,7 @@ for n, d in SIZES:
                                       data_file=data_file)
                     r = dict(base, **{k: rec.get(k) for k in ("status", "reason", "wall", "cpu", "process_wall",
                                                                 "rss_peak_mb", "n_clusters", "intrinsic_dim", "q",
-                                                                "pca_time", "reference_time", "t_read")})
+                                                                "pca_time", "reference_time", "t_read", "version")})
                     for k, v in (rec.get("timings") or {}).items():
                         r[f"t_{k}"] = v
                 else:

@@ -168,6 +168,109 @@
 \newcommand{\pcaOneMleQ}{1}  % median number selected by mle on one Gaussian
 \newcommand{\pcaSecondsPar}{1.3}  % median seconds of parallel analysis, 20000 x 50 (under load)
 \newcommand{\pcaSecondsMle}{0.02}  % median seconds of the mle step, 20000 x 50 (under load)
+\newcommand{\packageVersion}{0.9.1}  % version of the packages in the cost run
+\newcommand{\costCondition}{wall time on an idle machine}  % what the cost numbers are
+\newcommand{\wallTenKTwoPy}{0.08}  % median seconds, atdc_py, 10000 x 2
+\newcommand{\wallTenKTwoR}{0.13}  % median seconds, atdc_r, 10000 x 2
+\newcommand{\wallTenKTwoTomato}{0.31}  % median seconds, tomato, 10000 x 2
+\newcommand{\wallTenKTwoHdb}{1.0}  % median seconds, hdbscan, 10000 x 2
+\newcommand{\wallTenKTwoKm}{0.84}  % median seconds, kmeans, 10000 x 2
+\newcommand{\wallTenKTwoPyRef}{0.72}  % median seconds, atdc_py_reference, 10000 x 2
+\newcommand{\memTenKTwoPy}{0.16}  % peak memory GB, atdc_py, 10000 x 2
+\newcommand{\memTenKTwoR}{0.12}  % peak memory GB, atdc_r, 10000 x 2
+\newcommand{\memTenKTwoTomato}{0.10}  % peak memory GB, tomato, 10000 x 2
+\newcommand{\memTenKTwoHdb}{0.15}  % peak memory GB, hdbscan, 10000 x 2
+\newcommand{\wallTenKTenPy}{0.60}  % median seconds, atdc_py, 10000 x 10
+\newcommand{\wallTenKTenR}{1.6}  % median seconds, atdc_r, 10000 x 10
+\newcommand{\wallTenKTenTomato}{1.2}  % median seconds, tomato, 10000 x 10
+\newcommand{\wallTenKTenHdb}{1.9}  % median seconds, hdbscan, 10000 x 10
+\newcommand{\wallTenKTenKm}{0.84}  % median seconds, kmeans, 10000 x 10
+\newcommand{\wallTenKTenPyRef}{5.1}  % median seconds, atdc_py_reference, 10000 x 10
+\newcommand{\wallTenKTenPyMle}{0.08}  % median seconds, atdc_py_pca_mle, 10000 x 10
+\newcommand{\wallTenKTenPyPar}{0.11}  % median seconds, atdc_py_pca_parallel, 10000 x 10
+\newcommand{\memTenKTenPy}{0.34}  % peak memory GB, atdc_py, 10000 x 10
+\newcommand{\memTenKTenR}{0.34}  % peak memory GB, atdc_r, 10000 x 10
+\newcommand{\memTenKTenTomato}{0.10}  % peak memory GB, tomato, 10000 x 10
+\newcommand{\memTenKTenHdb}{0.16}  % peak memory GB, hdbscan, 10000 x 10
+\newcommand{\wallTenKFiftyPy}{0.72}  % median seconds, atdc_py, 10000 x 50
+\newcommand{\wallTenKFiftyR}{2.8}  % median seconds, atdc_r, 10000 x 50
+\newcommand{\wallTenKFiftyTomato}{5.6}  % median seconds, tomato, 10000 x 50
+\newcommand{\wallTenKFiftyHdb}{5.6}  % median seconds, hdbscan, 10000 x 50
+\newcommand{\wallTenKFiftyKm}{0.87}  % median seconds, kmeans, 10000 x 50
+\newcommand{\wallTenKFiftyPyRef}{6.2}  % median seconds, atdc_py_reference, 10000 x 50
+\newcommand{\wallTenKFiftyPyMle}{0.08}  % median seconds, atdc_py_pca_mle, 10000 x 50
+\newcommand{\wallTenKFiftyPyPar}{0.27}  % median seconds, atdc_py_pca_parallel, 10000 x 50
+\newcommand{\memTenKFiftyPy}{0.34}  % peak memory GB, atdc_py, 10000 x 50
+\newcommand{\memTenKFiftyR}{0.44}  % peak memory GB, atdc_r, 10000 x 50
+\newcommand{\memTenKFiftyTomato}{0.10}  % peak memory GB, tomato, 10000 x 50
+\newcommand{\memTenKFiftyHdb}{0.16}  % peak memory GB, hdbscan, 10000 x 50
+\newcommand{\wallHundredKTwoPy}{0.16}  % median seconds, atdc_py, 100000 x 2
+\newcommand{\wallHundredKTwoR}{0.23}  % median seconds, atdc_r, 100000 x 2
+\newcommand{\wallHundredKTwoTomato}{1.5}  % median seconds, tomato, 100000 x 2
+\newcommand{\wallHundredKTwoHdb}{3.8}  % median seconds, hdbscan, 100000 x 2
+\newcommand{\wallHundredKTwoKm}{0.97}  % median seconds, kmeans, 100000 x 2
+\newcommand{\wallHundredKTwoPyRef}{1.1}  % median seconds, atdc_py_reference, 100000 x 2
+\newcommand{\memHundredKTwoPy}{0.16}  % peak memory GB, atdc_py, 100000 x 2
+\newcommand{\memHundredKTwoR}{0.12}  % peak memory GB, atdc_r, 100000 x 2
+\newcommand{\memHundredKTwoTomato}{0.37}  % peak memory GB, tomato, 100000 x 2
+\newcommand{\memHundredKTwoHdb}{0.19}  % peak memory GB, hdbscan, 100000 x 2
+\newcommand{\wallHundredKTenPy}{4.5}  % median seconds, atdc_py, 100000 x 10
+\newcommand{\wallHundredKTenR}{6.5}  % median seconds, atdc_r, 100000 x 10
+\newcommand{\wallHundredKTenTomato}{39.6}  % median seconds, tomato, 100000 x 10
+\newcommand{\wallHundredKTenHdb}{62.6}  % median seconds, hdbscan, 100000 x 10
+\newcommand{\wallHundredKTenKm}{1.0}  % median seconds, kmeans, 100000 x 10
+\newcommand{\wallHundredKTenPyRef}{35.0}  % median seconds, atdc_py_reference, 100000 x 10
+\newcommand{\wallHundredKTenPyMle}{0.17}  % median seconds, atdc_py_pca_mle, 100000 x 10
+\newcommand{\wallHundredKTenPyPar}{0.51}  % median seconds, atdc_py_pca_parallel, 100000 x 10
+\newcommand{\memHundredKTenPy}{0.35}  % peak memory GB, atdc_py, 100000 x 10
+\newcommand{\memHundredKTenR}{0.12}  % peak memory GB, atdc_r, 100000 x 10
+\newcommand{\memHundredKTenTomato}{0.38}  % peak memory GB, tomato, 100000 x 10
+\newcommand{\memHundredKTenHdb}{0.22}  % peak memory GB, hdbscan, 100000 x 10
+\newcommand{\wallHundredKFiftyPy}{5.2}  % median seconds, atdc_py, 100000 x 50
+\newcommand{\wallHundredKFiftyR}{12.5}  % median seconds, atdc_r, 100000 x 50
+\newcommand{\wallHundredKFiftyTomato}{1304}  % median seconds, tomato, 100000 x 50
+\newcommand{\wallHundredKFiftyHdb}{443}  % median seconds, hdbscan, 100000 x 50
+\newcommand{\wallHundredKFiftyKm}{1.5}  % median seconds, kmeans, 100000 x 50
+\newcommand{\wallHundredKFiftyPyRef}{41.6}  % median seconds, atdc_py_reference, 100000 x 50
+\newcommand{\wallHundredKFiftyPyMle}{0.25}  % median seconds, atdc_py_pca_mle, 100000 x 50
+\newcommand{\wallHundredKFiftyPyPar}{2.5}  % median seconds, atdc_py_pca_parallel, 100000 x 50
+\newcommand{\memHundredKFiftyPy}{0.37}  % peak memory GB, atdc_py, 100000 x 50
+\newcommand{\memHundredKFiftyR}{0.62}  % peak memory GB, atdc_r, 100000 x 50
+\newcommand{\memHundredKFiftyTomato}{0.40}  % peak memory GB, tomato, 100000 x 50
+\newcommand{\memHundredKFiftyHdb}{0.30}  % peak memory GB, hdbscan, 100000 x 50
+\newcommand{\wallMillionTwoPy}{0.94}  % median seconds, atdc_py, 1000000 x 2
+\newcommand{\wallMillionTwoR}{1.4}  % median seconds, atdc_r, 1000000 x 2
+\newcommand{\wallMillionTwoKm}{2.2}  % median seconds, kmeans, 1000000 x 2
+\newcommand{\wallMillionTwoPyRef}{5.3}  % median seconds, atdc_py_reference, 1000000 x 2
+\newcommand{\memMillionTwoPy}{0.19}  % peak memory GB, atdc_py, 1000000 x 2
+\newcommand{\memMillionTwoR}{0.24}  % peak memory GB, atdc_r, 1000000 x 2
+\newcommand{\wallMillionTenPy}{23.4}  % median seconds, atdc_py, 1000000 x 10
+\newcommand{\wallMillionTenR}{44.2}  % median seconds, atdc_r, 1000000 x 10
+\newcommand{\wallMillionTenKm}{3.3}  % median seconds, kmeans, 1000000 x 10
+\newcommand{\wallMillionTenPyMle}{1.1}  % median seconds, atdc_py_pca_mle, 1000000 x 10
+\newcommand{\wallMillionTenPyPar}{8.1}  % median seconds, atdc_py_pca_parallel, 1000000 x 10
+\newcommand{\memMillionTenPy}{0.41}  % peak memory GB, atdc_py, 1000000 x 10
+\newcommand{\memMillionTenR}{0.61}  % peak memory GB, atdc_r, 1000000 x 10
+\newcommand{\wallMillionFiftyPy}{47.1}  % median seconds, atdc_py, 1000000 x 50
+\newcommand{\wallMillionFiftyR}{95.1}  % median seconds, atdc_r, 1000000 x 50
+\newcommand{\wallMillionFiftyKm}{7.8}  % median seconds, kmeans, 1000000 x 50
+\newcommand{\wallMillionFiftyPyMle}{2.1}  % median seconds, atdc_py_pca_mle, 1000000 x 50
+\newcommand{\wallMillionFiftyPyPar}{41.4}  % median seconds, atdc_py_pca_parallel, 1000000 x 50
+\newcommand{\memMillionFiftyPy}{1.26}  % peak memory GB, atdc_py, 1000000 x 50
+\newcommand{\memMillionFiftyR}{2.66}  % peak memory GB, atdc_r, 1000000 x 50
+\newcommand{\costLoadMax}{2}  % largest load average before a timed run
+\newcommand{\growthTwoPy}{6}  % time for a million rows over time for 100 000 rows, atdc_py, 2 columns
+\newcommand{\growthTwoR}{6}  % time for a million rows over time for 100 000 rows, atdc_r, 2 columns
+\newcommand{\growthTenPy}{5}  % time for a million rows over time for 100 000 rows, atdc_py, 10 columns
+\newcommand{\growthTenR}{7}  % time for a million rows over time for 100 000 rows, atdc_r, 10 columns
+\newcommand{\growthFiftyPy}{9}  % time for a million rows over time for 100 000 rows, atdc_py, 50 columns
+\newcommand{\growthFiftyR}{8}  % time for a million rows over time for 100 000 rows, atdc_r, 50 columns
+\newcommand{\growthMin}{5}  % smallest factor in time from 100 000 to a million rows, both packages
+\newcommand{\growthMax}{9}  % largest factor in time from 100 000 to a million rows, both packages
+\newcommand{\speedHdbTen}{14}  % HDBSCAN over atdc_py, 100 000 x 10
+\newcommand{\speedTomatoTen}{9}  % ToMATo on all rows over atdc_py, 100 000 x 10
+\newcommand{\speedTomatoFifty}{250}  % ToMATo on all rows over atdc_py, 100 000 x 50
+\newcommand{\refOverFit}{8}  % reference threshold over default fit, median of six sizes
 \newcommand{\xlFits}{66}  % fits compared with the same vertices (defaults and the three PCA modes)
 \newcommand{\xlIdentical}{66}  % of them with identical labels
 \newcommand{\xlDatasets}{21}  % data sets in that comparison

@@ -1,0 +1,15 @@
+{
+ "partial": true,
+ "reason": "stopped by hand when the machine became idle; measured under a load average of 70-115 from other jobs, so the times are upper bounds; superseded by the run with the tag main",
+ "command": "37_cost.py --tag loaded --reps 2 --limit 3600",
+ "rows": 81,
+ "closed": "2026-12-09",
+ "env": {
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "machine": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "threads": "1"
+ }
+}

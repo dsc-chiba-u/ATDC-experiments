@@ -1,0 +1,18 @@
+method,n,d,status,runs
+atdc_py_pca_mle,10000,2,not run,3
+atdc_py_pca_mle,100000,2,not run,3
+atdc_py_pca_mle,1000000,2,not run,3
+atdc_py_pca_parallel,10000,2,not run,3
+atdc_py_pca_parallel,100000,2,not run,3
+atdc_py_pca_parallel,1000000,2,not run,3
+atdc_py_reference,1000000,10,not run,3
+atdc_py_reference,1000000,50,not run,3
+atdc_r_pca_mle,10000,2,not run,3
+atdc_r_pca_mle,100000,2,not run,3
+atdc_r_pca_mle,1000000,2,not run,3
+hdbscan,1000000,2,not run,3
+hdbscan,1000000,10,not run,3
+hdbscan,1000000,50,not run,3
+tomato,1000000,2,not run,3
+tomato,1000000,10,not run,3
+tomato,1000000,50,not run,3

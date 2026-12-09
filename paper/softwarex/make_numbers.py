@@ -126,31 +126,65 @@ if d is not None:
     add("pcaSecondsMle", float(d[(d["mode"] == "mle") & (d.D == 50)].pca_time.median()), "median seconds of the mle step, 20000 x 50 (under load)", "{:.2f}")
 
 # ---------------------------------------------------------------- 37: cost
-d = read("37_cost_main")
+d, idle = read("37_cost_main"), True
+if d is None:
+    d, idle = read("37_cost_loaded"), False      # measured under load: CPU seconds of the fit, an upper bound
 if d is not None:
-    ok = d[d.status == "ok"]
+    new = read("37_cost_v091") if idle else None  # the packages alone, version 0.9.1 (see 40_report_S.py)
+    if new is not None:
+        d = pd.concat([d[~d.method.str.startswith("atdc")], new], ignore_index=True)
+        add("packageVersion", str(new.version.dropna().iloc[0]), "version of the packages in the cost run")
+    ok = d[d.status == "ok"].copy()
+    ok["seconds"] = ok.wall if idle else ok.cpu
+    add("costCondition", "wall time on an idle machine" if idle else "CPU time, measured while other jobs ran",
+        "what the cost numbers are")
 
-    def wall(method, n, dd, column="wall"):
+    def cost(method, n, dd, column="seconds"):
         s = ok[(ok.method == method) & (ok.n == n) & (ok.d == dd)]
         return float(s[column].median()) if len(s) else float("nan")
 
     for n, nt in ((10 ** 4, "TenK"), (10 ** 5, "HundredK"), (10 ** 6, "Million")):
         for dd, dt in ((2, "Two"), (10, "Ten"), (50, "Fifty")):
             for method, mt in (("atdc_py", "Py"), ("atdc_r", "R"), ("tomato", "Tomato"), ("hdbscan", "Hdb"),
-                               ("kmeans", "Km")):
-                v = wall(method, n, dd)
+                               ("kmeans", "Km"), ("atdc_py_reference", "PyRef"), ("atdc_py_pca_mle", "PyMle"),
+                               ("atdc_py_pca_parallel", "PyPar")):
+                v = cost(method, n, dd)
                 if np.isfinite(v):
-                    add(f"wall{nt}{dt}{mt}", v, f"median wall seconds, {method}, {n} x {dd}", "{:.1f}" if v < 100 else "{:.0f}")
-            v = wall("atdc_py", n, dd, "rss_peak_mb")
-            if np.isfinite(v):
-                add(f"mem{nt}{dt}Py", v / 1024, f"peak memory GB, atdc_py, {n} x {dd}", "{:.2f}")
-            v = wall("atdc_r", n, dd, "rss_peak_mb")
-            if np.isfinite(v):
-                add(f"mem{nt}{dt}R", v / 1024, f"peak memory GB, atdc_r, {n} x {dd}", "{:.2f}")
-    add("costLoadMax", float(ok.load_before.max()), "largest load average before a timed run", "{:.1f}")
+                    add(f"wall{nt}{dt}{mt}", v, f"median seconds, {method}, {n} x {dd}",
+                        "{:.2f}" if v < 1 else "{:.1f}" if v < 100 else "{:.0f}")
+            for method, mt in (("atdc_py", "Py"), ("atdc_r", "R"), ("tomato", "Tomato"), ("hdbscan", "Hdb")):
+                v = cost(method, n, dd, "rss_peak_mb")
+                if np.isfinite(v):
+                    add(f"mem{nt}{dt}{mt}", v / 1024, f"peak memory GB, {method}, {n} x {dd}", "{:.2f}")
+    add("costLoadMax", float(ok.load_before.max()), "largest load average before a timed run", "{:.0f}")
+    for dd, dt in ((2, "Two"), (10, "Ten"), (50, "Fifty")):
+        for method, mt in (("atdc_py", "Py"), ("atdc_r", "R")):
+            add(f"growth{dt}{mt}", cost(method, 10 ** 6, dd) / cost(method, 10 ** 5, dd),
+                f"time for a million rows over time for 100 000 rows, {method}, {dd} columns", "{:.0f}")
+    growth = [cost(method, 10 ** 6, dd) / cost(method, 10 ** 5, dd) for method in ("atdc_py", "atdc_r")
+              for dd in (2, 10, 50)]
+    add("growthMin", float(min(growth)), "smallest factor in time from 100 000 to a million rows, both packages", "{:.0f}")
+    add("growthMax", float(max(growth)), "largest factor in time from 100 000 to a million rows, both packages", "{:.0f}")
+    add("speedHdbTen", cost("hdbscan", 10 ** 5, 10) / cost("atdc_py", 10 ** 5, 10),
+        "HDBSCAN over atdc_py, 100 000 x 10", "{:.0f}")
+    add("speedTomatoTen", cost("tomato", 10 ** 5, 10) / cost("atdc_py", 10 ** 5, 10),
+        "ToMATo on all rows over atdc_py, 100 000 x 10", "{:.0f}")
+    add("speedTomatoFifty", cost("tomato", 10 ** 5, 50) / cost("atdc_py", 10 ** 5, 50),
+        "ToMATo on all rows over atdc_py, 100 000 x 50", "{:.0f}")
+    add("refOverFit", float(np.median([cost("atdc_py_reference", n, dd) / cost("atdc_py", n, dd)
+                                       for n in (10 ** 4, 10 ** 5) for dd in (2, 10, 50)])),
+        "reference threshold over default fit, median of six sizes", "{:.0f}")
+    # sentences of the manuscript that are words, not macros: they must stay true
+    if idle:
+        assert max(cost("atdc_py", 10 ** 6, 10), cost("atdc_r", 10 ** 6, 10)) < 60, "abstract: less than a minute"
+        assert cost("atdc_py_pca_mle", 10 ** 6, 50) < cost("atdc_py", 10 ** 6, 50), "PCA mode lowers the cost"
+        assert max(growth) <= 12, "the time grows about in proportion to the number of rows"
+        assert cost("kmeans", 10 ** 6, 50) < cost("atdc_py", 10 ** 6, 50), "k-means is faster in many columns"
 
 # ---------------------------------------------------------------- 41: cross-language
-d = read("41_cross_language_main")
+d = read("41_cross_language_v091")              # packages 0.9.1; "main" is the same comparison with 0.9.0
+if d is None:
+    d = read("41_cross_language_main")
 if d is not None:
     same = d[(d.comparison == "same vertices") & (d.py_status == "ok") & (d.r_status == "ok")]
     det = same[same.option != "reference"]            # nothing random is left once the vertices are given

@@ -169,6 +169,109 @@
 | `\pcaOneMleQ` | 1 | median number selected by mle on one Gaussian |
 | `\pcaSecondsPar` | 1.3 | median seconds of parallel analysis, 20000 x 50 (under load) |
 | `\pcaSecondsMle` | 0.02 | median seconds of the mle step, 20000 x 50 (under load) |
+| `\packageVersion` | 0.9.1 | version of the packages in the cost run |
+| `\costCondition` | wall time on an idle machine | what the cost numbers are |
+| `\wallTenKTwoPy` | 0.08 | median seconds, atdc_py, 10000 x 2 |
+| `\wallTenKTwoR` | 0.13 | median seconds, atdc_r, 10000 x 2 |
+| `\wallTenKTwoTomato` | 0.31 | median seconds, tomato, 10000 x 2 |
+| `\wallTenKTwoHdb` | 1.0 | median seconds, hdbscan, 10000 x 2 |
+| `\wallTenKTwoKm` | 0.84 | median seconds, kmeans, 10000 x 2 |
+| `\wallTenKTwoPyRef` | 0.72 | median seconds, atdc_py_reference, 10000 x 2 |
+| `\memTenKTwoPy` | 0.16 | peak memory GB, atdc_py, 10000 x 2 |
+| `\memTenKTwoR` | 0.12 | peak memory GB, atdc_r, 10000 x 2 |
+| `\memTenKTwoTomato` | 0.10 | peak memory GB, tomato, 10000 x 2 |
+| `\memTenKTwoHdb` | 0.15 | peak memory GB, hdbscan, 10000 x 2 |
+| `\wallTenKTenPy` | 0.60 | median seconds, atdc_py, 10000 x 10 |
+| `\wallTenKTenR` | 1.6 | median seconds, atdc_r, 10000 x 10 |
+| `\wallTenKTenTomato` | 1.2 | median seconds, tomato, 10000 x 10 |
+| `\wallTenKTenHdb` | 1.9 | median seconds, hdbscan, 10000 x 10 |
+| `\wallTenKTenKm` | 0.84 | median seconds, kmeans, 10000 x 10 |
+| `\wallTenKTenPyRef` | 5.1 | median seconds, atdc_py_reference, 10000 x 10 |
+| `\wallTenKTenPyMle` | 0.08 | median seconds, atdc_py_pca_mle, 10000 x 10 |
+| `\wallTenKTenPyPar` | 0.11 | median seconds, atdc_py_pca_parallel, 10000 x 10 |
+| `\memTenKTenPy` | 0.34 | peak memory GB, atdc_py, 10000 x 10 |
+| `\memTenKTenR` | 0.34 | peak memory GB, atdc_r, 10000 x 10 |
+| `\memTenKTenTomato` | 0.10 | peak memory GB, tomato, 10000 x 10 |
+| `\memTenKTenHdb` | 0.16 | peak memory GB, hdbscan, 10000 x 10 |
+| `\wallTenKFiftyPy` | 0.72 | median seconds, atdc_py, 10000 x 50 |
+| `\wallTenKFiftyR` | 2.8 | median seconds, atdc_r, 10000 x 50 |
+| `\wallTenKFiftyTomato` | 5.6 | median seconds, tomato, 10000 x 50 |
+| `\wallTenKFiftyHdb` | 5.6 | median seconds, hdbscan, 10000 x 50 |
+| `\wallTenKFiftyKm` | 0.87 | median seconds, kmeans, 10000 x 50 |
+| `\wallTenKFiftyPyRef` | 6.2 | median seconds, atdc_py_reference, 10000 x 50 |
+| `\wallTenKFiftyPyMle` | 0.08 | median seconds, atdc_py_pca_mle, 10000 x 50 |
+| `\wallTenKFiftyPyPar` | 0.27 | median seconds, atdc_py_pca_parallel, 10000 x 50 |
+| `\memTenKFiftyPy` | 0.34 | peak memory GB, atdc_py, 10000 x 50 |
+| `\memTenKFiftyR` | 0.44 | peak memory GB, atdc_r, 10000 x 50 |
+| `\memTenKFiftyTomato` | 0.10 | peak memory GB, tomato, 10000 x 50 |
+| `\memTenKFiftyHdb` | 0.16 | peak memory GB, hdbscan, 10000 x 50 |
+| `\wallHundredKTwoPy` | 0.16 | median seconds, atdc_py, 100000 x 2 |
+| `\wallHundredKTwoR` | 0.23 | median seconds, atdc_r, 100000 x 2 |
+| `\wallHundredKTwoTomato` | 1.5 | median seconds, tomato, 100000 x 2 |
+| `\wallHundredKTwoHdb` | 3.8 | median seconds, hdbscan, 100000 x 2 |
+| `\wallHundredKTwoKm` | 0.97 | median seconds, kmeans, 100000 x 2 |
+| `\wallHundredKTwoPyRef` | 1.1 | median seconds, atdc_py_reference, 100000 x 2 |
+| `\memHundredKTwoPy` | 0.16 | peak memory GB, atdc_py, 100000 x 2 |
+| `\memHundredKTwoR` | 0.12 | peak memory GB, atdc_r, 100000 x 2 |
+| `\memHundredKTwoTomato` | 0.37 | peak memory GB, tomato, 100000 x 2 |
+| `\memHundredKTwoHdb` | 0.19 | peak memory GB, hdbscan, 100000 x 2 |
+| `\wallHundredKTenPy` | 4.5 | median seconds, atdc_py, 100000 x 10 |
+| `\wallHundredKTenR` | 6.5 | median seconds, atdc_r, 100000 x 10 |
+| `\wallHundredKTenTomato` | 39.6 | median seconds, tomato, 100000 x 10 |
+| `\wallHundredKTenHdb` | 62.6 | median seconds, hdbscan, 100000 x 10 |
+| `\wallHundredKTenKm` | 1.0 | median seconds, kmeans, 100000 x 10 |
+| `\wallHundredKTenPyRef` | 35.0 | median seconds, atdc_py_reference, 100000 x 10 |
+| `\wallHundredKTenPyMle` | 0.17 | median seconds, atdc_py_pca_mle, 100000 x 10 |
+| `\wallHundredKTenPyPar` | 0.51 | median seconds, atdc_py_pca_parallel, 100000 x 10 |
+| `\memHundredKTenPy` | 0.35 | peak memory GB, atdc_py, 100000 x 10 |
+| `\memHundredKTenR` | 0.12 | peak memory GB, atdc_r, 100000 x 10 |
+| `\memHundredKTenTomato` | 0.38 | peak memory GB, tomato, 100000 x 10 |
+| `\memHundredKTenHdb` | 0.22 | peak memory GB, hdbscan, 100000 x 10 |
+| `\wallHundredKFiftyPy` | 5.2 | median seconds, atdc_py, 100000 x 50 |
+| `\wallHundredKFiftyR` | 12.5 | median seconds, atdc_r, 100000 x 50 |
+| `\wallHundredKFiftyTomato` | 1304 | median seconds, tomato, 100000 x 50 |
+| `\wallHundredKFiftyHdb` | 443 | median seconds, hdbscan, 100000 x 50 |
+| `\wallHundredKFiftyKm` | 1.5 | median seconds, kmeans, 100000 x 50 |
+| `\wallHundredKFiftyPyRef` | 41.6 | median seconds, atdc_py_reference, 100000 x 50 |
+| `\wallHundredKFiftyPyMle` | 0.25 | median seconds, atdc_py_pca_mle, 100000 x 50 |
+| `\wallHundredKFiftyPyPar` | 2.5 | median seconds, atdc_py_pca_parallel, 100000 x 50 |
+| `\memHundredKFiftyPy` | 0.37 | peak memory GB, atdc_py, 100000 x 50 |
+| `\memHundredKFiftyR` | 0.62 | peak memory GB, atdc_r, 100000 x 50 |
+| `\memHundredKFiftyTomato` | 0.40 | peak memory GB, tomato, 100000 x 50 |
+| `\memHundredKFiftyHdb` | 0.30 | peak memory GB, hdbscan, 100000 x 50 |
+| `\wallMillionTwoPy` | 0.94 | median seconds, atdc_py, 1000000 x 2 |
+| `\wallMillionTwoR` | 1.4 | median seconds, atdc_r, 1000000 x 2 |
+| `\wallMillionTwoKm` | 2.2 | median seconds, kmeans, 1000000 x 2 |
+| `\wallMillionTwoPyRef` | 5.3 | median seconds, atdc_py_reference, 1000000 x 2 |
+| `\memMillionTwoPy` | 0.19 | peak memory GB, atdc_py, 1000000 x 2 |
+| `\memMillionTwoR` | 0.24 | peak memory GB, atdc_r, 1000000 x 2 |
+| `\wallMillionTenPy` | 23.4 | median seconds, atdc_py, 1000000 x 10 |
+| `\wallMillionTenR` | 44.2 | median seconds, atdc_r, 1000000 x 10 |
+| `\wallMillionTenKm` | 3.3 | median seconds, kmeans, 1000000 x 10 |
+| `\wallMillionTenPyMle` | 1.1 | median seconds, atdc_py_pca_mle, 1000000 x 10 |
+| `\wallMillionTenPyPar` | 8.1 | median seconds, atdc_py_pca_parallel, 1000000 x 10 |
+| `\memMillionTenPy` | 0.41 | peak memory GB, atdc_py, 1000000 x 10 |
+| `\memMillionTenR` | 0.61 | peak memory GB, atdc_r, 1000000 x 10 |
+| `\wallMillionFiftyPy` | 47.1 | median seconds, atdc_py, 1000000 x 50 |
+| `\wallMillionFiftyR` | 95.1 | median seconds, atdc_r, 1000000 x 50 |
+| `\wallMillionFiftyKm` | 7.8 | median seconds, kmeans, 1000000 x 50 |
+| `\wallMillionFiftyPyMle` | 2.1 | median seconds, atdc_py_pca_mle, 1000000 x 50 |
+| `\wallMillionFiftyPyPar` | 41.4 | median seconds, atdc_py_pca_parallel, 1000000 x 50 |
+| `\memMillionFiftyPy` | 1.26 | peak memory GB, atdc_py, 1000000 x 50 |
+| `\memMillionFiftyR` | 2.66 | peak memory GB, atdc_r, 1000000 x 50 |
+| `\costLoadMax` | 2 | largest load average before a timed run |
+| `\growthTwoPy` | 6 | time for a million rows over time for 100 000 rows, atdc_py, 2 columns |
+| `\growthTwoR` | 6 | time for a million rows over time for 100 000 rows, atdc_r, 2 columns |
+| `\growthTenPy` | 5 | time for a million rows over time for 100 000 rows, atdc_py, 10 columns |
+| `\growthTenR` | 7 | time for a million rows over time for 100 000 rows, atdc_r, 10 columns |
+| `\growthFiftyPy` | 9 | time for a million rows over time for 100 000 rows, atdc_py, 50 columns |
+| `\growthFiftyR` | 8 | time for a million rows over time for 100 000 rows, atdc_r, 50 columns |
+| `\growthMin` | 5 | smallest factor in time from 100 000 to a million rows, both packages |
+| `\growthMax` | 9 | largest factor in time from 100 000 to a million rows, both packages |
+| `\speedHdbTen` | 14 | HDBSCAN over atdc_py, 100 000 x 10 |
+| `\speedTomatoTen` | 9 | ToMATo on all rows over atdc_py, 100 000 x 10 |
+| `\speedTomatoFifty` | 250 | ToMATo on all rows over atdc_py, 100 000 x 50 |
+| `\refOverFit` | 8 | reference threshold over default fit, median of six sizes |
 | `\xlFits` | 66 | fits compared with the same vertices (defaults and the three PCA modes) |
 | `\xlIdentical` | 66 | of them with identical labels |
 | `\xlDatasets` | 21 | data sets in that comparison |

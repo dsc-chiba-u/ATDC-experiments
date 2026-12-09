@@ -198,9 +198,19 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   cases (1 of 3255 fits) with the same peaks and prominences. Do not "fix"
   the research code (old results depend on it); for partitions of package
   fits use the package's labels.
-- Timing must be measured alone. On 9 December 2026 the machine was
-  saturated by other sessions (load about 100); rows of `37_cost_loaded` are
-  upper bounds. A clean run has the tag `main`.
+- Timing must be measured alone. `37_cost_main` (packages 0.9.0 and the
+  existing methods) and `37_cost_v091` (the packages alone, 0.9.1) were
+  measured on the idle machine; the tables take the packages from the later
+  run. `37_cost_loaded` was measured under a load of about 100 from other
+  sessions, was stopped and is not used. Do not mix timings of different
+  package versions without naming the version (it is recorded in each row
+  from `v091` on).
+- The cost run found a term in the matrix search of both packages that grew
+  with the square of the number of rows (the table was read once per block
+  of queries); 0.9.1 reads it once, in blocks of rows, with unchanged
+  results. Measured: ten times the rows cost 5 to 9 times the time; a
+  million rows in 50 columns take 47 s (Python) and 95 s (R) on one core.
+  ATDC is not faster than k-means; say so when times are quoted.
 - Out of scope for the first release (do not start them): new density
   estimates or graphs, work on embeddings, selection of a representation by
   stability, automatic UMAP tuning, interactive interfaces, distributed

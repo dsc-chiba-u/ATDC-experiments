@@ -198,6 +198,11 @@ calls the installed packages in processes of their own.
 * **Two packages.** Given the same vertices, R and Python return identical
   labels (66 of 66 fits); the report files of four analyses are identical
   byte for byte.
+* **Cost** (one core, measured alone). A million rows take about 1 s in two
+  columns, 23 s (Python) and 44 s (R) in ten, 47 s and 95 s in fifty; ten
+  times the rows cost 5 to 9 times the time. For 100 000 rows in fifty
+  columns ToMATo on all rows needs 22 minutes, HDBSCAN 7 minutes, ATDC 5 s
+  and 12 s. k-means is faster than ATDC in many columns.
 
 ## Documents
 
@@ -325,8 +330,10 @@ $PY benchmarks/36_structure.py --tag dev --seed0 1800 --seeds 3           # stru
 $PY benchmarks/36_structure.py --tag final                                # structures next to ToMATo, HDBSCAN, DBSCAN, k-means (seeds 1900-1909)
 $PY benchmarks/38_pca_rules.py --tag final                                # what the PCA modes select (seeds 1700-1709)
 $PY benchmarks/39_real.py --tag main                                      # the two real data sets
-$PY benchmarks/41_cross_language.py --tag main                            # R against Python on real runs
-$PY benchmarks/37_cost.py --tag main                                      # time and memory (run alone; hours)
+$PY benchmarks/41_cross_language.py --tag main                            # R against Python on real runs (packages 0.9.0)
+$PY benchmarks/41_cross_language.py --tag v091                            # the same with packages 0.9.1
+$PY benchmarks/37_cost.py --tag main                                      # time and memory, packages 0.9.0 and existing methods (run alone; 2 hours)
+$PY benchmarks/37_cost.py --tag v091 --only atdc                          # the packages alone at 0.9.1 (run alone; 25 minutes)
 $PY benchmarks/40_report_S.py                                             # results/summary/S_*, results/figures/S_*
 (cd paper/softwarex && $PY make_numbers.py && ../../../ATDC-py/.venv/bin/python make_figures.py \
    && latexmk -pdf atdc_softwarex.tex)                                    # manuscript

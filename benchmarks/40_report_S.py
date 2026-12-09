@@ -181,15 +181,39 @@ if d is not None:
     order = [f"{names[k]}{a}" for k in names for a in ("", ", axis-aligned") if f"{names[k]}{a}" in r.index]
     out(r.loc[order].round(3), "38_pca_rules_right_number")
 
-# ---- 37: wall time and memory (measured alone)
-d = read("37_cost_main")
+# ---- 37: time and memory.  Runs measured alone: "main" (packages 0.9.0 and the existing methods) and "v091"
+# (the packages alone, 0.9.1, after the change of their matrix search for large tables).  The tables take the
+# existing methods from "main" and the packages from the later run; S_37_cost_versions keeps the package
+# times of both versions side by side.  If no run measured alone exists, the run under load ("loaded") is
+# tabulated with the CPU time of the fit as its time, and every table says so.
+d, condition = read("37_cost_main"), "idle machine: wall time"
+if d is None:
+    d, condition = read("37_cost_loaded"), "machine under load: CPU time of the fit (an upper bound)"
 if d is not None:
-    ok = d[d.status == "ok"]
-    g = ok.groupby(["n", "d", "method"]).agg(wall=("wall", "median"), wall_max=("wall", "max"),
+    package = d.method.str.startswith("atdc")
+    d["run"] = "main" if condition.startswith("idle") else "loaded"
+    d["version"] = package.map({True: "0.9.0", False: ""})        # the packages were at 0.9.0 in these runs
+    new = read("37_cost_v091") if condition.startswith("idle") else None
+    if new is not None:
+        new["run"] = "v091"
+        both = pd.concat([d[package], new], ignore_index=True)
+        both = both[both.status == "ok"]
+        versions = both.pivot_table(index=["method", "n", "d"], columns="run", values="wall", aggfunc="median")
+        versions["main_over_v091"] = versions["main"] / versions["v091"]
+        memory = both.pivot_table(index=["method", "n", "d"], columns="run", values="rss_peak_mb", aggfunc="median")
+        out(versions.join(memory.add_suffix("_rss_mb")).round(2), "37_cost_versions")
+        d = pd.concat([d[~package], new], ignore_index=True)
+    ok = d[d.status == "ok"].copy()
+    ok["seconds"] = ok.wall if condition.startswith("idle") else ok.cpu
+    g = ok.groupby(["n", "d", "method"]).agg(seconds=("seconds", "median"), seconds_max=("seconds", "max"),
+                                             wall=("wall", "median"), cpu=("cpu", "median"),
                                              rss_peak_mb=("rss_peak_mb", "median"), runs=("wall", "size"),
-                                             load_before=("load_before", "max"))
-    out(g.round(2), "37_cost")
-    out(ok.pivot_table(index=["n", "d"], columns="method", values="wall", aggfunc="median").round(2), "37_cost_wall")
+                                             load_before=("load_before", "max"), run=("run", "first"),
+                                             version=("version", "first")).reset_index()
+    g["condition"] = condition
+    out(g.round(2), "37_cost", index=False)
+    out(ok.pivot_table(index=["n", "d"], columns="method", values="seconds", aggfunc="median").round(2),
+        "37_cost_seconds")
     out(ok.pivot_table(index=["n", "d"], columns="method", values="rss_peak_mb", aggfunc="median").round(0),
         "37_cost_memory_mb")
     stages = [c for c in d.columns if c.startswith("t_") and c != "t_read"]
@@ -197,9 +221,15 @@ if d is not None:
         "37_cost_stages")
     out(d[d.status != "ok"].groupby(["method", "n", "d", "status"]).size().rename("runs").reset_index(),
         "37_cost_not_run", index=False)
+    spread = ok.groupby(["n", "d", "method"]).wall.agg(["min", "max", "median"])
+    print("cost condition:", condition, "| largest load before a run:", round(float(ok.load_before.max()), 1),
+          "| largest spread of the repetitions:", round(float(((spread["max"] - spread["min"]) / spread["median"]).max()), 3),
+          "| cpu / wall:", round(float((ok.cpu / ok.wall).min()), 3), "to", round(float((ok.cpu / ok.wall).max()), 3))
 
 # ---- 41: agreement of the two packages on real runs
-d = read("41_cross_language_main")
+d = read("41_cross_language_v091")              # packages 0.9.1; "main" is the same comparison with 0.9.0
+if d is None:
+    d = read("41_cross_language_main")
 if d is not None:
     same = d[d.comparison == "same vertices"]
     out(same.groupby("option").agg(fits=("ari", "size"), labels_identical=("labels_identical", "mean"),

@@ -27,8 +27,9 @@ ATDC (A Toolkit for Density Clustering) estimates the density cluster tree
 of tabular data and provides the tools to read it: the merge tree of the
 density peaks, the number of clusters as a function of a prominence
 threshold, and reports that can be attached to a publication. The tree is
-built on a uniform subsample with densities estimated against all rows, so
-that tables with a million rows are analysed in about a minute. The R and
+built on a uniform subsample with densities estimated against all rows: a
+million rows in ten columns are analysed in less than a minute on one core.
+The R and
 the Python package implement one specification and are tested against the
 same conformance data. Diagnostics state when a result should not be
 trusted: small groups, sampling peaks, and high intrinsic dimension.
@@ -47,11 +48,11 @@ density-based clustering \sep cluster tree \sep merge tree \sep prominence \sep 
 \label{sec:codeversion}
 
 \begin{table}[!h]
-\begin{tabular}{|l|p{6.5cm}|p{6.5cm}|}
+\begin{tabular}{|l|p{6.0cm}|p{6.0cm}|}
 \hline
 \textbf{Nr.} & \textbf{Code metadata description} & \textbf{Metadata} \\
 \hline
-C1 & Current code version & 0.9.0 (both packages; common specification 1.0) \\
+C1 & Current code version & \packageVersion{} (both packages; common specification 1.0) \\
 \hline
 C2 & Permanent GitHub link to code/repository used for this code version &
 \url{https://github.com/dsc-chiba-u/ATDC-py} (Python), \url{https://github.com/dsc-chiba-u/ATDC-r} (R) \\
@@ -108,13 +109,14 @@ density tree finds, however, is less convenient:
   in Python (GUDHI); R offers cluster trees and density-based partitions,
   but not this method. An analysis that moves between the two languages ---
   common in bioinformatics --- changes method on the way.
-\item \textbf{Reading the result.} The tree is the result, yet most
-  interfaces return one partition. Which clusters would merge first, at
-  which density, and whether the number of clusters depends on the exact
-  threshold, has to be reconstructed by the user.
+\item \textbf{Reading the result.} The tree is the result, and the tools
+  present it in different forms: a persistence diagram, a condensed tree, a
+  linkage array. What a user asks of it --- which clusters merge first, at
+  which density, whether the number of clusters depends on the exact
+  threshold --- has to be assembled from these.
 \item \textbf{Silent failure.} A density estimate degrades in high dimension
-  and misses groups below its resolution. Nothing in the output of the
-  existing tools says so.
+  and misses groups below its resolution, and the output does not say when
+  that has happened.
 \end{itemize}
 
 ATDC addresses these four points. It is \emph{not} a new clustering method:
@@ -180,9 +182,11 @@ neither depends on the other language.
 Agreement between the two is a property of the architecture, not of a
 translation. A \emph{common specification} fixes every definition that two
 implementations could otherwise decide differently: the order of vertices
-and edges under ties, the numbering of clusters, the handling of duplicate
-rows, the wording of every error and warning, the names and columns of every
-exported file. The specification, the table of messages, and the
+and edges under ties (it decides, for instance, which cluster a merged peak
+joins when its pass touches two retained clusters, a case that ToMATo leaves
+open), the numbering of clusters, the handling of duplicate rows, the
+wording of every error and warning, the names and columns of every exported
+file. The specification, the table of messages, and the
 \emph{conformance data} --- inputs with expected outputs for the tree on
 given graphs, for the whole pipeline on given data and vertices, for the
 principal component step and for the reference threshold --- are identical
@@ -413,7 +417,30 @@ uncorrelated columns).}
 \subsection{Cost, and agreement between the two packages}
 \label{sec:cost}
 
-%%COST%%
+Every fit was run in a fresh process on one core of a 2.9\,GHz Xeon
+processor (Fig.~\ref{fig:cost}; \costCondition). With the Python package a
+million rows take \wallMillionTwoPy\,s in two columns, \wallMillionTenPy\,s
+in ten and \wallMillionFiftyPy\,s in fifty, with a peak memory of
+\memMillionFiftyPy\,GB for the 0.4\,GB table; the R package takes
+\wallMillionTwoR, \wallMillionTenR{} and \wallMillionFiftyR\,s. Ten times
+the rows cost \growthMin{} to \growthMax{} times the time. For 100\,000 rows
+in ten columns ATDC needs \wallHundredKTenPy\,s (R: \wallHundredKTenR\,s),
+ToMATo on all rows \wallHundredKTenTomato\,s and HDBSCAN
+\wallHundredKTenHdb\,s; in fifty columns the tree on all rows takes
+\speedTomatoFifty{} times as long as ATDC. k-means remains the fastest method
+in many columns (\wallMillionFiftyKm\,s for a million rows in fifty). The
+reference threshold multiplies the time by about \refOverFit, and a PCA mode lowers the
+cost when it reduces many columns to few, because the neighbour searches
+then run in few dimensions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_cost}
+\caption{Time of one fit on one core by number of rows, for 2, 10 and 50
+columns, and peak memory for 50 columns. ToMATo and HDBSCAN were run up to
+100\,000 rows.}
+\label{fig:cost}
+\end{figure}
 
 The two packages were compared on \xlDatasets{} data sets with 20\,000 rows.
 When the R package is given the vertices drawn by the Python package, the
@@ -461,8 +488,9 @@ cluster tree of a large table is obtained at a cost that grows linearly
 with the number of rows (Section~\ref{sec:cost}), and the cost of looking at
 other granularities is nil. Questions that are usually settled by convention ---
 how many clusters, at which resolution --- can instead be answered by
-inspection of the prominence path: partitions that persist over a wide range
-of thresholds are properties of the data, and a short step is a warning.
+inspection of the prominence path: a partition that persists over a wide
+range of thresholds does not depend on the choice of the threshold, and a
+short step is a warning.
 The merge tree adds what a flat partition cannot show: which groups are
 close to merging, and in which order.
 

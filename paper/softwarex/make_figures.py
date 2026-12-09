@@ -185,18 +185,19 @@ def figure5():
               "tomato": ("ToMATo on all rows", ORANGE, "v", "--"), "hdbscan": ("HDBSCAN", VERMILLION, "^", "--"),
               "kmeans": ("k-means", GREEN, "D", ":")}
     dims = sorted(d["d"].unique())
-    fig, axes = plt.subplots(1, len(dims) + 1, figsize=(7.4, 2.7), constrained_layout=True)
+    fig, axes = plt.subplots(1, len(dims) + 1, figsize=(7.4, 3.0), constrained_layout=True)
     for ax, dim in zip(axes, dims):
         for method, (label, color, marker, ls) in styles.items():
             s = d[(d["method"] == method) & (d["d"] == dim)].sort_values("n")
             if len(s):
-                ax.plot(s["n"], s["wall"], marker=marker, ls=ls, color=color, label=label, ms=4.5, lw=1.2)
+                ax.plot(s["n"], s["seconds"], marker=marker, ls=ls, color=color, label=label, ms=4.5, lw=1.2)
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_title(f"{dim} columns", loc="left")
         ax.set_xlabel("rows")
         ax.grid(True, which="major", color="#ececec", lw=0.5)
-    axes[0].set_ylabel("wall time, one core (s)")
+    loaded = "load" in str(d["condition"].iloc[0])
+    axes[0].set_ylabel("CPU time of the fit (s)" if loaded else "wall time, one core (s)")
     ax = axes[-1]
     for method, (label, color, marker, ls) in styles.items():
         s = d[(d["method"] == method) & (d["d"] == dims[-1])].sort_values("n")
@@ -208,7 +209,8 @@ def figure5():
     ax.set_xlabel("rows")
     ax.set_ylabel("peak memory (GB)")
     ax.grid(True, which="major", color="#ececec", lw=0.5)
-    axes[0].legend(frameon=False, fontsize=6.5, loc="upper left")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=len(labels), frameon=False, fontsize=7.5)
     save(fig, "fig5_cost")
 
 

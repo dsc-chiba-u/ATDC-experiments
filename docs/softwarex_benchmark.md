@@ -33,6 +33,14 @@ the hierarchy; HDBSCAN is the better tool for curved bands, k-means (given
 k) for compact Gaussian groups in many columns, and nothing density-based
 works when the structure fills many dimensions.
 
+Cost (section 4, one core): a million rows take about 1 s in two columns,
+23 s (Python) and 44 s (R) in ten and 47 s and 95 s in fifty; ten times the
+rows cost 5 to 9 times the time. For 100 000 rows in fifty columns ToMATo on
+all rows needs 22 minutes and HDBSCAN 7 minutes, ATDC 5 s (Python) and 12 s
+(R). k-means is faster than ATDC in many columns. The cost run exposed a
+term in the matrix search that grew with the square of the number of rows;
+it was removed in version 0.9.1 of both packages without changing results.
+
 ## 1. Protocol
 
 * **Data** (`36_structure.py`): 17 two-dimensional data sets for nine kinds of
@@ -247,12 +255,145 @@ for clustering.
 
 ## 4. Cost
 
-%%COST%%
+`37_cost.py` (tables `S_37_*`). Every fit ran in a fresh process, one at a
+time, on one thread of a Xeon Gold 6226R (2.9 GHz, 93 GB of memory) while
+nothing else ran: the load average before a run was at most 2.0, CPU time
+and wall time agree within 1 %, and the three repetitions (seeds 2000–2002)
+differ by at most 9 %. The time is the wall time of the fit alone, median of
+three; starting the interpreter and reading the data are not counted. Memory
+is the peak resident memory of the process, the data included. Data: three
+Gaussian groups in two columns; for more columns, noise columns of the same
+scale are added and all columns rotated.
+
+There are two runs. `main`: the packages at version 0.9.0 and the existing
+methods. `v091`: the packages alone at version 0.9.1, after the change
+described in 4.1. The tables below take the packages from `v091` and the
+existing methods from `main`. A first run under load (`loaded`, load average
+70–115 from other jobs, stopped by hand) is kept as a record and is not used.
+
+Wall time in seconds (– : not run; the reasons are in `S_37_cost_not_run.csv`):
+
+| rows | columns | ATDC Python | ATDC R | Python, reference threshold | Python, `pca="mle"` | Python, `pca="parallel"` | R, `pca="mle"` | ToMATo, all rows | HDBSCAN | k-means |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10 000 | 2 | 0.08 | 0.13 | 0.72 | – | – | – | 0.31 | 1.00 | 0.84 |
+| 10 000 | 10 | 0.60 | 1.65 | 5.10 | 0.08 | 0.11 | 0.13 | 1.19 | 1.95 | 0.84 |
+| 10 000 | 50 | 0.72 | 2.80 | 6.23 | 0.08 | 0.27 | 0.17 | 5.59 | 5.63 | 0.87 |
+| 100 000 | 2 | 0.16 | 0.24 | 1.11 | – | – | – | 1.52 | 3.76 | 0.97 |
+| 100 000 | 10 | 4.45 | 6.47 | 35.0 | 0.17 | 0.51 | 0.33 | 39.6 | 62.6 | 1.01 |
+| 100 000 | 50 | 5.21 | 12.5 | 41.6 | 0.25 | 2.49 | 0.84 | 1304 | 443 | 1.47 |
+| 1 000 000 | 2 | 0.94 | 1.36 | 5.30 | – | – | – | – | – | 2.25 |
+| 1 000 000 | 10 | 23.4 | 44.2 | – | 1.15 | 8.11 | 2.26 | – | – | 3.34 |
+| 1 000 000 | 50 | 47.1 | 95.1 | – | 2.06 | 41.4 | 7.70 | – | – | 7.77 |
+
+Peak memory in GB:
+
+| rows | columns | ATDC Python | ATDC R | Python, reference threshold | Python, `pca="mle"` | Python, `pca="parallel"` | R, `pca="mle"` | ToMATo, all rows | HDBSCAN | k-means |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10 000 | 2 | 0.16 | 0.12 | 0.16 | – | – | – | 0.10 | 0.16 | 0.15 |
+| 10 000 | 10 | 0.34 | 0.34 | 0.35 | 0.16 | 0.16 | 0.12 | 0.10 | 0.16 | 0.15 |
+| 10 000 | 50 | 0.34 | 0.44 | 0.36 | 0.16 | 0.16 | 0.13 | 0.10 | 0.16 | 0.16 |
+| 100 000 | 2 | 0.16 | 0.12 | 0.17 | – | – | – | 0.37 | 0.19 | 0.16 |
+| 100 000 | 10 | 0.35 | 0.12 | 0.37 | 0.17 | 0.17 | 0.13 | 0.38 | 0.22 | 0.17 |
+| 100 000 | 50 | 0.37 | 0.62 | 0.42 | 0.26 | 0.26 | 0.30 | 0.40 | 0.30 | 0.26 |
+| 1 000 000 | 2 | 0.19 | 0.24 | 0.24 | – | – | – | – | – | 0.26 |
+| 1 000 000 | 10 | 0.41 | 0.61 | – | 0.37 | 0.37 | 0.50 | – | – | 0.38 |
+| 1 000 000 | 50 | 1.26 | 2.66 | – | 1.26 | 1.26 | 2.46 | – | – | 1.27 |
+
+* **Rows.** Ten times the rows cost 5 to 9 times the time, in both packages
+  and for 2, 10 and 50 columns. A million rows take about 1 s in two
+  columns, 23 s (Python) and 44 s (R) in ten, and 47 s and 95 s in fifty.
+  For a million rows in 50 columns — a table of 0.4 GB — the peak memory is
+  1.3 GB in Python and 2.7 GB in R.
+* **R against Python.** R needs 1.4 to 3.9 times the time of Python, about
+  twice for the large tables.
+* **Existing methods** were run through their packages with the neighbour
+  search these choose, on one thread. For 100 000 rows in ten columns ToMATo
+  on all rows took 40 s and HDBSCAN 63 s, against 4.5 s (Python) and 6.5 s
+  (R); in fifty columns 1 304 s and 443 s, against 5.2 s and 12.5 s. In two
+  columns the difference is small in absolute terms (1.5 s and 3.8 s against
+  0.2 s). Neither was run above 100 000 rows. **k-means** (three clusters,
+  ten starts) is the fastest method from 100 000 rows in ten or more columns
+  (1.0–7.8 s); ATDC is not faster than k-means.
+* **Options.** The reference threshold multiplies the time by 6 to 9 (ten
+  more fits). A PCA mode that keeps two components makes the whole fit
+  faster than the fit without reduction (`mle`: 2.1 s against 47 s for a
+  million rows in 50 columns), because the searches then run in two
+  dimensions. With `pca="parallel"` the 20 permutations dominate (41 s at
+  that size).
+
+Where the time goes (median seconds by stage, version 0.9.1):
+
+| package | rows | columns | densities (s) | tree (s) | labels (s) | total (s) |
+|---|---|---|---|---|---|---|
+| ATDC Python | 10 000 | 2 | 0.05 | 0.02 | 0.01 | 0.08 |
+| ATDC Python | 10 000 | 10 | 0.32 | 0.13 | 0.14 | 0.60 |
+| ATDC Python | 10 000 | 50 | 0.41 | 0.14 | 0.16 | 0.72 |
+| ATDC Python | 100 000 | 2 | 0.08 | 0.02 | 0.05 | 0.16 |
+| ATDC Python | 100 000 | 10 | 2.94 | 0.13 | 1.38 | 4.45 |
+| ATDC Python | 100 000 | 50 | 3.41 | 0.14 | 1.59 | 5.21 |
+| ATDC Python | 1 000 000 | 2 | 0.38 | 0.02 | 0.48 | 0.94 |
+| ATDC Python | 1 000 000 | 10 | 9.52 | 0.13 | 13.6 | 23.4 |
+| ATDC Python | 1 000 000 | 50 | 30.4 | 0.14 | 15.8 | 47.1 |
+| ATDC R | 10 000 | 2 | 0.08 | 0.03 | 0.00 | 0.13 |
+| ATDC R | 10 000 | 10 | 1.23 | 0.24 | 0.17 | 1.65 |
+| ATDC R | 10 000 | 50 | 1.45 | 0.72 | 0.63 | 2.80 |
+| ATDC R | 100 000 | 2 | 0.14 | 0.03 | 0.04 | 0.23 |
+| ATDC R | 100 000 | 10 | 3.59 | 0.24 | 2.59 | 6.47 |
+| ATDC R | 100 000 | 50 | 5.39 | 0.69 | 6.10 | 12.5 |
+| ATDC R | 1 000 000 | 2 | 0.74 | 0.03 | 0.43 | 1.36 |
+| ATDC R | 1 000 000 | 10 | 16.4 | 0.25 | 26.9 | 44.2 |
+| ATDC R | 1 000 000 | 50 | 33.4 | 0.65 | 57.4 | 95.1 |
+
+The tree takes 0.02–0.14 s in Python and 0.03–0.7 s in R whatever the number
+of rows. The rest is the neighbour search for the densities of the vertices
+and the assignment of every row to its nearest vertex.
+
+### 4.1 What the first run showed, and the change in version 0.9.1
+
+In the run `main` the Python package needed 15 times the time for ten times
+the rows in 50 columns (5.2 s for 100 000 rows, 79 s for a million). The
+cause, confirmed by timing the search alone: the exact matrix search, which
+is used where a k-d tree does not pay (many columns), took the queries in
+blocks and compared each block with all rows. The work array is bounded, so
+a block holds fewer queries the more rows there are, and the whole table was
+read once per block: a term that grows with the square of the number of
+rows. The R package had the same structure.
+
+In version 0.9.1 the rows are taken in blocks instead, each read once, and
+only the entries below a query's current k-th best distance are looked at
+(Python: for more than 250 000 rows; smaller tables take the same path as
+before, which is as fast there. R: for all sizes, where it also replaces a
+loop over the queries).
+
+| package | rows | columns | 0.9.0 (s) | 0.9.1 (s) | memory 0.9.0 (GB) | memory 0.9.1 (GB) |
+|---|---|---|---|---|---|---|
+| ATDC Python | 10 000 | 10 | 0.60 | 0.60 | 0.34 | 0.34 |
+| ATDC Python | 10 000 | 50 | 0.72 | 0.72 | 0.34 | 0.34 |
+| ATDC Python | 100 000 | 10 | 4.47 | 4.45 | 0.35 | 0.35 |
+| ATDC Python | 100 000 | 50 | 5.15 | 5.21 | 0.37 | 0.37 |
+| ATDC Python | 1 000 000 | 10 | 23.4 | 23.4 | 0.41 | 0.41 |
+| ATDC Python | 1 000 000 | 50 | 78.8 | 47.1 | 1.26 | 1.26 |
+| ATDC R | 10 000 | 10 | 1.96 | 1.65 | 0.27 | 0.34 |
+| ATDC R | 10 000 | 50 | 3.31 | 2.80 | 0.35 | 0.44 |
+| ATDC R | 100 000 | 10 | 6.47 | 6.47 | 0.12 | 0.12 |
+| ATDC R | 100 000 | 50 | 20.0 | 12.5 | 0.43 | 0.62 |
+| ATDC R | 1 000 000 | 10 | 44.3 | 44.2 | 0.61 | 0.61 |
+| ATDC R | 1 000 000 | 50 | 199 | 95.1 | 2.59 | 2.66 |
+
+Results are unchanged. Both searches are exact; the new one is tested
+against the conformance data and against all pairwise distances in both
+packages, and the comparison of section 5 was repeated with version 0.9.1
+(run `v091`) with the same outcome. The benchmarks of sections 2, 3 and 6
+use the Python package with at most 68 579 rows, for which the code path is
+the one of version 0.9.0. The price in R is memory: up to 0.2 GB more at the
+sizes measured.
 
 ## 5. Agreement of the two packages
 
 `41_cross_language.py` (table `S_41_*`), 20 000 rows (3 000 for the two
-example data sets), each package in a process of its own.
+example data sets), each package in a process of its own. The run was made
+with version 0.9.0 (`main`) and repeated with version 0.9.1 (`v091`, the
+tables); the counts and averages below are the same in both.
 
 | comparison | setting | fits | identical labels | note |
 |---|---|---:|---:|---|
