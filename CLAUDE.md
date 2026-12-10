@@ -212,6 +212,15 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   factor of 5 to 9; a
   million rows in 50 columns take 47 s (Python) and 95 s (R) on one core.
   ATDC is not faster than k-means; say so when times are quoted.
+- Release state (10 December 2026): ATDC-py 0.9.1 is on PyPI (tag `v0.9.1`,
+  GitHub Release, Zenodo 10.5281/zenodo.25032583; all versions
+  10.5281/zenodo.25032582). ATDC-r 0.9.1 is prepared for CRAN: the user
+  submits the tarball by hand; tag, GitHub Release and Zenodo DOI of ATDC-r
+  follow after acceptance. This repository gets its GitHub Release and DOI
+  when the manuscript is submitted. The first release keeps the number 0.9.1
+  (the code is the code that was measured); 1.0.0 after acceptance of the
+  paper. Container images of both packages are published
+  (`ghcr.io/dsc-chiba-u/atdc-py`, `atdc-r`; Docker Hub `koki/…`).
 - Out of scope for the first release (do not start them): new density
   estimates or graphs, work on embeddings, selection of a representation by
   stability, automatic UMAP tuning, interactive interfaces, distributed
