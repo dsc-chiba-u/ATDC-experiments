@@ -684,12 +684,11 @@ PyPI / CRAN への公開は、技術的な準備は完了していますが、**
 
 - a：Data Science Core, Chiba University, 1-8-1 Inohana, Chuo, Chiba, Chiba 260-8670, Japan（住所を亥鼻に変更）
 - b：Omics AI Research Team, Advanced General Intelligence for Science Program (AGIS), TRIP Headquarters, RIKEN, 2-1 Hirosawa, Wako, Saitama 351-0198, Japan（脚注から正式な所属に変更）
-- c：Graduate School of Science and Engineering, Chuo University, Tokyo, Japan（新規。番地は指定が無かったので入れていません）
+- c：Graduate School of Science and Engineering, Chuo University, 1-13-27 Kasuga, Bunkyo-ku, Tokyo 112-8551, Japan（新規。番地は後から指定を受けて記入）
 
 確認をお願いしたい点：
 
 - b の名称は、いただいた文面では「Advanced General Intelligence **in** Science Program」でしたが、fbrglm・sharedimp の原稿と同じ「**for** Science」としました。理研の正式名称は「for」と理解していますが、意図して「in」とされた場合はお知らせください。
-- c の番地を入れる場合はお知らせください。
 - 役職（Specially Appointed Professor）は所属欄には書いていません（所属欄は機関名と住所のみとするのが通例のため）。
 
 原稿は 16 ページ、語数制限の対象は 3 544 語のままです。
