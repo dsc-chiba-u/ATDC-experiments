@@ -692,3 +692,52 @@ PyPI / CRAN への公開は、技術的な準備は完了していますが、**
 - 役職（Specially Appointed Professor）は所属欄には書いていません（所属欄は機関名と住所のみとするのが通例のため）。
 
 原稿は 16 ページ、語数制限の対象は 3 544 語のままです。
+
+---
+
+## CRAN の自動チェックによる差し戻しと再投稿の準備（2026-12-10）
+
+R パッケージ 0.9.1 を CRAN に投稿したところ、自動の事前チェック（pre-test）で差し戻されました。原因を直した tarball を同じ版番号 0.9.1 のまま作り直しました。再投稿は前回と同じく手作業でお願いします。
+
+### 1. 指摘の内容
+
+CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でした。
+
+| NOTE | 内容 | 扱い |
+|---|---|---|
+| CRAN incoming feasibility | 新規投稿であること、および DESCRIPTION の「綴りの誤りの可能性」（Chazal, Guibas, Oudot, Skraba, Jang, Jiang） | 新規投稿では必ず出ます。6 語は引用論文の著者名で、誤りではありません。`cran-comments.md` にその旨を書きました |
+| R code for possible problems | `predict.atdc: no visible global function definition for 'predict'` | **差し戻しの原因**。修正しました |
+
+### 2. 修正した内容
+
+- `R/atdc.R` の 1 行だけです。`predict.atdc` の中で PCA の変換を呼ぶ箇所を `predict(...)` から `stats::predict(...)` に改めました（`stats` はもともと Imports に入っています）。
+- これは表示上の問題ではなく、実際の不具合でした。`stats` を読み込んでいない R セッション（`R_DEFAULT_PACKAGES=NULL` など）で、PCA を使ったモデルに `predict()` を呼ぶと「関数 predict が見つからない」というエラーで止まっていました。通常の R セッションでは `stats` が読み込まれているため、テストでは現れませんでした。
+- 結果の数値は変わりません。投稿済みの tarball と新しい tarball の差は、この 1 行とビルド日時だけであることを確認しました。Python パッケージには関係しません。
+
+### 3. なぜ事前に見つけられなかったか
+
+2 つの確認がどちらも機能していませんでした。前回「手元のチェックは New submission の NOTE のみ」と報告しましたが、この点は誤りでした。
+
+| 確認 | 起きていたこと | 対処 |
+|---|---|---|
+| 手元の `R CMD check --as-cran` | R の環境に `codetools` パッケージが入っておらず、コードの解析が実行されないまま「OK」と表示されていました | `codetools` を環境に追加（`environment.yml` に記録）。追加後、投稿済みの tarball で同じ NOTE が再現し、修正後は消えることを確認しました |
+| GitHub Actions の R-CMD-check | 5 つの環境すべてのログに同じ NOTE が出ていましたが、ワークフローは WARNING 以上でしか失敗しない設定で、緑のまま通っていました。ログの `Status:` 行を読んでいませんでした | NOTE でも失敗する設定（`error-on: '"note"'`）に変更しました |
+
+### 4. 確認できた動作
+
+- 手元の `R CMD check --as-cran`（`codetools` あり）：「R code for possible problems」は OK。残る表示は New submission の NOTE と、手元の環境だけのもの（`qpdf` と HTML Tidy が無い、時刻の確認ができない）です。
+- `stats` を読み込まないセッションでの `predict()`：投稿済みの版はエラー、修正版はクラスター番号を返します。
+- GitHub Actions（NOTE で失敗する設定、コミット `bb8116f`）：5 つの環境すべてで `Status: OK`（NOTE なし）。ログの `Status:` 行を環境ごとに読んで確認しました。R の開発版は CRAN の事前チェックと同じリビジョン（r91045）です。Docker イメージ、両言語の照合、共有ファイルの確認も通っています。
+
+### 5. 再投稿の手順
+
+1. `/home/koki/dev/atdc_0.9.1.tar.gz` を差し替えました（MD5 `c68492e72d1024e4bf15787b13ec0feb`）。これを前回と同じ Web フォームから投稿してください。
+2. フォームのコメント欄には、`ATDC-r/cran-comments.md` の本文を貼ってください。再投稿であること、修正した点、著者名の件を書いてあります。
+3. 確認メールのリンクを開く手順は前回と同じです。
+
+### 6. 補足
+
+- CRAN のチェックでのテスト時間は Debian で 45 秒、Windows で 115 秒、ビネットは 17 秒と 36 秒でした。`cran-comments.md` の「合計で約 1 分」という記述は Windows では合っていなかったため、実測値に書き換えました。
+- ベンチマークに使った R 環境に入っている `atdc`（0.9.1、計測時のもの）は入れ替えていません。
+- R パッケージのタグ・GitHub Release・Zenodo DOI は、これまでどおり CRAN の採択後に行います。
+

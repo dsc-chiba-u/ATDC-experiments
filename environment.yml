@@ -47,6 +47,9 @@ dependencies:
 #   TDA 1.9.4, which is not on conda-forge:
 #   PATH=$PWD/.conda-env-r/bin:$PATH Rscript -e 'install.packages("TDA", repos = "https://cloud.r-project.org")'
 #   (compiles BH, RcppEigen and TDA from source; about ten minutes).
+#   For `R CMD check` of the package ATDC-r: codetools 0.2-20 (a recommended package that conda's r-base
+#   leaves out; without it the check skips the analysis of the R code and prints OK):
+#   PATH=$PWD/.conda-env-r/bin:$PATH Rscript -e 'install.packages("codetools", repos = "https://cloud.r-project.org")'
 #
 # Data preparation (benchmarks/data_prep.py only; not needed to run the benchmarks once data/ exists):
 #
