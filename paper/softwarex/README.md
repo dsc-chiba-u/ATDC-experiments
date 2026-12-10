@@ -21,11 +21,17 @@ latexmk -pdf atdc_softwarex.tex
 python3 count_words.py atdc_softwarex.tex            # limit: 4000 words for abstract, sections 1-5, captions
 ```
 
-To be completed by the authors before submission: author list and
-affiliations, support address (metadata C8), acknowledgements, the
-declaration on generative AI, and the points listed under "Consequences for
-this project" in the requirements note (two repositories for one article,
-name of the licence file).
+Authors, affiliation, support address (metadata C8), funding, the
+declaration of competing interest and the declaration on generative AI were
+entered on 10 December 2026 from the manuscripts of fbrglm and sharedimp
+(same group), as the user asked; the authors confirm them before submission
+(in particular that the grants apply to this work and that the text has
+been reviewed, as the AI declaration states). Still open: the release tag
+and DOI of the R package in metadata C2 (after acceptance by CRAN), the DOI
+of this repository in the data availability statement (release at
+submission), the CRediT statement (submission system), and the points
+listed under "Consequences for this project" in the requirements note (two
+repositories for one article, name of the licence file).
 
 References whose details were checked against the publishers' pages in
 December 2026: Chazal et al. 2013, d'Errico et al. 2021, Ding et al. 2016,

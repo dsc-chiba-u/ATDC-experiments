@@ -10,7 +10,8 @@ t = open(sys.argv[1], encoding="utf-8").read()
 t = re.sub(r"(?m)^%.*$", "", t)
 t = re.sub(r"(?<!\\)%.*", "", t)
 abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", t, re.S).group(1)
-body = t[t.index(r"\section{Motivation and significance}"):t.index(r"\section*{Acknowledgements}")]
+main_end = t.index(r"\section*{", t.index(r"\section{Conclusions}"))        # first unnumbered section after the conclusions
+body = t[t.index(r"\section{Motivation and significance}"):main_end]
 captions = " ".join(re.findall(r"\\caption\{((?:[^{}]|\{[^{}]*\})*)\}", body))
 body = re.sub(r"\\begin\{(table|figure)\*?\}.*?\\end\{\1\*?\}", " ", body, flags=re.S)
 
