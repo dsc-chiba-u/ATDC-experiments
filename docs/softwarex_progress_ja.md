@@ -680,7 +680,7 @@ PyPI / CRAN への公開は、技術的な準備は完了していますが、**
 | 著者 | 所属 | メール |
 |---|---|---|
 | Koki Tsuyuzaki（責任著者） | a, b | 変更なし |
-| Hiromu Nishiuchi | a, c | 大学のアドレス（umin）に変更 |
+| Hiromu Nishiuchi | a, c | 変更なし（一度 umin のアドレスに変えたが、責任著者の指示で Gmail に戻した） |
 
 - a：Data Science Core, Chiba University, 1-8-1 Inohana, Chuo, Chiba, Chiba 260-8670, Japan（住所を亥鼻に変更）
 - b：Omics AI Research Team, Advanced General Intelligence for Science Program (AGIS), TRIP Headquarters, RIKEN, 2-1 Hirosawa, Wako, Saitama 351-0198, Japan（脚注から正式な所属に変更）
