@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use the benchmarks or the results in this repository, please cite it as below. A software paper on the ATDC packages is in preparation."
+title: "ATDC-experiments: research record and benchmarks of the ATDC packages"
+type: software
+version: 0.9.1
+date-released: "2026-12-10"
+license: MIT
+repository-code: "https://github.com/dsc-chiba-u/ATDC-experiments"
+url: "https://github.com/dsc-chiba-u/ATDC-experiments"
+abstract: >-
+  Research record and benchmarks of ATDC (A Toolkit for Density Clustering),
+  the R and Python packages named atdc that estimate the density cluster tree
+  of a table from a uniform subsample. The repository holds the benchmark
+  scripts, the recorded results and the reports of every phase of the
+  project: the test of selective refinement against uniform refinement
+  (answered in the negative), the measurements that led to the packages, the
+  study of high-dimensional data, the benchmarks of the released packages by
+  structure of the data, their time and memory, the agreement of the two
+  languages, and the source of the software paper, whose numbers and figures
+  are generated from the recorded results.
+authors:
+  - family-names: Tsuyuzaki
+    given-names: Koki
+  - family-names: Nishiuchi
+    given-names: Hiromu
+keywords:
+  - clustering
+  - density cluster tree
+  - merge tree
+  - benchmark
+  - reproducibility
+references:
+  - type: software
+    title: "ATDC: a toolkit for density clustering (Python package)"
+    authors:
+      - family-names: Tsuyuzaki
+        given-names: Koki
+    repository-code: "https://github.com/dsc-chiba-u/ATDC-py"
+    doi: 10.5281/zenodo.25032582
+    license: MIT
+  - type: software
+    title: "ATDC: a toolkit for density clustering (R package)"
+    authors:
+      - family-names: Tsuyuzaki
+        given-names: Koki
+    repository-code: "https://github.com/dsc-chiba-u/ATDC-r"
+    license: MIT
