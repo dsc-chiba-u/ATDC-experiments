@@ -670,3 +670,26 @@ PyPI / CRAN への公開は、技術的な準備は完了していますが、**
 - 原稿には全バージョン共通の DOI を書きました。投稿時にもう一度リリースすると、同じ DOI が投稿時点のスナップショットに解決されるためです。投稿時にそのリリースを作る作業が残ります。
 - リリース前に、公開してはいけない内容がリポジトリに無いことを確認しました（指示書の本文は含まれていません）。
 - README には、このリポジトリの DOI と、Python パッケージの DOI（関連リポジトリとして）のバッジを入れました。R パッケージの DOI は CRAN 採択後に追加します。
+
+---
+
+## 原稿の著者所属の更新（2026-12-10）
+
+両著者の指示で、著者欄を次のように改めました（fbrglm・sharedimp の原稿から写した記載を置き換えています）。
+
+| 著者 | 所属 | メール |
+|---|---|---|
+| Koki Tsuyuzaki（責任著者） | a, b | 変更なし |
+| Hiromu Nishiuchi | a, c | 大学のアドレス（umin）に変更 |
+
+- a：Data Science Core, Chiba University, 1-8-1 Inohana, Chuo, Chiba, Chiba 260-8670, Japan（住所を亥鼻に変更）
+- b：Omics AI Research Team, Advanced General Intelligence for Science Program (AGIS), TRIP Headquarters, RIKEN, 2-1 Hirosawa, Wako, Saitama 351-0198, Japan（脚注から正式な所属に変更）
+- c：Graduate School of Science and Engineering, Chuo University, Tokyo, Japan（新規。番地は指定が無かったので入れていません）
+
+確認をお願いしたい点：
+
+- b の名称は、いただいた文面では「Advanced General Intelligence **in** Science Program」でしたが、fbrglm・sharedimp の原稿と同じ「**for** Science」としました。理研の正式名称は「for」と理解していますが、意図して「in」とされた場合はお知らせください。
+- c の番地を入れる場合はお知らせください。
+- 役職（Specially Appointed Professor）は所属欄には書いていません（所属欄は機関名と住所のみとするのが通例のため）。
+
+原稿は 16 ページ、語数制限の対象は 3 544 語のままです。
