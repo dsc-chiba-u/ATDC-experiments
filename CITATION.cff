@@ -7,6 +7,14 @@ date-released: "2026-12-10"
 license: MIT
 repository-code: "https://github.com/dsc-chiba-u/ATDC-experiments"
 url: "https://github.com/dsc-chiba-u/ATDC-experiments"
+doi: 10.5281/zenodo.25033077
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25033077
+    description: "Concept DOI: all versions (resolves to the latest)"
+  - type: doi
+    value: 10.5281/zenodo.25033078
+    description: "Version 0.9.1"
 abstract: >-
   Research record and benchmarks of ATDC (A Toolkit for Density Clustering),
   the R and Python packages named atdc that estimate the density cluster tree

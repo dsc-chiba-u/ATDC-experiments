@@ -27,9 +27,10 @@ entered on 10 December 2026 from the manuscripts of fbrglm and sharedimp
 (same group), as the user asked; the authors confirm them before submission
 (in particular that the grants apply to this work and that the text has
 been reviewed, as the AI declaration states). Still open: the release tag
-and DOI of the R package in metadata C2 (after acceptance by CRAN), the DOI
-of this repository in the data availability statement (release at
-submission), the CRediT statement (submission system), and the points
+and DOI of the R package in metadata C2 (after acceptance by CRAN), a
+further release of this repository at submission (the data availability
+statement cites the DOI of all versions, 10.5281/zenodo.25033077, which then
+resolves to that release), the CRediT statement (submission system), and the points
 listed under "Consequences for this project" in the requirements note (two
 repositories for one article, name of the licence file).
 

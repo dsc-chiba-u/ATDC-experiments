@@ -1,5 +1,8 @@
 # ATDC-experiments
 
+[![DOI](https://zenodo.org/badge/1463543432.svg)](https://doi.org/10.5281/zenodo.25033077)
+[![Companion: ATDC-py DOI](https://zenodo.org/badge/1477354254.svg)](https://doi.org/10.5281/zenodo.25032582)
+
 Proof-of-concept implementation and reproducible benchmarks for Adaptive
 Topological Density Clustering (ATDC).
 

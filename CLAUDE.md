@@ -216,8 +216,10 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   GitHub Release, Zenodo 10.5281/zenodo.25032583; all versions
   10.5281/zenodo.25032582). ATDC-r 0.9.1 is prepared for CRAN: the user
   submits the tarball by hand; tag, GitHub Release and Zenodo DOI of ATDC-r
-  follow after acceptance. This repository gets its GitHub Release and DOI
-  when the manuscript is submitted. The first release keeps the number 0.9.1
+  follow after acceptance. This repository was released as `v0.9.1` on the
+  same day (Zenodo 10.5281/zenodo.25033078; all versions
+  10.5281/zenodo.25033077, the DOI cited in the manuscript); a further
+  release marks the state at submission of the manuscript. The first release keeps the number 0.9.1
   (the code is the code that was measured); 1.0.0 after acceptance of the
   paper. Container images of both packages are published
   (`ghcr.io/dsc-chiba-u/atdc-py`, `atdc-r`; Docker Hub `koki/…`).
