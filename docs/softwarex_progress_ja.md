@@ -749,7 +749,7 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 
 ### 1. 成果物
 
-- 修正版の原稿 PDF：`paper/softwarex/atdc_softwarex.pdf`（16 ページ。語数制限の対象は 3 687 語で、上限 4 000 語の範囲内です。修正前は 3 544 語）
+- 修正版の原稿 PDF：`paper/softwarex/atdc_softwarex.pdf`（16 ページ。語数制限の対象は 3 629 語で、上限 4 000 語の範囲内です。修正前は 3 544 語）
 - LaTeX の差分：この節の末尾（6.）に全文を載せました。
 
 ### 2. 変更箇所の一覧
@@ -759,7 +759,7 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 | 1. 正式名称 | 原稿・両パッケージ（README、説明文、メタデータ、ドキュメント）・PyPI・Zenodo の公開メタデータに旧名称はありませんでした。残っていたのは ATDC-experiments の 4 か所です（下の 3. を参照） | 正式名称を「A Toolkit for Density Clustering」とし、旧名称は「研究段階の作業名」と明記した説明に置き換えました |
 | 2. 引数名の説明 | 推定器の引数 14 個のうち 13 個は両言語で同じ名前で、違うのは乱数の種だけです（Python `random_state`、R `seed`）。既定値は 14 個すべて一致しています。ほかの関数（安定性、参照閾値、図、レポートなど）で共通する引数も、既定値はすべて一致しました。そのほかの違いは 2 種類です。データや結果を渡す引数の名前（`X` と `x`、`model` と `fit` など）と、片方にしかない引数（Python の図の `ax` など）です | 「Argument names and defaults are identical」を、種の名前の違い、データや結果を渡す引数の名前の違い、片方にしかない引数があることを述べる文に改めました。同じ趣旨の 2 か所（「the same arguments」）も「parameters」「parameter values」に改めました。パッケージの API は変えていません |
 | 3. R 版のアーカイブと DOI | R 版はバージョン 0.9.1 で、CRAN には未掲載です（12 月 15 日時点で CRAN のページは存在しません）。リリースタグ、GitHub Release、Zenodo の記録は**まだありません**。CRAN 投稿用に渡した状態はコミット `bb8116f` です | Code metadata の C2 に、R 版のバージョンと固定コミットへのリンクを追記し、参考文献に R パッケージ（GitHub、バージョン、コミット）を加えました。**DOI は発行されていないため書いていません**。3 つのリポジトリの関係を「Reproducibility and data availability」の冒頭に 3 文で説明しました |
-| 4. 生成 AI の名称 | 3 つのリポジトリのコミットには、共著者として「Claude Fable 5.2」が記録されています（89 件すべて。記録のない 3 件は各リポジトリの最初のコミット）。製品は Claude Code、開発元は Anthropic です。「Claude Fable」は誤記ではなく、モデル名のバージョンを省いた表記でした | 「Claude Code (Anthropic; model Claude Fable 5.2)」と正式な名称に改めました。結びの文は Elsevier の定型文（After using this tool, the authors reviewed and edited the content as needed …）に合わせました。利用範囲の説明は変えていません。加えて、Elsevier の方針に合わせ、2.1 節の末尾に、コードを AI のコーディングツールで書いたことと、その正しさを何で確認しているかを 2 文で書きました（下の 4. の 2 を参照） |
+| 4. 生成 AI の名称 | 3 つのリポジトリのコミットには、共著者として「Claude Fable 5.2」が記録されています（89 件すべて。記録のない 3 件は各リポジトリの最初のコミット）。製品は Claude Code、開発元は Anthropic です。「Claude Fable」は誤記ではなく、実際に使ったモデルの系列名です（バージョンは 5.2） | **文面は変えていません。** 責任著者の指示（12 月 15 日）で、同じ SoftwareX に投稿した同じグループの原稿（sharedimp、fbrglm）の書き方に合わせます。sharedimp の原稿と同じく「Anthropic's Claude Code (Claude Fable)」とし、AI の利用は末尾の宣言だけに書きます。途中で一度、正式なバージョン名への変更と、2.1 節への 2 文の追加を行いましたが、この指示で元に戻しました |
 
 引数名と既定値は、公開版のパッケージから関数の定義を取り出して機械的に比較しました（Python は PyPI の 0.9.1、R は CRAN 投稿用の 0.9.1）。
 
@@ -782,12 +782,9 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 ### 4. 投稿前に追加確認が必要な事項
 
 1. **R 版のアーカイブ DOI**。まだ存在しません。依頼では投稿時点のアーカイブ作成が推奨されていますが、責任著者の判断（12 月 15 日）は「CRAN に採択されたら直ちに DOI を発行し、原稿に反映する」です。採択前に別のタグでアーカイブを作ることはしません。採択の連絡を受けたら、タグ `v0.9.1`・GitHub Release・Zenodo DOI を作り、C2 と参考文献のコミット表記を DOI に置き換えます。それまで原稿の R 版はバージョンと固定コミットの表記です。
-2. **生成 AI の開示規定**。Elsevier の学術誌向けの方針のページ（「Policy updated December 2026」と表示）の本文を取得して読みました。
-   - 宣言の題名、置き場所（参考文献の直前）、定型文は原稿と合っています。
-   - 方針は、研究の方法の一部として AI を使った場合（コードの作成・編集を含む）は、「Methods の節、または原稿のほかの適切な節」に、ツールまたはモデルの名前・バージョン・開発元を書くよう求めています。原稿は末尾の宣言にしか書いていなかったため、**2.1 節（Software architecture）の末尾に 2 文を追加しました**：「The code of both packages, their tests and the benchmarks were written with an AI coding tool (Claude Code, Anthropic; model Claude Fable 5.2) under the direction of the authors. Its correctness is checked by means that do not depend on how it was written: the conformance data, the test suites and the agreement of the two implementations.」 事実の記載ですが、開示の文面は著者のものなので、表現は著者の確認をお願いします。
-   - 方針は、宣言に著者による監督の範囲を含めるよう求めています。原稿は定型文（内容を確認・編集し、全責任を負う）のみです。実際に行った確認の内容は著者にしか書けないため、追記していません。
-   - 方針は、AI が生成した内容を著者がすべて確認・検証し、最終原稿が著者自身の分析・解釈・判断を反映していることを求めています。宣言のとおりの通読と確認が、投稿前に必要です。
-   - SoftwareX 自身の投稿規定のページは自動取得を拒否されるため、読めていません。上の確認は Elsevier 共通の方針に基づきます。投稿規定は人の目での確認をお願いします。
+2. **生成 AI の開示**。責任著者の指示で、sharedimp・fbrglm の原稿（同じ SoftwareX、同じグループ）の書き方に合わせました。宣言の文面は sharedimp の原稿と同じ形です。本文中には AI の利用を書いていません（両原稿も同じです）。
+   - 参考として、Elsevier の学術誌向けの方針のページ（「Policy updated December 2026」と表示）には、AI でコードを書いた場合は Methods か原稿のほかの適切な節に書くこと、宣言に著者の監督の範囲を含めることが書かれています。編集部から求められた場合は、2.1 節に 2 文を加える案があります（コミット `0db14ed` に入れ、その後取り下げた文面）。
+   - 宣言のとおり、投稿前の著者による通読と確認が必要です。
 3. **投稿時のリリース**。ATDC-experiments をもう一度リリースし、投稿時点の原稿と修正後の README を Zenodo に保存します（原稿が引用しているのは全バージョン共通の DOI なので、原稿の修正は不要です）。
 4. **以前からの確認事項**（変わっていません）：助成金が本研究に該当すること、AI 宣言のとおり著者が原稿を通読すること、理研の名称（「for Science」としています）、CRediT の記入、SSRN の選択、ライセンスファイル名などの編集部への質問。
 5. **細かな不一致（誤りではありません）**：
@@ -811,7 +808,7 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 
 ### 6. LaTeX の差分
 
-最終確認の前（コミット `c943cbd`）からの差分の全文です。
+最終確認の前（コミット `c943cbd`）からの差分の全文です。AI 宣言の本文は変わっていないため、差分にはコメント行だけが現れます。
 
 ```diff
 --- a/paper/softwarex/atdc_softwarex.tex
@@ -829,16 +826,7 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 @@ -148 +152 @@ scales to large tables by building the tree on a uniform subsample; one
 -specification implemented in R and in Python with the same arguments,
 +specification implemented in R and in Python with the same parameters,
-@@ -219,0 +224,8 @@ language reproduces it exactly.
-+%% Elsevier's policy on generative AI (as updated in December 2026) asks that AI-assisted writing of code be
-+%% described in the Methods section "or another relevant section", with tool, model version and developer.
-+The code of both packages, their tests and the benchmarks were written with
-+an AI coding tool (Claude Code, Anthropic; model Claude Fable 5.2) under the
-+direction of the authors. Its correctness is checked by means that do not
-+depend on how it was written: the conformance data, the test suites and the
-+agreement of the two implementations.
-+
-@@ -301,3 +313,10 @@ atdc(load_example("noisy"), pca = "mle", threshold = "reference")
+@@ -301,3 +305,10 @@ atdc(load_example("noisy"), pca = "mle", threshold = "reference")
 -Argument names and defaults are identical; a fitted attribute
 -\texttt{model.name\_} in Python is the element \texttt{fit\$name} in R, and a
 -method \texttt{model.verb()} is a function \texttt{verb(fit)}.
@@ -852,35 +840,24 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 +functions, have the same names, meanings and defaults in both languages, as
 +fixed by the specification, apart from those that exist in one language only
 +(for example a Matplotlib axis for the Python figures).
-@@ -522,2 +541,2 @@ obstacle: an analysis prototyped in one language can be rerun in the other
+@@ -522,2 +533,2 @@ obstacle: an analysis prototyped in one language can be rerun in the other
 -with the same arguments and --- given the recorded vertices --- the same
 -result, and the exported files of the two can be compared byte by byte. The
 +with the same parameter values and --- given the recorded vertices --- the
 +same result, and the exported files of the two can be compared byte by byte. The
-@@ -563 +582,5 @@ languages, and honest about when not to use it.
+@@ -563 +574,5 @@ languages, and honest about when not to use it.
 -The benchmarks, their recorded results and the source of this manuscript
 +The work is kept in three repositories. The two packages have one
 +repository each, ATDC-py \cite{atdcpy} and ATDC-r \cite{atdcr}
 +(Table~\ref{tab:metadata}, C2); the specification and the conformance data
 +are identical files in both. The third repository holds no package code:
 +the benchmarks, their recorded results and the source of this manuscript
-@@ -594 +617,2 @@ reported in this paper.
+@@ -594 +609,4 @@ reported in this paper.
 -%% preparing the manuscript. Wording as in the manuscript of sharedimp (same group, same way of working).
-+%% preparing the manuscript. Closing sentence as in Elsevier's template. The model name is the one
-+%% recorded in the commits of the three repositories (Co-Authored-By: Claude Fable 5.2).
-@@ -597,6 +621,6 @@ reported in this paper.
--During the preparation of this work the authors used Anthropic's Claude Code
--(Claude Fable) to implement the two packages and their tests, to develop and
--run the benchmarks of the companion repository, and to draft and revise the
--text of this manuscript. The authors reviewed and edited the output as
--needed and take full responsibility for the content of the published
--article.
-+During the preparation of this work the authors used Claude Code
-+(Anthropic; model Claude Fable 5.2) in order to implement the two packages
-+and their tests, to develop and run the benchmarks of the companion
-+repository, and to draft and revise the text of this manuscript. After using
-+this tool, the authors reviewed and edited the content as needed and take
-+full responsibility for the content of the published article.
++%% preparing the manuscript. Wording as in the manuscript of sharedimp (same group, same journal, same way
++%% of working), by decision of the corresponding author (15 December 2026); it is the only place where the
++%% use of AI is stated, as there. "Claude Fable" is the name of the model family; the commits of the three
++%% repositories record the model as Claude Fable 5.2.
 --- a/paper/softwarex/references.bib
 +++ b/paper/softwarex/references.bib
 @@ -267,0 +268,8 @@
