@@ -71,10 +71,14 @@ density-based clustering \sep cluster tree \sep merge tree \sep prominence \sep 
 \hline
 C1 & Current code version & \packageVersion{} (both packages; common specification 1.0) \\
 \hline
-%% R: add the release tag and the DOI of the archived version when CRAN has accepted the package.
+%% R: no release tag and no archived version exist yet (15 December 2026); the commit below is the state
+%% handed over for the submission to CRAN. Replace it by the release tag and the DOI of the archived
+%% version when they exist. Never enter a DOI that has not been issued.
 C2 & Permanent GitHub link to code/repository used for this code version &
 Python: \url{https://github.com/dsc-chiba-u/ATDC-py}, release \texttt{v\packageVersion},
-\url{https://doi.org/10.5281/zenodo.25032583} \cite{atdcpy}. R: \url{https://github.com/dsc-chiba-u/ATDC-r} \\
+\url{https://doi.org/10.5281/zenodo.25032583} \cite{atdcpy}. R: \url{https://github.com/dsc-chiba-u/ATDC-r},
+version \packageVersion{} at commit \href{https://github.com/dsc-chiba-u/ATDC-r/tree/bb8116f62184241f67e98840b430df2923c71b37}{\texttt{bb8116f}}
+\cite{atdcr} \\
 \hline
 C3 & Legal Code License & MIT License \\
 \hline
@@ -145,7 +149,7 @@ of a subsample against all observations is the idea of DBSCAN++
 \cite{jang2019}; the auxiliary steps are established techniques, cited where
 they are described. The contribution is the software: an estimator that
 scales to large tables by building the tree on a uniform subsample; one
-specification implemented in R and in Python with the same arguments,
+specification implemented in R and in Python with the same parameters,
 defaults and results; tables and figures that expose the hierarchy; and
 diagnostics that report the conditions under which the result is not
 reliable. These limits were measured before the packages were written and
@@ -298,9 +302,14 @@ atdc(load_example("noisy"), pca = "mle", threshold = "reference")
 \end{verbatim}
 }
 
-Argument names and defaults are identical; a fitted attribute
-\texttt{model.name\_} in Python is the element \texttt{fit\$name} in R, and a
-method \texttt{model.verb()} is a function \texttt{verb(fit)}.
+The two packages follow the conventions of their languages: a fitted
+attribute \texttt{model.name\_} in Python is the element \texttt{fit\$name}
+in R, a method \texttt{model.verb()} is a function \texttt{verb(fit)}, and
+the seed is \texttt{random\_state} in Python and \texttt{seed} in R. All
+other parameters of the estimator have the same names, meanings and defaults
+in both languages, as fixed by the specification; the options of the other
+functions agree likewise, apart from arguments that exist in one language
+only (for example a Matplotlib axis for the Python figures).
 
 \section{Illustrative examples}
 \label{sec:examples}
@@ -519,8 +528,8 @@ close to merging, and in which order.
 measurements with clear density structure and who work in R, in Python, or
 in groups that use both. For them the two packages remove a practical
 obstacle: an analysis prototyped in one language can be rerun in the other
-with the same arguments and --- given the recorded vertices --- the same
-result, and the exported files of the two can be compared byte by byte. The
+with the same parameter values and --- given the recorded vertices --- the
+same result, and the exported files of the two can be compared byte by byte. The
 report and the generated Methods paragraph are designed to be attached to a
 publication as supplementary material.
 
@@ -560,7 +569,11 @@ languages, and honest about when not to use it.
 \section*{Reproducibility and data availability}
 \label{sec:repro}
 
-The benchmarks, their recorded results and the source of this manuscript
+The work is kept in three repositories. The two packages have one
+repository each, ATDC-py \cite{atdcpy} and ATDC-r \cite{atdcr}
+(Table~\ref{tab:metadata}, C2); the specification and the conformance data
+are identical files in both. The third repository holds no package code:
+the benchmarks, their recorded results and the source of this manuscript
 are in \url{https://github.com/dsc-chiba-u/ATDC-experiments}, archived at
 \url{https://doi.org/10.5281/zenodo.25033077} \cite{atdcexperiments}. Every number in this article is written by a script
 from the recorded result tables when the manuscript is built. The benchmarks
@@ -591,15 +604,16 @@ personal relationships that could have appeared to influence the work
 reported in this paper.
 
 %% Elsevier asks for this statement, placed before the references, when generative AI was used in
-%% preparing the manuscript. Wording as in the manuscript of sharedimp (same group, same way of working).
+%% preparing the manuscript. Closing sentence as in Elsevier's template. The model name is the one
+%% recorded in the commits of the three repositories (Co-Authored-By: Claude Fable 5.2).
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
-During the preparation of this work the authors used Anthropic's Claude Code
-(Claude Fable) to implement the two packages and their tests, to develop and
-run the benchmarks of the companion repository, and to draft and revise the
-text of this manuscript. The authors reviewed and edited the output as
-needed and take full responsibility for the content of the published
-article.
+During the preparation of this work the authors used Claude Code
+(Anthropic; model Claude Fable 5.2) in order to implement the two packages
+and their tests, to develop and run the benchmarks of the companion
+repository, and to draft and revise the text of this manuscript. After using
+this tool, the authors reviewed and edited the content as needed and take
+full responsibility for the content of the published article.
 
 %% CRediT author statement: entered in the submission system.
 

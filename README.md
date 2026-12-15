@@ -3,8 +3,16 @@
 [![DOI](https://zenodo.org/badge/1463543432.svg)](https://doi.org/10.5281/zenodo.25033077)
 [![Companion: ATDC-py DOI](https://zenodo.org/badge/1477354254.svg)](https://doi.org/10.5281/zenodo.25032582)
 
-Proof-of-concept implementation and reproducible benchmarks for Adaptive
-Topological Density Clustering (ATDC).
+Research record and reproducible benchmarks of ATDC (A Toolkit for Density
+Clustering), the Python and R packages
+[ATDC-py](https://github.com/dsc-chiba-u/ATDC-py) and
+[ATDC-r](https://github.com/dsc-chiba-u/ATDC-r).
+
+The name of the software is "A Toolkit for Density Clustering". The research
+phases recorded here (Phases 1–2 and Phase A) began under the working name
+"Adaptive Topological Density Clustering"; that name is not used for the
+software, because nothing adaptive is part of it (see "The name" below). The
+reports of those phases are kept as they were written.
 
 **Current state (Phase A, November 2026).** The research question below was
 answered in the negative (Phases 1–2). The project then turned to research
@@ -120,7 +128,8 @@ by nearest vertex.
   threshold, a statement of resolution, and the same analysis in both
   languages.
 * **The name.** "Adaptive" no longer describes anything that would be
-  shipped; the report proposes `atdc` without that expansion.
+  shipped; the report proposes `atdc` without that expansion. (Decided in
+  December 2026: ATDC stands for "A Toolkit for Density Clustering".)
 * **R and Python.** An R prototype written from the description reproduces the
   Python reference exactly on shared vertices (densities to 9e-14, identical
   graph, peaks and labels) at 1.0–1.3 times the Python time in 2-D and two to

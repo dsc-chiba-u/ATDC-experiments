@@ -26,7 +26,15 @@ declaration of competing interest and the declaration on generative AI were
 entered on 10 December 2026 from the manuscripts of fbrglm and sharedimp
 (same group), as the user asked; the authors confirm them before submission
 (in particular that the grants apply to this work and that the text has
-been reviewed, as the AI declaration states). Still open: the release tag
+been reviewed, as the AI declaration states). Final check of 15 December
+2026 (request of the director; record in `docs/softwarex_progress_ja.md`):
+the statement on argument names now names the one difference (`random_state`
+in Python, `seed` in R; all defaults were compared and are equal), metadata
+C2 gives the R package by version and commit (`bb8116f`, reference `atdcr`)
+because no release tag and no archived version of it exist yet, and the AI
+declaration names the tool and the model as recorded in the commits (Claude
+Code, Claude Fable 5.2) with the closing sentence of Elsevier's template.
+Still open: the release tag
 and DOI of the R package in metadata C2 (after acceptance by CRAN), a
 further release of this repository at submission (the data availability
 statement cites the DOI of all versions, 10.5281/zenodo.25033077, which then

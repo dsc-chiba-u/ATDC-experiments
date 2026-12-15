@@ -741,3 +741,141 @@ CRAN の Windows と Debian のチェックは、どちらも「2 NOTEs」でし
 - ベンチマークに使った R 環境に入っている `atdc`（0.9.1、計測時のもの）は入れ替えていません。
 - R パッケージのタグ・GitHub Release・Zenodo DOI は、これまでどおり CRAN の採択後に行います。
 
+---
+
+## 投稿前の最終確認と軽微修正（2026-12-15）
+
+2026 年 12 月 15 日付の依頼（「ATDC SoftwareX 原稿：最終確認・軽微修正のお願い」）への報告です。依頼の 4 項目に限って修正しました。アルゴリズム、PCA の 4 方式、ベンチマークの設計と結果、高次元の限界の記述、原稿の構成は変えていません。
+
+### 1. 成果物
+
+- 修正版の原稿 PDF：`paper/softwarex/atdc_softwarex.pdf`（16 ページ。語数制限の対象は 3 606 語で、上限 4 000 語の範囲内です。修正前は 3 544 語）
+- LaTeX の差分：この節の末尾（6.）に全文を載せました。
+
+### 2. 変更箇所の一覧
+
+| 依頼の項目 | 確認した事実 | 行った修正 |
+|---|---|---|
+| 1. 正式名称 | 原稿・両パッケージ（README、説明文、メタデータ、ドキュメント）・PyPI・Zenodo の公開メタデータに旧名称はありませんでした。残っていたのは ATDC-experiments の 4 か所です（下の 3. を参照） | 正式名称を「A Toolkit for Density Clustering」とし、旧名称は「研究段階の作業名」と明記した説明に置き換えました |
+| 2. 引数名の説明 | 推定器の引数 14 個のうち 13 個は両言語で同じ名前で、違うのは乱数の種だけです（Python `random_state`、R `seed`）。既定値は 14 個すべて一致しています。ほかの関数（安定性、参照閾値、図、レポートなど）で共通する引数も、既定値はすべて一致しました。片方にしかない引数は、Python の図の `ax`（Matplotlib の軸）などです | 「Argument names and defaults are identical」を、種の名前の違いと、片方にしかない引数があることを述べる文に改めました。同じ趣旨の 2 か所（「the same arguments」）も「parameters」「parameter values」に改めました。パッケージの API は変えていません |
+| 3. R 版のアーカイブと DOI | R 版はバージョン 0.9.1 で、CRAN には未掲載です（12 月 15 日時点で CRAN のページは存在しません）。リリースタグ、GitHub Release、Zenodo の記録は**まだありません**。CRAN 投稿用に渡した状態はコミット `bb8116f` です | Code metadata の C2 に、R 版のバージョンと固定コミットへのリンクを追記し、参考文献に R パッケージ（GitHub、バージョン、コミット）を加えました。**DOI は発行されていないため書いていません**。3 つのリポジトリの関係を「Reproducibility and data availability」の冒頭に 3 文で説明しました |
+| 4. 生成 AI の名称 | 3 つのリポジトリのコミットには、共著者として「Claude Fable 5.2」が記録されています（89 件すべて。記録のない 3 件は各リポジトリの最初のコミット）。製品は Claude Code、開発元は Anthropic です。「Claude Fable」は誤記ではなく、モデル名のバージョンを省いた表記でした | 「Claude Code (Anthropic; model Claude Fable 5.2)」と正式な名称に改めました。結びの文は Elsevier の定型文（After using this tool, the authors reviewed and edited the content as needed …）に合わせました。利用範囲の説明は変えていません |
+
+引数名と既定値は、公開版のパッケージから関数の定義を取り出して機械的に比較しました（Python は PyPI の 0.9.1、R は CRAN 投稿用の 0.9.1）。
+
+### 3. GitHub・Zenodo・パッケージメタデータへの変更
+
+| 対象 | 変更 |
+|---|---|
+| ATDC-experiments の README 冒頭 | 「… for Adaptive Topological Density Clustering (ATDC)」を、正式名称と両パッケージへのリンクに置き換え、旧名称は研究段階の作業名であると説明しました |
+| ATDC-experiments の GitHub の説明欄 | 同じく旧名称だったため、「Research record and reproducible benchmarks of ATDC (A Toolkit for Density Clustering), the R and Python packages ATDC-r and ATDC-py.」に変更しました |
+| ATDC-experiments の `CLAUDE.md` と研究用コードの説明文（`src/atdc/__init__.py`） | 名称が確定したことを書き、旧名称は作業名として記載しました。コードの動作は変わりません |
+| ATDC-py、ATDC-r | **変更なし**（旧名称は残っておらず、API も変えていません） |
+| PyPI、Zenodo のメタデータ | **変更なし**（旧名称は含まれていません） |
+
+そのままにしたもの：
+
+- Phase A の報告（`docs/phaseA_report.md`、`docs/phaseA_memo_ja.md`）には旧名称が出てきますが、名称を見直すべきだと論じた当時の記録なので書き換えていません。
+- Zenodo に保存済みの ATDC-experiments v0.9.1 のスナップショット（`10.5281/zenodo.25033078`）は、ファイルの中身を変えられません。その中の README は旧名称のままです。題名と説明文（メタデータ）は正式名称です。投稿時に作る次のリリースで、修正後の README が保存されます。公開済みの DOI はどれも変わっていません。
+
+### 4. 投稿前に追加確認が必要な事項
+
+1. **R 版のアーカイブ DOI**。まだ存在しません。CRAN の採択後にタグ `v0.9.1`・GitHub Release・Zenodo DOI を作る方針でしたが、依頼では投稿時点のアーカイブ作成が推奨されています。いつ作るかは責任著者の判断を待っています。作成後、C2 と参考文献のコミット表記を DOI に置き換えます。
+2. **生成 AI の開示規定**。Elsevier の学術誌向けの方針のページ（2026 年 12 月更新と表示）を自動取得で読みました。宣言の題名、置き場所（参考文献の直前）、定型文は原稿と合っています。ただし次の 2 点は著者の判断が必要です。
+   - 方針は、研究の過程（コードの開発、データ解析）で AI を使った場合は Methods の節に詳しく書くよう求めています。原稿は末尾の宣言にまとめて書いており、ソフトウェア論文には Methods の節がありません。本文（2 節の実装・検証の説明）に 1 文加えるかどうかは、編集部の指示か著者の判断によります。加える場合の案：「The code of both packages was written with an AI coding tool (see the declaration) under the direction of the authors; its correctness rests on the specification, the conformance data and the tests described in this section.」
+   - 方針は、宣言に著者による監督の範囲を含めるよう求めています。原稿は定型文（内容を確認・編集し、全責任を負う）のみです。実際に行った確認の内容は著者にしか書けないため、追記していません。
+   - SoftwareX 自身の投稿規定のページは自動取得を拒否されたため、読めていません。上の確認は Elsevier 共通の方針に基づきます。投稿規定は人の目での確認をお願いします。
+3. **投稿時のリリース**。ATDC-experiments をもう一度リリースし、投稿時点の原稿と修正後の README を Zenodo に保存します（原稿が引用しているのは全バージョン共通の DOI なので、原稿の修正は不要です）。
+4. **以前からの確認事項**（変わっていません）：助成金が本研究に該当すること、AI 宣言のとおり著者が原稿を通読すること、理研の名称（「for Science」としています）、CRediT の記入、SSRN の選択、ライセンスファイル名などの編集部への質問。
+5. **細かな不一致（誤りではありません）**：
+   - 原稿の著者は 2 名ですが、両パッケージの著者欄と参考文献 [1][2] は 1 名です。
+   - 原稿の問い合わせ先（C8）と、両パッケージのメンテナーのメールアドレスは別のアドレスです。
+   - Python のドキュメントの API ページ冒頭に「R も同じ関数・同じ引数」という文があります。リンク先の対応表には種の名前の違いが太字で書かれているため、今回は変えていません。
+
+### 5. 名称・API・公開バージョン・DOI の整合確認
+
+| 確認した項目 | 方法 | 結果 |
+|---|---|---|
+| 原稿のコード例（Python） | PyPI から 0.9.1 を新しい環境に入れ、原稿のコードをそのまま実行 | 動作し、5 クラスター（912, 601, 702, 486, 299 行）。原稿の記述（5 クラスターは閾値 0.50〜1.2、2 クラスターは 1.6〜2.5）と一致 |
+| 原稿のコード例（R） | CRAN 投稿用の 0.9.1 で、原稿のコードをそのまま実行 | 動作し、Python と同じ結果。両言語のレポートの表 4 種（ピーク、突出度パス、ラベル、代表点）はバイト単位で一致 |
+| バージョン（C1） | PyPI、`DESCRIPTION` | どちらも 0.9.1。PyPI に公開されているのは 0.9.1 のみ |
+| 依存関係（C6） | PyPI のメタデータ、`DESCRIPTION` | 原稿の記載と一致（Python 3.10 以上、NumPy 1.24 以上など。R 4.1 以上、RANN、jsonlite、withr） |
+| DOI | Zenodo の記録、doi.org | `10.5281/zenodo.25032583` は Python 版 v0.9.1、`10.5281/zenodo.25033077` は ATDC-experiments の全バージョン共通。参考文献の DOI 19 件はすべて解決します |
+| URL | 原稿中の 7 件にアクセス | GitHub の 5 件は表示されます。DOI の 2 件は Zenodo のページに転送されます（ページ自体は自動アクセスを拒否するため、記録の内容は Zenodo の API で確認） |
+| コンテナイメージ | Docker Hub、GHCR | 両パッケージとも公開されています |
+| CRAN | CRAN のページ | 未掲載。原稿に「CRAN から入手できる」という記述はありません |
+
+今回の確認で、依頼の 4 項目以外に明白な事実誤認や重大な不整合は見つかりませんでした。補足として、処理時間の計測に使った R 版 0.9.1 と CRAN 投稿用の 0.9.1 は 1 行だけ異なります（`predict()` の呼び出しに `stats::` を付けた修正。前節を参照）。計測値や結果には影響しません。
+
+### 6. LaTeX の差分
+
+```diff
+--- a/paper/softwarex/atdc_softwarex.tex
++++ b/paper/softwarex/atdc_softwarex.tex
+@@ -74 +74,3 @@ C1 & Current code version & \packageVersion{} (both packages; common specificati
+-%% R: add the release tag and the DOI of the archived version when CRAN has accepted the package.
++%% R: no release tag and no archived version exist yet (15 December 2026); the commit below is the state
++%% handed over for the submission to CRAN. Replace it by the release tag and the DOI of the archived
++%% version when they exist. Never enter a DOI that has not been issued.
+@@ -77 +79,3 @@ Python: \url{https://github.com/dsc-chiba-u/ATDC-py}, release \texttt{v\packageV
+-\url{https://doi.org/10.5281/zenodo.25032583} \cite{atdcpy}. R: \url{https://github.com/dsc-chiba-u/ATDC-r} \\
++\url{https://doi.org/10.5281/zenodo.25032583} \cite{atdcpy}. R: \url{https://github.com/dsc-chiba-u/ATDC-r},
++version \packageVersion{} at commit \href{https://github.com/dsc-chiba-u/ATDC-r/tree/bb8116f62184241f67e98840b430df2923c71b37}{\texttt{bb8116f}}
++\cite{atdcr} \\
+@@ -148 +152 @@ scales to large tables by building the tree on a uniform subsample; one
+-specification implemented in R and in Python with the same arguments,
++specification implemented in R and in Python with the same parameters,
+@@ -301,3 +305,8 @@ atdc(load_example("noisy"), pca = "mle", threshold = "reference")
+-Argument names and defaults are identical; a fitted attribute
+-\texttt{model.name\_} in Python is the element \texttt{fit\$name} in R, and a
+-method \texttt{model.verb()} is a function \texttt{verb(fit)}.
++The two packages follow the conventions of their languages: a fitted
++attribute \texttt{model.name\_} in Python is the element \texttt{fit\$name}
++in R, a method \texttt{model.verb()} is a function \texttt{verb(fit)}, and
++the seed is \texttt{random\_state} in Python and \texttt{seed} in R. All
++other parameters of the estimator have the same names, meanings and defaults
++in both languages, as fixed by the specification; the options of the other
++functions agree likewise, apart from arguments that exist in one language
++only (for example a Matplotlib axis for the Python figures).
+@@ -522,2 +531,2 @@ obstacle: an analysis prototyped in one language can be rerun in the other
+-with the same arguments and --- given the recorded vertices --- the same
+-result, and the exported files of the two can be compared byte by byte. The
++with the same parameter values and --- given the recorded vertices --- the
++same result, and the exported files of the two can be compared byte by byte. The
+@@ -563 +572,5 @@ languages, and honest about when not to use it.
+-The benchmarks, their recorded results and the source of this manuscript
++The work is kept in three repositories. The two packages have one
++repository each, ATDC-py \cite{atdcpy} and ATDC-r \cite{atdcr}
++(Table~\ref{tab:metadata}, C2); the specification and the conformance data
++are identical files in both. The third repository holds no package code:
++the benchmarks, their recorded results and the source of this manuscript
+@@ -594 +607,2 @@ reported in this paper.
+-%% preparing the manuscript. Wording as in the manuscript of sharedimp (same group, same way of working).
++%% preparing the manuscript. Closing sentence as in Elsevier's template. The model name is the one
++%% recorded in the commits of the three repositories (Co-Authored-By: Claude Fable 5.2).
+@@ -597,6 +611,6 @@ reported in this paper.
+-During the preparation of this work the authors used Anthropic's Claude Code
+-(Claude Fable) to implement the two packages and their tests, to develop and
+-run the benchmarks of the companion repository, and to draft and revise the
+-text of this manuscript. The authors reviewed and edited the output as
+-needed and take full responsibility for the content of the published
+-article.
++During the preparation of this work the authors used Claude Code
++(Anthropic; model Claude Fable 5.2) in order to implement the two packages
++and their tests, to develop and run the benchmarks of the companion
++repository, and to draft and revise the text of this manuscript. After using
++this tool, the authors reviewed and edited the content as needed and take
++full responsibility for the content of the published article.
+--- a/paper/softwarex/references.bib
++++ b/paper/softwarex/references.bib
+@@ -267,0 +268,8 @@
++
++@misc{atdcr,
++  author       = {Tsuyuzaki, Koki},
++  title        = {{ATDC}: a toolkit for density clustering ({R} package)},
++  howpublished = {GitHub, version 0.9.1, commit bb8116f},
++  year         = {2026},
++  note         = {\url{https://github.com/dsc-chiba-u/ATDC-r}}
++}
+```
+

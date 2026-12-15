@@ -2,8 +2,12 @@
 
 ## What this repository is
 
-Research record and benchmarks for Adaptive Topological Density Clustering
-(ATDC). Phases 1–2 tested a hypothesis — does *selective* refinement of density
+Research record and benchmarks of ATDC. The name of the software is
+"A Toolkit for Density Clustering" (final; confirmed by the director on
+15 December 2026). "Adaptive Topological Density Clustering" was the working
+name of the research phases; it stays in the records of those phases
+(`docs/phaseA_report.md`, `docs/phaseA_memo_ja.md`) and is used nowhere else.
+Phases 1–2 tested a hypothesis — does *selective* refinement of density
 estimates near uncertain merge events recover a density cluster tree more
 cheaply than uniform refinement? — and answered no. Phase A (after the pivot to
 research software for SoftwareX, R and Python) measured whether the uniform
@@ -80,7 +84,7 @@ and `docs/phaseA_api.md` (proposals), `docs/evaluation_v2.md` (Phase 2:
   stability as a function of the threshold, the resolution statement, the
   same analysis in both languages. Never present the diagnostics as new.
 - The name: "Adaptive" describes nothing that would be shipped (report §6.3).
-  Proposed: `atdc` without that expansion; the choice is the user's.
+  Decided: ATDC stands for "A Toolkit for Density Clustering".
 - Defaults chosen in Phase A: K = min(100, max(10, n // 20)), m = min(n, 4000),
   k_graph = 10, `dim="auto"`, threshold = noise floor 3.5·sqrt(2·trigamma(K)).
   The stability rule never replaces the default partition; it lists thresholds
