@@ -221,6 +221,14 @@ Random number generators differ between the languages; every fit records
 its seed and its vertices, and passing the vertices of a fit to the other
 language reproduces it exactly.
 
+%% Elsevier's policy on generative AI (as updated in December 2026) asks that AI-assisted writing of code be
+%% described in the Methods section "or another relevant section", with tool, model version and developer.
+The code of both packages, their tests and the benchmarks were written with
+an AI coding tool (Claude Code, Anthropic; model Claude Fable 5.2) under the
+direction of the authors. Its correctness is checked by means that do not
+depend on how it was written: the conformance data, the test suites and the
+agreement of the two implementations.
+
 \subsection{Software functionalities}
 \label{sec:functionalities}
 
@@ -304,12 +312,14 @@ atdc(load_example("noisy"), pca = "mle", threshold = "reference")
 
 The two packages follow the conventions of their languages: a fitted
 attribute \texttt{model.name\_} in Python is the element \texttt{fit\$name}
-in R, a method \texttt{model.verb()} is a function \texttt{verb(fit)}, and
-the seed is \texttt{random\_state} in Python and \texttt{seed} in R. All
-other parameters of the estimator have the same names, meanings and defaults
-in both languages, as fixed by the specification; the options of the other
-functions agree likewise, apart from arguments that exist in one language
-only (for example a Matplotlib axis for the Python figures).
+in R, a method \texttt{model.verb()} is a function \texttt{verb(fit)}, the
+seed is \texttt{random\_state} in Python and \texttt{seed} in R, and the
+argument that carries the data or a fitted result is named as is usual in
+each language (for example \texttt{X} and \texttt{x}, \texttt{model} and
+\texttt{fit}). All other arguments, of the estimator and of the other
+functions, have the same names, meanings and defaults in both languages, as
+fixed by the specification, apart from those that exist in one language only
+(for example a Matplotlib axis for the Python figures).
 
 \section{Illustrative examples}
 \label{sec:examples}

@@ -33,7 +33,11 @@ in Python, `seed` in R; all defaults were compared and are equal), metadata
 C2 gives the R package by version and commit (`bb8116f`, reference `atdcr`)
 because no release tag and no archived version of it exist yet, and the AI
 declaration names the tool and the model as recorded in the commits (Claude
-Code, Claude Fable 5.2) with the closing sentence of Elsevier's template.
+Code, Claude Fable 5.2) with the closing sentence of Elsevier's template;
+section 2.1 says in two sentences that the code was written with that tool
+and how its correctness is checked, because Elsevier's policy (as updated in
+December 2026) asks for AI-assisted coding to be described in the methods
+"or another relevant section".
 Still open: the release tag
 and DOI of the R package in metadata C2 (decision of the corresponding
 author, 15 December 2026: issued as soon as CRAN has accepted the package and
